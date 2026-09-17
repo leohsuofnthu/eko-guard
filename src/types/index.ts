@@ -33,6 +33,8 @@ export interface PermitProperties {
   reason?: string;
   volumeM3?: number;
   approvedAt?: string;
+  /** Epoch ms for date-window filtering (from otsus_kinnitatud_kp) */
+  approvedAtMs?: number;
   validUntil?: string;
   compartmentNr?: string;
 }

@@ -8,6 +8,8 @@ Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EE
 ## Features
 
 - Live WFS layers via Estonian GeoServer (`gsavalik.envir.ee`)
+- Region + date-window filters (Karula → all Estonia, last 7/30/90 days)
+- Watch alerts: browser notifications + optional webhook, auto-refresh poll
 - Newest Metsaregister permits (`sortBy=otsus_kinnitatud_kp`)
 - Spatial rules filter: EOÜ bird areas ↔ SOO peatlands
 - Alert panel + map fly-to on alert click

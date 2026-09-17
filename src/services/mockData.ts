@@ -63,7 +63,12 @@ export const loggingPermitsGeoJSON: PermitCollection = {
         applicant: 'State Forest Management Centre (RMK)',
         decision: 'JAH',
         volumeM3: 520,
-        approvedAt: '17 Jun 2026',
+        approvedAt: new Date(Date.now() - 2 * 86400000).toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        }),
+        approvedAtMs: Date.now() - 2 * 86400000,
         reason:
           'Keskkonnaamet annab nõusoleku lageraie teostamiseks. EELIS andmetel asub kavandatav raieala osaliselt I kategooria kaitsealuse linnuliigi must-toonekure elupaigas.',
       },
@@ -90,7 +95,12 @@ export const loggingPermitsGeoJSON: PermitCollection = {
         applicant: 'Private Owner',
         decision: 'JAH',
         volumeM3: 180,
-        approvedAt: '12 Jun 2026',
+        approvedAt: new Date(Date.now() - 5 * 86400000).toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        }),
+        approvedAtMs: Date.now() - 5 * 86400000,
         reason: 'Harvendusraie registreeritud. Ruumilist konflikti kaitstavate lindude aladega ei tuvastatud.',
       },
       geometry: {

@@ -1,6 +1,13 @@
 import { area, booleanIntersects, intersect } from '@turf/turf';
 import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geojson';
 
+import {
+  DATE_WINDOWS,
+  REGION_PRESETS,
+  type AuditQuery,
+  type DateWindowId,
+  type RegionId,
+} from '../config/regions';
 import type {
   Alert,
   ApiSourceStatus,
@@ -15,30 +22,36 @@ import type {
 } from '../types';
 import { loggingPermitsGeoJSON, protectedZoneGeoJSON } from './mockData';
 
-/** Southern Estonia (Karula region) — keeps payloads browser-safe */
-const BBOX = '26.2,57.55,26.85,57.9,EPSG:4326';
-const PERMIT_LIMIT = 80;
-const HABITAT_LIMIT = 40;
+function birdsUrl(regionId: RegionId): string {
+  const r = REGION_PRESETS[regionId];
+  return (
+    `/api/eelis/ows?service=WFS&version=2.0.0&request=GetFeature` +
+    `&typeNames=eelis:kr_linnuala` +
+    `&outputFormat=application/json&srsName=EPSG:4326` +
+    `&count=${r.habitatLimit}&bbox=${r.bbox}`
+  );
+}
 
-const BIRDS_URL =
-  `/api/eelis/ows?service=WFS&version=2.0.0&request=GetFeature` +
-  `&typeNames=eelis:kr_linnuala` +
-  `&outputFormat=application/json&srsName=EPSG:4326` +
-  `&count=${HABITAT_LIMIT}&bbox=${BBOX}`;
+function peatlandsUrl(regionId: RegionId): string {
+  const r = REGION_PRESETS[regionId];
+  return (
+    `/api/eelis/ows?service=WFS&version=2.0.0&request=GetFeature` +
+    `&typeNames=eelis:sood` +
+    `&outputFormat=application/json&srsName=EPSG:4326` +
+    `&count=${r.habitatLimit}&bbox=${r.bbox}`
+  );
+}
 
-const PEATLANDS_URL =
-  `/api/eelis/ows?service=WFS&version=2.0.0&request=GetFeature` +
-  `&typeNames=eelis:sood` +
-  `&outputFormat=application/json&srsName=EPSG:4326` +
-  `&count=${HABITAT_LIMIT}&bbox=${BBOX}`;
-
-/** Newest first — verified WFS sort on Metsaregister teatis */
-const METS_URL =
-  `/api/metsaregister/ows?service=WFS&version=2.0.0&request=GetFeature` +
-  `&typeNames=metsaregister:teatis` +
-  `&outputFormat=application/json&srsName=EPSG:4326` +
-  `&count=${PERMIT_LIMIT}&bbox=${BBOX}` +
-  `&sortBy=otsus_kinnitatud_kp+D`;
+function metsUrl(regionId: RegionId): string {
+  const r = REGION_PRESETS[regionId];
+  return (
+    `/api/metsaregister/ows?service=WFS&version=2.0.0&request=GetFeature` +
+    `&typeNames=metsaregister:teatis` +
+    `&outputFormat=application/json&srsName=EPSG:4326` +
+    `&count=${r.permitLimit}&bbox=${r.bbox}` +
+    `&sortBy=otsus_kinnitatud_kp+D`
+  );
+}
 
 const LAYER_META: Record<
   HabitatLayerId,
@@ -179,6 +192,7 @@ function normalizePermits(raw: FeatureCollection): PermitCollection {
               ? Number(p.raiutav_maht)
               : undefined,
         approvedAt: formatDate(p.otsus_kinnitatud_kp),
+        approvedAtMs: approvalTimestamp(p) || undefined,
         validUntil: formatDate(p.kehtiv_kuni),
         compartmentNr:
           p.eraldise_nr != null ? String(p.eraldise_nr) : undefined,
@@ -194,12 +208,12 @@ function normalizePermits(raw: FeatureCollection): PermitCollection {
   return { type: 'FeatureCollection', features };
 }
 
-async function fetchBirdZones(): Promise<{
+async function fetchBirdZones(regionId: RegionId): Promise<{
   data: ProtectedZoneCollection;
   status: ApiSourceStatus;
 }> {
   try {
-    const raw = await fetchGeoJSON(BIRDS_URL);
+    const raw = await fetchGeoJSON(birdsUrl(regionId));
     const data = normalizeProtectedZones(raw, 'birds');
     if (data.features.length === 0) {
       console.warn('EELIS birds returned 0 features — using mock fallback');
@@ -229,14 +243,13 @@ async function fetchBirdZones(): Promise<{
   }
 }
 
-async function fetchPeatlandZones(): Promise<{
+async function fetchPeatlandZones(regionId: RegionId): Promise<{
   data: ProtectedZoneCollection;
   status: ApiSourceStatus;
 }> {
   try {
-    const raw = await fetchGeoJSON(PEATLANDS_URL);
+    const raw = await fetchGeoJSON(peatlandsUrl(regionId));
     const data = normalizeProtectedZones(raw, 'peatlands');
-    // Empty bbox is fine for demo — do not fail or mock-replace birds
     console.log(`EELIS peatlands (sood): ${data.features.length} features`);
     return { data, status: 'live' };
   } catch (error) {
@@ -253,13 +266,13 @@ async function fetchPeatlandZones(): Promise<{
   }
 }
 
-export async function fetchProtectedZones(): Promise<{
+export async function fetchProtectedZones(regionId: RegionId): Promise<{
   data: ProtectedZoneCollection;
   status: ApiSourceStatus;
 }> {
   const [birds, peatlands] = await Promise.all([
-    fetchBirdZones(),
-    fetchPeatlandZones(),
+    fetchBirdZones(regionId),
+    fetchPeatlandZones(regionId),
   ]);
 
   const data: ProtectedZoneCollection = {
@@ -277,17 +290,36 @@ export async function fetchProtectedZones(): Promise<{
   return { data, status };
 }
 
-export async function fetchLoggingPermits(): Promise<{
+function filterPermitsByDateWindow(
+  permits: PermitCollection,
+  dateWindowId: DateWindowId,
+): PermitCollection {
+  const preset = DATE_WINDOWS.find((d) => d.id === dateWindowId);
+  if (!preset?.days) return permits;
+
+  const cutoff = Date.now() - preset.days * 24 * 60 * 60 * 1000;
+  return {
+    type: 'FeatureCollection',
+    features: permits.features.filter((f) => {
+      const ms = f.properties.approvedAtMs;
+      // Keep undated permits so incomplete WFS rows are not silently dropped
+      if (ms == null || ms === 0) return true;
+      return ms >= cutoff;
+    }),
+  };
+}
+
+export async function fetchLoggingPermits(regionId: RegionId): Promise<{
   data: PermitCollection;
   status: ApiSourceStatus;
 }> {
   try {
-    const raw = await fetchGeoJSON(METS_URL);
+    const raw = await fetchGeoJSON(metsUrl(regionId));
     const data = normalizePermits(raw);
     if (data.features.length === 0) {
       console.warn('Metsaregister returned 0 permits in bbox — using mock fallback');
       return {
-        data: structuredClone(loggingPermitsGeoJSON),
+        data: withMockApprovalMs(structuredClone(loggingPermitsGeoJSON)),
         status: 'fallback',
       };
     }
@@ -296,10 +328,30 @@ export async function fetchLoggingPermits(): Promise<{
   } catch (error) {
     console.warn('Metsaregister fetch failed — mock fallback', error);
     return {
-      data: structuredClone(loggingPermitsGeoJSON),
+      data: withMockApprovalMs(structuredClone(loggingPermitsGeoJSON)),
       status: 'fallback',
     };
   }
+}
+
+/** Ensure demo permits have approvedAtMs for date filtering. */
+function withMockApprovalMs(data: PermitCollection): PermitCollection {
+  return {
+    type: 'FeatureCollection',
+    features: data.features.map((f) => {
+      if (f.properties.approvedAtMs) return f;
+      const parsed = f.properties.approvedAt
+        ? new Date(f.properties.approvedAt).getTime()
+        : Date.now();
+      return {
+        ...f,
+        properties: {
+          ...f.properties,
+          approvedAtMs: Number.isNaN(parsed) ? Date.now() : parsed,
+        },
+      };
+    }),
+  };
 }
 
 function computeOverlapPercent(
@@ -482,15 +534,22 @@ export function applyHabitatLayerFilter(
 }
 
 /** Runs the spatial audit against live WFS data (with mock fallback). */
-export async function runSpatialAudit(): Promise<SpatialAuditResult> {
+export async function runSpatialAudit(
+  query: AuditQuery,
+): Promise<SpatialAuditResult> {
   const [habitatsResult, permitsResult] = await Promise.all([
-    fetchProtectedZones(),
-    fetchLoggingPermits(),
+    fetchProtectedZones(query.regionId),
+    fetchLoggingPermits(query.regionId),
   ]);
+
+  const datedPermits = filterPermitsByDateWindow(
+    permitsResult.data,
+    query.dateWindowId,
+  );
 
   const protectedZones = habitatsResult.data;
   const annotated = annotatePermitsWithConflicts(
-    permitsResult.data.features,
+    datedPermits.features,
     protectedZones.features,
   );
 

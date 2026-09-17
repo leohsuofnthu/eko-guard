@@ -6,14 +6,14 @@ import { MapLegend } from './MapLegend';
 import { PermitsLayer } from './PermitsLayer';
 import { ProtectedZoneLayer } from './ProtectedZoneLayer';
 
-const MAP_CENTER: [number, number] = [57.7126, 26.505];
-const MAP_ZOOM = 12;
-
 interface MapViewProps {
   protectedZones: ProtectedZoneCollection;
   permits: PermitCollection;
   focusPermitId: string | null;
   focusToken: number;
+  mapCenter: [number, number];
+  mapZoom: number;
+  regionKey: string;
 }
 
 export function MapView({
@@ -21,18 +21,21 @@ export function MapView({
   permits,
   focusPermitId,
   focusToken,
+  mapCenter,
+  mapZoom,
+  regionKey,
 }: MapViewProps) {
   return (
     <div className="relative min-h-0 flex-1 bg-gray-100">
       <LeafletMap
-        center={MAP_CENTER}
-        zoom={MAP_ZOOM}
+        key={regionKey}
+        center={mapCenter}
+        zoom={mapZoom}
         zoomControl={false}
         className="h-full w-full"
         style={{ height: '100%', width: '100%' }}
       >
         <ZoomControl position="topleft" />
-        {/* Satellite base + soft place labels — clearer than OpenTopo for forest demos */}
         <TileLayer
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
           attribution='Tiles &copy; Esri | &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> | EKO-Guard'
