@@ -1,16 +1,19 @@
 # EKO-Guard Interactive Dashboard
 
 Proactive environmental auditing prototype for Estonian NGOs.  
-Fetches live logging permits (Metsaregister) and protected bird areas (EELIS), runs spatial intersection checks, and drafts injunction letters.
+Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EELIS bird areas + peatlands), runs spatial intersection checks, and drafts injunction letters.
+
+**GitHub:** https://github.com/leohsuofnthu/eko-guard
 
 ## Features
 
 - Live WFS layers via Estonian GeoServer (`gsavalik.envir.ee`)
-- Spatial conflict detection with Turf.js
+- Newest Metsaregister permits (`sortBy=otsus_kinnitatud_kp`)
+- Spatial rules filter: EOÜ bird areas ↔ SOO peatlands
 - Alert panel + map fly-to on alert click
-- Permit metadata including official decision reason (`otsuse_pohjendus`)
+- Permit metadata including official decision reason
 - AI-style legal draft modal for conflict permits
-- OpenTopoMap basemap (free, no API key)
+- Esri World Imagery basemap + place labels
 
 ## Local development
 
@@ -19,41 +22,28 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 — Vite proxies `/api/*` to the government WFS endpoints (CORS bypass).
+Open http://localhost:5173 — Vite proxies `/api/*` to government WFS endpoints.
 
-## Production demo (Vercel, free)
+## Deploy free on Render
 
-This repo includes `vercel.json` rewrites so live WFS keeps working after deploy:
+1. Open https://github.com/leohsuofnthu/eko-guard
+2. In GitHub → **Settings → Applications → Render → Configure**, grant access to **`eko-guard`**
+3. [dashboard.render.com](https://dashboard.render.com) → **New** → **Blueprint** (uses `render.yaml`)  
+   **or** **Static Site** with:
+   - Build: `npm install && npm run build`
+   - Publish: `dist`
+4. Deploy — live WFS works via `/api/*` rewrite proxies
 
-| App path | Proxies to |
-|----------|------------|
-| `/api/eelis/*` | `https://gsavalik.envir.ee/geoserver/eelis/*` |
-| `/api/metsaregister/*` | `https://gsavalik.envir.ee/geoserver/metsaregister/*` |
+### Alternative: Vercel
 
-### Deploy in ~2 minutes
-
-1. Open the repo: https://github.com/ryanhsu-discuss/eko-guard
-2. Go to [vercel.com/new](https://vercel.com/new) → **Import** `ryanhsu-discuss/eko-guard`
-3. Framework preset: **Vite** (auto-detected). Build: `npm run build`, output: `dist`
-4. Deploy — no env vars required. Live WFS works via `vercel.json` rewrites.
-
-Or with CLI:
-
-```bash
-npx vercel --prod
-```
+`vercel.json` is included. Import the same repo at [vercel.com/new](https://vercel.com/new).
 
 ## Tech stack
 
-- Vite + React + TypeScript
-- Tailwind CSS v4
-- react-leaflet + OpenTopoMap
-- @turf/turf
-- lucide-react
+- Vite + React + TypeScript + Tailwind CSS v4
+- react-leaflet, @turf/turf, lucide-react
 
 ## Data sources
 
-- [Metsaregister WFS](https://gsavalik.envir.ee/geoserver/metsaregister/ows) — `metsaregister:teatis`
-- [EELIS WFS](https://gsavalik.envir.ee/geoserver/eelis/ows) — `eelis:kr_linnuala` (Natura 2000 bird areas)
-
-Category I species habitats are not public in EELIS; the demo uses public bird areas instead. If a live fetch fails, the app falls back to mock GeoJSON.
+- Metsaregister WFS — `metsaregister:teatis`
+- EELIS WFS — `eelis:kr_linnuala` (birds), `eelis:sood` (peatlands)

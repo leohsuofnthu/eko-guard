@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 
 import { runSpatialAudit } from '../services/spatialEngine';
 import type {
-  Alert,
   ApiSourceStates,
   PermitCollection,
   ProtectedZoneCollection,
@@ -11,9 +10,10 @@ import type {
 interface UseSpatialAuditResult {
   loading: boolean;
   error: string | null;
+  /** Full habitat set (all NGO layers); filter client-side for display/audit */
   protectedZones: ProtectedZoneCollection | null;
+  /** Base permits (geometry + attrs); re-annotate when NGO filter changes */
   permits: PermitCollection | null;
-  alerts: Alert[];
   sources: ApiSourceStates;
 }
 
@@ -27,7 +27,6 @@ export function useSpatialAudit(): UseSpatialAuditResult {
   const [error, setError] = useState<string | null>(null);
   const [protectedZones, setProtectedZones] = useState<ProtectedZoneCollection | null>(null);
   const [permits, setPermits] = useState<PermitCollection | null>(null);
-  const [alerts, setAlerts] = useState<Alert[]>([]);
   const [sources, setSources] = useState<ApiSourceStates>(INITIAL_SOURCES);
 
   useEffect(() => {
@@ -42,7 +41,6 @@ export function useSpatialAudit(): UseSpatialAuditResult {
         if (cancelled) return;
         setProtectedZones(result.protectedZones);
         setPermits(result.permits);
-        setAlerts(result.alerts);
         setSources(result.sources);
       } catch (err) {
         if (cancelled) return;
@@ -59,5 +57,5 @@ export function useSpatialAudit(): UseSpatialAuditResult {
     };
   }, []);
 
-  return { loading, error, protectedZones, permits, alerts, sources };
+  return { loading, error, protectedZones, permits, sources };
 }

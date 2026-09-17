@@ -9,13 +9,37 @@ import {
   MapPin,
 } from 'lucide-react';
 
-import type { ApiSourceStates, ApiSourceStatus } from '../../types';
+import type {
+  ApiSourceStates,
+  ApiSourceStatus,
+  HabitatLayerId,
+} from '../../types';
 
 const navItems = [
   { label: 'Live Spatial Engine', icon: MapPin, active: true },
   { label: 'Alert Queue', icon: ListChecks, active: false },
   { label: 'Rule Configuration', icon: Filter, active: false },
   { label: 'Draft History', icon: FileText, active: false },
+];
+
+const SPATIAL_RULES: {
+  id: HabitatLayerId;
+  short: string;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    id: 'birds',
+    short: 'EOÜ',
+    label: 'Bird areas',
+    hint: 'Ornithological Society',
+  },
+  {
+    id: 'peatlands',
+    short: 'SOO',
+    label: 'Peatlands',
+    hint: 'Wetland / Peatland NGO',
+  },
 ];
 
 function StatusIcon({ status }: { status: ApiSourceStatus }) {
@@ -47,9 +71,16 @@ function statusLabel(status: ApiSourceStatus): string {
 interface SidebarProps {
   sources: ApiSourceStates;
   conflictCount?: number;
+  activeLayers: HabitatLayerId[];
+  onToggleLayer: (layerId: HabitatLayerId) => void;
 }
 
-export function Sidebar({ sources, conflictCount = 0 }: SidebarProps) {
+export function Sidebar({
+  sources,
+  conflictCount = 0,
+  activeLayers,
+  onToggleLayer,
+}: SidebarProps) {
   return (
     <aside className="relative z-20 flex h-full w-64 flex-col bg-brand-900 text-white shadow-xl">
       <div className="flex items-center gap-3 border-b border-brand-700 p-6">
@@ -57,17 +88,45 @@ export function Sidebar({ sources, conflictCount = 0 }: SidebarProps) {
         <h1 className="text-xl font-bold tracking-wide">EKO-Guard</h1>
       </div>
 
-      <div className="p-4">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-100">
-          Active Profile
-        </p>
-        <div className="flex items-center gap-3 rounded-lg bg-brand-700 p-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-brand-900">
-            EOÜ
-          </div>
-          <div>
-            <p className="text-sm font-semibold">Ornithological Society</p>
-            <p className="text-[10px] text-brand-100">NGO Validation Mode</p>
+      <div className="space-y-4 p-4">
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-100">
+            Spatial rules
+          </p>
+          <p className="mb-3 text-[10px] leading-relaxed text-brand-100/90">
+            Toggle NGO layers to filter habitats and conflict alerts.
+          </p>
+          <div className="flex flex-col gap-2">
+            {SPATIAL_RULES.map((rule) => {
+              const active = activeLayers.includes(rule.id);
+              return (
+                <button
+                  key={rule.id}
+                  type="button"
+                  onClick={() => onToggleLayer(rule.id)}
+                  aria-pressed={active}
+                  className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-colors ${
+                    active
+                      ? 'border-brand-500 bg-brand-700'
+                      : 'border-brand-700/60 bg-brand-900/40 opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
+                      active
+                        ? 'bg-white text-brand-900'
+                        : 'bg-brand-800 text-brand-100'
+                    }`}
+                  >
+                    {rule.short}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{rule.label}</p>
+                    <p className="text-[10px] text-brand-100">{rule.hint}</p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

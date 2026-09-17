@@ -32,10 +32,18 @@ export function MapView({
         style={{ height: '100%', width: '100%' }}
       >
         <ZoomControl position="topleft" />
+        {/* Satellite base + soft place labels — clearer than OpenTopo for forest demos */}
         <TileLayer
-          url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-          attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) | EKO-Guard'
-          maxZoom={17}
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          attribution='Tiles &copy; Esri | &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> | EKO-Guard'
+          maxZoom={19}
+        />
+        <TileLayer
+          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png"
+          subdomains="abcd"
+          pane="overlayPane"
+          opacity={0.9}
+          maxZoom={19}
         />
         <ProtectedZoneLayer data={protectedZones} />
         <PermitsLayer data={permits} />

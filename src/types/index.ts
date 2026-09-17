@@ -3,6 +3,8 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 export type PermitStatus = 'conflict' | 'safe';
 export type AlertSeverity = 'critical' | 'info';
 export type ApiSourceStatus = 'loading' | 'live' | 'fallback' | 'error';
+/** NGO spatial rule sets / map habitat layers */
+export type HabitatLayerId = 'birds' | 'peatlands';
 
 export type PolygonGeometry = Polygon | MultiPolygon;
 
@@ -11,6 +13,7 @@ export interface ProtectedZoneProperties {
   category: string;
   source: string;
   code?: string;
+  layerId: HabitatLayerId;
 }
 
 export interface PermitProperties {
@@ -22,6 +25,8 @@ export interface PermitProperties {
   overlapPercent?: number;
   cadastralNr?: string;
   conflictZoneName?: string;
+  /** Which NGO habitat layers this permit intersects */
+  conflictLayers?: HabitatLayerId[];
   /** Official decision code from Keskkonnaamet (e.g. JAH) */
   decision?: string;
   /** Full otsuse_pohjendus text from Metsaregister */
@@ -49,6 +54,7 @@ export interface Alert {
   time: string;
   overlapPercent?: number;
   conflictZoneName?: string;
+  conflictLayers?: HabitatLayerId[];
   type?: string;
   area?: string;
   decision?: string;

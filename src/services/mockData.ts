@@ -8,8 +8,9 @@ export const protectedZoneGeoJSON: ProtectedZoneCollection = {
       type: 'Feature',
       properties: {
         name: 'Black Stork (Ciconia nigra) Buffer',
-        category: 'Category I',
-        source: 'EELIS (mock fallback)',
+        category: 'Natura 2000 Bird Area',
+        source: 'EELIS · EOÜ (mock fallback)',
+        layerId: 'birds',
       },
       geometry: {
         type: 'Polygon',
