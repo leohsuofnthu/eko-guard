@@ -1,0 +1,88 @@
+import type { PermitCollection, ProtectedZoneCollection } from '../types';
+
+/** Layer A — fallback when EELIS WFS is unavailable */
+export const protectedZoneGeoJSON: ProtectedZoneCollection = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: {
+        name: 'Black Stork (Ciconia nigra) Buffer',
+        category: 'Category I',
+        source: 'EELIS (mock fallback)',
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [26.46, 57.73],
+            [26.53, 57.73],
+            [26.52, 57.69],
+            [26.45, 57.69],
+            [26.46, 57.73],
+          ],
+        ],
+      },
+    },
+  ],
+};
+
+/** Layer B — fallback when Metsaregister WFS is unavailable */
+export const loggingPermitsGeoJSON: PermitCollection = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: {
+        id: 'PRMT-2026-8894',
+        status: 'safe',
+        type: 'Lageraie (Clear-cutting)',
+        area: '8.5 ha',
+        applicant: 'State Forest Management Centre (RMK)',
+        decision: 'JAH',
+        volumeM3: 520,
+        approvedAt: '17 Jun 2026',
+        reason:
+          'Keskkonnaamet annab nõusoleku lageraie teostamiseks. EELIS andmetel asub kavandatav raieala osaliselt I kategooria kaitsealuse linnuliigi must-toonekure elupaigas.',
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [26.51, 57.72],
+            [26.56, 57.72],
+            [26.55, 57.7],
+            [26.5, 57.7],
+            [26.51, 57.72],
+          ],
+        ],
+      },
+    },
+    {
+      type: 'Feature',
+      properties: {
+        id: 'PRMT-2026-8895',
+        status: 'safe',
+        type: 'Harvendusraie (Thinning)',
+        area: '4.2 ha',
+        applicant: 'Private Owner',
+        decision: 'JAH',
+        volumeM3: 180,
+        approvedAt: '12 Jun 2026',
+        reason: 'Harvendusraie registreeritud. Ruumilist konflikti kaitstavate lindude aladega ei tuvastatud.',
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [26.38, 57.74],
+            [26.42, 57.74],
+            [26.41, 57.72],
+            [26.37, 57.72],
+            [26.38, 57.74],
+          ],
+        ],
+      },
+    },
+  ],
+};

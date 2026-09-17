@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/eelis/:path*",
+      "destination": "https://gsavalik.envir.ee/geoserver/eelis/:path*"
+    },
+    {
+      "source": "/api/metsaregister/:path*",
+      "destination": "https://gsavalik.envir.ee/geoserver/metsaregister/:path*"
+    }
+  ]
+}
