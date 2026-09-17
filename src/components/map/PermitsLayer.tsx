@@ -6,9 +6,21 @@ import type { PermitCollection, PermitProperties, PolygonGeometry } from '../../
 
 function getPermitStyle(status: PermitProperties['status']): PathOptions {
   if (status === 'conflict') {
-    return { color: '#dc2626', fillColor: '#ef4444', weight: 3, fillOpacity: 0.5 };
+    return {
+      color: '#b91c1c',
+      fillColor: '#ef4444',
+      weight: 3,
+      fillOpacity: 0.55,
+      opacity: 1,
+    };
   }
-  return { color: '#f97316', fillColor: '#fdba74', weight: 2, fillOpacity: 0.3 };
+  return {
+    color: '#ea580c',
+    fillColor: '#fb923c',
+    weight: 2.5,
+    fillOpacity: 0.4,
+    opacity: 0.95,
+  };
 }
 
 function escapeHtml(value: string): string {

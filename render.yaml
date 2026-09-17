@@ -7,10 +7,10 @@ services:
     routes:
       - type: rewrite
         source: /api/eelis/*
-        destination: https://gsavalik.envir.ee/geoserver/eelis/:splat
+        destination: https://gsavalik.envir.ee/geoserver/eelis/*
       - type: rewrite
         source: /api/metsaregister/*
-        destination: https://gsavalik.envir.ee/geoserver/metsaregister/:splat
+        destination: https://gsavalik.envir.ee/geoserver/metsaregister/*
       - type: rewrite
         source: /*
         destination: /index.html

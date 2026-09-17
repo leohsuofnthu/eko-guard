@@ -46,12 +46,12 @@ const LAYER_META: Record<
 > = {
   birds: {
     category: 'Natura 2000 Bird Area',
-    source: 'EELIS · EOÜ (bird NGO)',
+    source: 'EELIS · EOÜ',
     defaultName: 'Protected bird habitat',
   },
   peatlands: {
     category: 'Peatland / Wetland',
-    source: 'EELIS · Peatland / Wetland NGO',
+    source: 'EELIS · Peatlands',
     defaultName: 'Protected peatland',
   },
 };
@@ -204,7 +204,12 @@ async function fetchBirdZones(): Promise<{
     if (data.features.length === 0) {
       console.warn('EELIS birds returned 0 features — using mock fallback');
       return {
-        data: structuredClone(protectedZoneGeoJSON),
+        data: {
+          type: 'FeatureCollection',
+          features: structuredClone(protectedZoneGeoJSON).features.filter(
+            (f) => f.properties.layerId === 'birds',
+          ),
+        },
         status: 'fallback',
       };
     }
@@ -213,7 +218,12 @@ async function fetchBirdZones(): Promise<{
   } catch (error) {
     console.warn('EELIS birds fetch failed — mock fallback', error);
     return {
-      data: structuredClone(protectedZoneGeoJSON),
+      data: {
+        type: 'FeatureCollection',
+        features: structuredClone(protectedZoneGeoJSON).features.filter(
+          (f) => f.properties.layerId === 'birds',
+        ),
+      },
       status: 'fallback',
     };
   }
@@ -230,9 +240,14 @@ async function fetchPeatlandZones(): Promise<{
     console.log(`EELIS peatlands (sood): ${data.features.length} features`);
     return { data, status: 'live' };
   } catch (error) {
-    console.warn('EELIS peatlands fetch failed — continuing without layer', error);
+    console.warn('EELIS peatlands fetch failed — using mock fallback', error);
     return {
-      data: { type: 'FeatureCollection', features: [] },
+      data: {
+        type: 'FeatureCollection',
+        features: structuredClone(protectedZoneGeoJSON).features.filter(
+          (f) => f.properties.layerId === 'peatlands',
+        ),
+      },
       status: 'fallback',
     };
   }

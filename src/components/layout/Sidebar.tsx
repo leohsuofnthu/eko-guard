@@ -62,7 +62,7 @@ function statusLabel(status: ApiSourceStatus): string {
     case 'live':
       return 'Live WFS';
     case 'fallback':
-      return 'Mock fallback';
+      return 'Demo data';
     case 'error':
       return 'Unavailable';
   }

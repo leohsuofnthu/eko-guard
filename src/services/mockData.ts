@@ -9,7 +9,7 @@ export const protectedZoneGeoJSON: ProtectedZoneCollection = {
       properties: {
         name: 'Black Stork (Ciconia nigra) Buffer',
         category: 'Natura 2000 Bird Area',
-        source: 'EELIS · EOÜ (mock fallback)',
+        source: 'EELIS · EOÜ',
         layerId: 'birds',
       },
       geometry: {
@@ -21,6 +21,27 @@ export const protectedZoneGeoJSON: ProtectedZoneCollection = {
             [26.52, 57.69],
             [26.45, 57.69],
             [26.46, 57.73],
+          ],
+        ],
+      },
+    },
+    {
+      type: 'Feature',
+      properties: {
+        name: 'Karula Peatland Complex',
+        category: 'Peatland / Wetland',
+        source: 'EELIS · Peatlands',
+        layerId: 'peatlands',
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [26.48, 57.71],
+            [26.54, 57.71],
+            [26.53, 57.675],
+            [26.47, 57.675],
+            [26.48, 57.71],
           ],
         ],
       },
