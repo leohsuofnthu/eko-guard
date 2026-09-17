@@ -32,10 +32,10 @@ This repo includes `vercel.json` rewrites so live WFS keeps working after deploy
 
 ### Deploy in ~2 minutes
 
-1. Push this repo to GitHub (already done if you cloned from the remote).
-2. Go to [vercel.com/new](https://vercel.com/new) and import the repo.
-3. Framework preset: **Vite** (auto-detected). Build: `npm run build`, output: `dist`.
-4. Deploy — no env vars required.
+1. Open the repo: https://github.com/ryanhsu-discuss/eko-guard
+2. Go to [vercel.com/new](https://vercel.com/new) → **Import** `ryanhsu-discuss/eko-guard`
+3. Framework preset: **Vite** (auto-detected). Build: `npm run build`, output: `dist`
+4. Deploy — no env vars required. Live WFS works via `vercel.json` rewrites.
 
 Or with CLI:
 
