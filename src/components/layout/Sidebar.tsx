@@ -28,6 +28,10 @@ import {
   type WorkCodeFilterId,
 } from '../../config/fellingTypes';
 import type { WatchSettings } from '../../hooks/useWatchAlerts';
+import {
+  HABITAT_LAYERS,
+  type HabitatLayerDef,
+} from '../../config/habitatLayers';
 import type {
   ApiSourceStates,
   ApiSourceStatus,
@@ -46,20 +50,12 @@ const SPATIAL_RULES: {
   short: string;
   label: string;
   hint: string;
-}[] = [
-  {
-    id: 'birds',
-    short: 'EOÜ',
-    label: 'Bird areas',
-    hint: 'Ornithological Society',
-  },
-  {
-    id: 'peatlands',
-    short: 'SOO',
-    label: 'Peatlands',
-    hint: 'Wetland / Peatland NGO',
-  },
-];
+}[] = HABITAT_LAYERS.map((l: HabitatLayerDef) => ({
+  id: l.id,
+  short: l.short,
+  label: l.label,
+  hint: l.hint,
+}));
 
 const REGION_OPTIONS = Object.values(REGION_PRESETS);
 

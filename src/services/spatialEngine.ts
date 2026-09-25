@@ -9,6 +9,11 @@ import {
   type RegionId,
 } from '../config/regions';
 import {
+  HABITAT_LAYER_BY_ID,
+  HABITAT_LAYER_IDS,
+  habitatLayerLabels,
+} from '../config/habitatLayers';
+import {
   WORK_TYPE_LABELS,
   permitMatchesWorkCodeFilter,
   type WorkCodeFilterId,
@@ -29,21 +34,11 @@ import { loggingPermitsGeoJSON, protectedZoneGeoJSON } from './mockData';
 import { quickHarmScore } from './heatClusters';
 import { buildTimeline, inferOwnership } from './riskScorecard';
 
-function birdsUrl(regionId: RegionId): string {
+function eelisUrl(regionId: RegionId, typeName: string): string {
   const r = REGION_PRESETS[regionId];
   return (
     `/api/eelis/ows?service=WFS&version=2.0.0&request=GetFeature` +
-    `&typeNames=eelis:kr_linnuala` +
-    `&outputFormat=application/json&srsName=EPSG:4326` +
-    `&count=${r.habitatLimit}&bbox=${r.bbox}`
-  );
-}
-
-function peatlandsUrl(regionId: RegionId): string {
-  const r = REGION_PRESETS[regionId];
-  return (
-    `/api/eelis/ows?service=WFS&version=2.0.0&request=GetFeature` +
-    `&typeNames=eelis:sood` +
+    `&typeNames=${typeName}` +
     `&outputFormat=application/json&srsName=EPSG:4326` +
     `&count=${r.habitatLimit}&bbox=${r.bbox}`
   );
@@ -60,22 +55,6 @@ function metsUrl(regionId: RegionId): string {
     `&sortBy=otsus_kinnitatud_kp+D`
   );
 }
-
-const LAYER_META: Record<
-  HabitatLayerId,
-  { category: string; source: string; defaultName: string }
-> = {
-  birds: {
-    category: 'Natura 2000 Bird Area',
-    source: 'EELIS · EOÜ',
-    defaultName: 'Protected bird habitat',
-  },
-  peatlands: {
-    category: 'Peatland / Wetland',
-    source: 'EELIS · Peatlands',
-    defaultName: 'Protected peatland',
-  },
-};
 
 function isPolygonLike(geometry: Geometry | null | undefined): boolean {
   return geometry?.type === 'Polygon' || geometry?.type === 'MultiPolygon';
@@ -122,7 +101,7 @@ function normalizeProtectedZones(
   raw: FeatureCollection,
   layerId: HabitatLayerId,
 ): ProtectedZoneCollection {
-  const meta = LAYER_META[layerId];
+  const meta = HABITAT_LAYER_BY_ID[layerId];
   const features: ProtectedZoneFeature[] = raw.features
     .filter((f) => isPolygonLike(f.geometry))
     .map((f) => {
@@ -238,60 +217,45 @@ function normalizePermits(raw: FeatureCollection): PermitCollection {
   return { type: 'FeatureCollection', features };
 }
 
-async function fetchBirdZones(regionId: RegionId): Promise<{
-  data: ProtectedZoneCollection;
-  status: ApiSourceStatus;
-}> {
+async function fetchEelisLayer(
+  regionId: RegionId,
+  layerId: HabitatLayerId,
+): Promise<{ data: ProtectedZoneCollection; status: ApiSourceStatus }> {
+  const def = HABITAT_LAYER_BY_ID[layerId];
   try {
-    const raw = await fetchGeoJSON(birdsUrl(regionId));
-    const data = normalizeProtectedZones(raw, 'birds');
-    if (data.features.length === 0) {
-      console.warn('EELIS birds returned 0 features — using mock fallback');
+    const raw = await fetchGeoJSON(eelisUrl(regionId, def.typeName));
+    const data = normalizeProtectedZones(raw, layerId);
+    if (data.features.length === 0 && (layerId === 'birds' || layerId === 'peatlands')) {
+      console.warn(`EELIS ${layerId} returned 0 features — using mock fallback`);
       return {
         data: {
           type: 'FeatureCollection',
           features: structuredClone(protectedZoneGeoJSON).features.filter(
-            (f) => f.properties.layerId === 'birds',
+            (f) => f.properties.layerId === layerId,
           ),
         },
         status: 'fallback',
       };
     }
-    console.log(`EELIS live: ${data.features.length} bird areas`);
+    console.log(`EELIS live: ${data.features.length} ${layerId} (${def.typeName})`);
     return { data, status: 'live' };
   } catch (error) {
-    console.warn('EELIS birds fetch failed — mock fallback', error);
+    if (layerId === 'birds' || layerId === 'peatlands') {
+      console.warn(`EELIS ${layerId} fetch failed — mock fallback`, error);
+      return {
+        data: {
+          type: 'FeatureCollection',
+          features: structuredClone(protectedZoneGeoJSON).features.filter(
+            (f) => f.properties.layerId === layerId,
+          ),
+        },
+        status: 'fallback',
+      };
+    }
+    console.warn(`EELIS ${layerId} fetch failed — empty layer`, error);
     return {
-      data: {
-        type: 'FeatureCollection',
-        features: structuredClone(protectedZoneGeoJSON).features.filter(
-          (f) => f.properties.layerId === 'birds',
-        ),
-      },
-      status: 'fallback',
-    };
-  }
-}
-
-async function fetchPeatlandZones(regionId: RegionId): Promise<{
-  data: ProtectedZoneCollection;
-  status: ApiSourceStatus;
-}> {
-  try {
-    const raw = await fetchGeoJSON(peatlandsUrl(regionId));
-    const data = normalizeProtectedZones(raw, 'peatlands');
-    console.log(`EELIS peatlands (sood): ${data.features.length} features`);
-    return { data, status: 'live' };
-  } catch (error) {
-    console.warn('EELIS peatlands fetch failed — using mock fallback', error);
-    return {
-      data: {
-        type: 'FeatureCollection',
-        features: structuredClone(protectedZoneGeoJSON).features.filter(
-          (f) => f.properties.layerId === 'peatlands',
-        ),
-      },
-      status: 'fallback',
+      data: { type: 'FeatureCollection', features: [] },
+      status: 'error',
     };
   }
 }
@@ -300,22 +264,20 @@ export async function fetchProtectedZones(regionId: RegionId): Promise<{
   data: ProtectedZoneCollection;
   status: ApiSourceStatus;
 }> {
-  const [birds, peatlands] = await Promise.all([
-    fetchBirdZones(regionId),
-    fetchPeatlandZones(regionId),
-  ]);
+  const results = await Promise.all(
+    HABITAT_LAYER_IDS.map((id) => fetchEelisLayer(regionId, id)),
+  );
 
   const data: ProtectedZoneCollection = {
     type: 'FeatureCollection',
-    features: [...birds.data.features, ...peatlands.data.features],
+    features: results.flatMap((r) => r.data.features),
   };
 
-  const status: ApiSourceStatus =
-    birds.status === 'live' || peatlands.status === 'live'
-      ? 'live'
-      : birds.status === 'fallback'
-        ? 'fallback'
-        : 'error';
+  const status: ApiSourceStatus = results.some((r) => r.status === 'live')
+    ? 'live'
+    : results.some((r) => r.status === 'fallback')
+      ? 'fallback'
+      : 'error';
 
   return { data, status };
 }
@@ -528,11 +490,7 @@ function alertMetaFromPermit(permit: PermitFeature) {
 }
 
 function layerLabel(layers: HabitatLayerId[] | undefined): string {
-  if (!layers?.length) return 'active NGO protection rules';
-  const labels = layers.map((id) =>
-    id === 'birds' ? 'bird areas (EOÜ)' : 'peatlands (wetland NGO)',
-  );
-  return labels.join(' and ');
+  return habitatLayerLabels(layers);
 }
 
 export function buildAlerts(
@@ -746,7 +704,7 @@ export async function runSpatialAuditProgressive(
     features: annotated,
   };
 
-  const alerts = buildAlerts(annotated, ['birds', 'peatlands']).sort((a, b) => {
+  const alerts = buildAlerts(annotated, HABITAT_LAYER_IDS).sort((a, b) => {
     if (a.severity === b.severity) return 0;
     return a.severity === 'critical' ? -1 : 1;
   });

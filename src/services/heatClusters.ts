@@ -1,6 +1,7 @@
 import { centroid } from '@turf/turf';
 import type { Feature, Point } from 'geojson';
 
+import { HABITAT_LAYERS } from '../config/habitatLayers';
 import type { PermitCollection, PermitFeature, PermitProperties } from '../types';
 
 /** ~15–25 km cells at Estonia latitudes — clickable, not blurry. */
@@ -36,8 +37,9 @@ export function quickHarmScore(p: PermitProperties): number {
   let score = 12;
   const layers = p.conflictLayers ?? [];
   if (p.status === 'conflict' || layers.length > 0) score += 28;
-  if (layers.includes('birds')) score += 12;
-  if (layers.includes('peatlands')) score += 10;
+  for (const layer of HABITAT_LAYERS) {
+    if (layers.includes(layer.id)) score += layer.harmBoost;
+  }
   if (p.workCode === 'LR' || /lageraie|clear-?cut/i.test(p.type)) score += 12;
   if (typeof p.volumeM3 === 'number' && p.volumeM3 >= 300) score += 6;
   if (p.approvedAtMs != null) {

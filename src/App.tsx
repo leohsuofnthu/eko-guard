@@ -25,9 +25,10 @@ import {
   type HeatCluster,
 } from './services/heatClusters';
 import { applyHabitatLayerFilter, applyWorkCodeFilter } from './services/spatialEngine';
+import { HABITAT_LAYER_IDS } from './config/habitatLayers';
 import type { HabitatLayerId } from './types';
 
-const DEFAULT_LAYERS: HabitatLayerId[] = ['birds', 'peatlands'];
+const DEFAULT_LAYERS: HabitatLayerId[] = [...HABITAT_LAYER_IDS];
 const EMPTY_RISK = new Map<string, { score: number; level: string }>();
 
 export default function App() {

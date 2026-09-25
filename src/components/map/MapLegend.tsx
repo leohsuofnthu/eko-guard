@@ -5,6 +5,7 @@ import {
   WORK_TYPE_LABELS,
   UNKNOWN_WORK_CODE_COLORS,
 } from '../../config/fellingTypes';
+import { HABITAT_LAYERS } from '../../config/habitatLayers';
 import type { MapMode } from './MapContainer';
 
 interface MapLegendProps {
@@ -53,14 +54,20 @@ export function MapLegend({ mode = 'detail' }: MapLegendProps) {
         <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
           Protected habitats
         </p>
-        <div className="flex items-center gap-3">
-          <div className="h-5 w-5 rounded-sm border-2 border-emerald-700 bg-emerald-500/40" />
-          <span className="text-gray-600">Bird areas · EOÜ (EELIS)</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="h-5 w-5 rounded-sm border-2 border-cyan-700 bg-cyan-500/40" />
-          <span className="text-gray-600">Peatlands · Wetland NGO</span>
-        </div>
+        {HABITAT_LAYERS.map((layer) => (
+          <div key={layer.id} className="flex items-center gap-3">
+            <div
+              className="h-5 w-5 rounded-sm border-2"
+              style={{
+                borderColor: layer.style.color,
+                backgroundColor: `${String(layer.style.fillColor)}66`,
+              }}
+            />
+            <span className="text-gray-600">
+              {layer.label} · {layer.short}
+            </span>
+          </div>
+        ))}
 
         <p className="pt-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
           Permits by felling type

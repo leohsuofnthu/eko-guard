@@ -1,3 +1,4 @@
+import { HABITAT_LAYER_BY_ID } from '../config/habitatLayers';
 import type { HabitatLayerId, PermitProperties } from '../types';
 import {
   LEGAL_CORPUS,
@@ -33,6 +34,13 @@ function tagsForPermit(permit: PermitProperties): LawTag[] {
   }
   if (layers.includes('peatlands')) {
     tags.add('peat');
+    tags.add('natura');
+    tags.add('protected-area');
+  }
+  if (layers.includes('vep') || layers.includes('protected') || layers.includes('hoiuala')) {
+    tags.add('protected-area');
+  }
+  if (layers.includes('natura')) {
     tags.add('natura');
     tags.add('protected-area');
   }
@@ -83,7 +91,8 @@ function isClearCut(permit: PermitProperties): boolean {
 }
 
 function layerLabel(id: HabitatLayerId): string {
-  return id === 'birds' ? 'EOÜ bird area (EELIS kr_linnuala)' : 'peatland (EELIS sood)';
+  const def = HABITAT_LAYER_BY_ID[id];
+  return def ? `${def.label} (${def.typeName})` : id;
 }
 
 /**
@@ -131,7 +140,7 @@ export function analyzeLegalRisk(permit: PermitProperties): LegalRiskBrief {
   });
 
   checklist.push({
-    label: 'Spatial hit on EELIS bird / peatland layer',
+    label: 'Spatial hit on EELIS protection layer',
     status: 'flag',
     note: layers.map(layerLabel).join(', '),
   });
@@ -163,6 +172,36 @@ export function analyzeLegalRisk(permit: PermitProperties): LegalRiskBrief {
       label: 'Peatland habitat structure / hydrology',
       status: 'flag',
       note: 'Confirm Natura habitat type and drainage effects',
+    });
+  }
+
+  if (layers.includes('vep')) {
+    findings.push({
+      id: 'vep',
+      severity: 'high',
+      title: 'Key habitat (VEP) conflict',
+      detail:
+        'Vääriselupaik intersection is a strong signal that commercial felling may destroy a protected forest habitat structure. Demand site-level verification and any VEP contract / protection exception.',
+    });
+    checklist.push({
+      label: 'VEP key-habitat compatibility',
+      status: 'flag',
+      note: 'Check VEP status and management restrictions',
+    });
+  }
+
+  if (layers.includes('natura') || layers.includes('protected') || layers.includes('hoiuala')) {
+    findings.push({
+      id: 'protected-site',
+      severity: 'high',
+      title: 'Protected / Natura site regime',
+      detail:
+        'Intersection with Natura habitat sites, kaitsealad, or hoiualad engages LKS site-protection rules and often Natura screening / assessment duties before felling can proceed lawfully.',
+    });
+    checklist.push({
+      label: 'Site protection / Natura assessment',
+      status: 'flag',
+      note: 'Confirm zone type and whether screening exists',
     });
   }
 

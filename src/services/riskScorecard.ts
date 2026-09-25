@@ -1,6 +1,7 @@
 import { centroid, distance } from '@turf/turf';
 import type { Feature, Point } from 'geojson';
 
+import { HABITAT_LAYER_BY_ID, habitatLayerLabels } from '../config/habitatLayers';
 import type {
   HabitatLayerId,
   PermitCollection,
@@ -336,12 +337,26 @@ export function buildHarmScorecard(
       label: 'Protected habitat intersection',
       points: pts,
       detail: layers.length
-        ? `Overlaps ${layers.join(' + ')}${
+        ? `Overlaps ${habitatLayerLabels(layers)}${
             permit.overlapPercent != null
               ? ` (~${permit.overlapPercent}%)`
               : ''
           }`
         : 'Spatial conflict flagged',
+    });
+  }
+
+  for (const id of layers) {
+    if (id === 'birds') continue; // counted below for species factor
+    const def = HABITAT_LAYER_BY_ID[id];
+    if (!def) continue;
+    const pts = Math.min(def.harmBoost, 10);
+    score += pts;
+    factors.push({
+      id: `layer-${id}`,
+      label: def.label,
+      points: pts,
+      detail: permit.conflictZoneName ?? def.source,
     });
   }
 

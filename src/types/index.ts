@@ -4,7 +4,13 @@ export type PermitStatus = 'conflict' | 'safe';
 export type AlertSeverity = 'critical' | 'info';
 export type ApiSourceStatus = 'idle' | 'loading' | 'live' | 'fallback' | 'error';
 /** NGO spatial rule sets / map habitat layers */
-export type HabitatLayerId = 'birds' | 'peatlands';
+export type HabitatLayerId =
+  | 'birds'
+  | 'peatlands'
+  | 'vep'
+  | 'natura'
+  | 'protected'
+  | 'hoiuala';
 
 export type PolygonGeometry = Polygon | MultiPolygon;
 

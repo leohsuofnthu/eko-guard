@@ -8,13 +8,12 @@ Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EE
 ## Features
 
 - Live WFS layers via Estonian GeoServer (`gsavalik.envir.ee`)
-- Progressive audit: permits-first heat, then habitats/conflicts; session cache; load-on-click
-- Lean WFS payloads (skip decision text until popup/modal) + simplified geometries
+- Progressive audit: permits-first heat, then habitats/conflicts; session cache; auto-load on open
 - Region + date-window filters (Karula, Soomaa, Lahemaa, counties → all Estonia; last 7/30/90 days)
 - Pressure overview: Estonia-scale heat clusters → permit list → polygon detail map
 - Watch alerts: browser notifications + optional webhook, auto-refresh poll
 - Newest Metsaregister permits (`sortBy=otsus_kinnitatud_kp`)
-- Spatial rules filter: EOÜ bird areas ↔ SOO peatlands
+- Spatial rules: bird SPA, peatlands, VEP, Natura habitat sites, kaitsealad, hoiualad (all reported on overlap)
 - Alert panel + map fly-to on alert click
 - Permit metadata including official decision reason
 - Legal triage agent: curated LKS / Forest Act / KeHJS / EU Natura corpus → risk brief + cited injunction draft
@@ -53,4 +52,4 @@ Open http://localhost:5173 — Vite proxies `/api/*` to government WFS endpoints
 ## Data sources
 
 - Metsaregister WFS — `metsaregister:teatis`
-- EELIS WFS — `eelis:kr_linnuala` (birds), `eelis:sood` (peatlands)
+- EELIS WFS — `kr_linnuala`, `sood`, `kr_vep`, `kr_loodusala`, `kr_kaitseala`, `kr_hoiuala`
