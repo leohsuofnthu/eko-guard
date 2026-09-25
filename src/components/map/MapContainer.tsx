@@ -1,36 +1,81 @@
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { MapContainer as LeafletMap, TileLayer, ZoomControl } from 'react-leaflet';
 
+import type { HeatCluster } from '../../services/heatClusters';
 import type { PermitCollection, ProtectedZoneCollection } from '../../types';
+import { REGION_PRESETS } from '../../config/regions';
+import { ClusterPermitPanel } from './ClusterPermitPanel';
 import { FocusPermitController } from './FocusPermitController';
+import { HeatOverviewLayer } from './HeatOverviewLayer';
 import { MapLegend } from './MapLegend';
 import { PermitsLayer } from './PermitsLayer';
 import { ProtectedZoneLayer } from './ProtectedZoneLayer';
 
+export type MapMode = 'overview' | 'detail';
+
+const EMPTY_PERMITS: PermitCollection = { type: 'FeatureCollection', features: [] };
+const EMPTY_ZONES: ProtectedZoneCollection = {
+  type: 'FeatureCollection',
+  features: [],
+};
+
 interface MapViewProps {
-  protectedZones: ProtectedZoneCollection;
-  permits: PermitCollection;
+  mode: MapMode;
+  onModeChange: (mode: MapMode) => void;
+  protectedZones?: ProtectedZoneCollection | null;
+  permits?: PermitCollection | null;
+  clusters: HeatCluster[];
+  riskById: Map<string, { score: number; level: string }>;
+  activeCluster: HeatCluster | null;
+  onSelectCluster: (cluster: HeatCluster | null) => void;
+  onSelectPermitFromCluster: (permitId: string) => void;
   focusPermitId: string | null;
   focusToken: number;
   mapCenter: [number, number];
   mapZoom: number;
   regionKey: string;
+  regionLabel: string;
+  loading?: boolean;
+  enriching?: boolean;
 }
 
 export function MapView({
+  mode,
+  onModeChange,
   protectedZones,
   permits,
+  clusters,
+  riskById,
+  activeCluster,
+  onSelectCluster,
+  onSelectPermitFromCluster,
   focusPermitId,
   focusToken,
   mapCenter,
   mapZoom,
   regionKey,
+  regionLabel,
+  loading = false,
+  enriching = false,
 }: MapViewProps) {
+  const estonia = REGION_PRESETS.estonia;
+  const isOverview = mode === 'overview';
+  const zoneData = protectedZones ?? EMPTY_ZONES;
+  const permitData = permits ?? EMPTY_PERMITS;
+  const hasHeat = clusters.length > 0;
+
+  const clusterPermits = activeCluster
+    ? permitData.features.filter((f) =>
+        activeCluster.permitIds.includes(f.properties.id),
+      )
+    : [];
+
   return (
     <div className="relative min-h-0 flex-1 bg-gray-100">
       <LeafletMap
-        key={regionKey}
-        center={mapCenter}
-        zoom={mapZoom}
+        key={`${regionKey}-${mode}`}
+        center={isOverview ? estonia.center : mapCenter}
+        zoom={isOverview ? estonia.zoom : mapZoom}
         zoomControl={false}
         className="h-full w-full"
         style={{ height: '100%', width: '100%' }}
@@ -48,15 +93,92 @@ export function MapView({
           opacity={0.9}
           maxZoom={19}
         />
-        <ProtectedZoneLayer data={protectedZones} />
-        <PermitsLayer data={permits} />
-        <FocusPermitController
-          permitId={focusPermitId}
-          focusToken={focusToken}
-          permits={permits}
-        />
+
+        {isOverview ? (
+          <HeatOverviewLayer
+            clusters={clusters}
+            activeClusterId={activeCluster?.id ?? null}
+            onSelectCluster={(c) => onSelectCluster(c)}
+          />
+        ) : (
+          <>
+            <ProtectedZoneLayer data={zoneData} />
+            <PermitsLayer
+              data={permitData}
+              focusPermitId={focusPermitId}
+              focusToken={focusToken}
+            />
+            <FocusPermitController
+              permitId={focusPermitId}
+              focusToken={focusToken}
+              permits={permitData}
+            />
+          </>
+        )}
       </LeafletMap>
-      <MapLegend />
+
+      {loading && (
+        <div className="absolute left-1/2 top-4 z-[480] -translate-x-1/2 rounded-full border border-gray-200 bg-white/95 px-4 py-2 text-xs font-medium text-gray-700 shadow-md">
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-600" />
+            Fetching permits…
+          </span>
+        </div>
+      )}
+      {!loading && enriching && (
+        <div className="absolute left-1/2 top-4 z-[480] -translate-x-1/2 rounded-full border border-amber-200 bg-amber-50/95 px-4 py-2 text-xs font-medium text-amber-900 shadow-md">
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600" />
+            Enriching habitats &amp; conflicts…
+          </span>
+        </div>
+      )}
+
+      <div className="absolute left-14 top-4 z-[450] flex flex-wrap items-center gap-2">
+        {isOverview ? (
+          <div className="rounded-lg border border-gray-200 bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-sm">
+            <p className="font-bold text-gray-800">Pressure overview</p>
+            <p className="text-gray-600">
+              {hasHeat
+                ? `Heat for ${regionLabel} — click a hot zone for permit list`
+                : `No permits in view for ${regionLabel}`}
+            </p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              onSelectCluster(null);
+              onModeChange('overview');
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white/95 px-3 py-2 text-xs font-semibold text-gray-800 shadow-md backdrop-blur-sm hover:bg-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Pressure overview
+          </button>
+        )}
+        {isOverview && hasHeat && (
+          <button
+            type="button"
+            onClick={() => onModeChange('detail')}
+            className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-800 shadow-md hover:bg-brand-100"
+          >
+            Show full polygons
+          </button>
+        )}
+      </div>
+
+      {isOverview && activeCluster && (
+        <ClusterPermitPanel
+          cluster={activeCluster}
+          permits={clusterPermits}
+          riskById={riskById}
+          onClose={() => onSelectCluster(null)}
+          onSelectPermit={onSelectPermitFromCluster}
+        />
+      )}
+
+      <MapLegend mode={mode} />
     </div>
   );
 }

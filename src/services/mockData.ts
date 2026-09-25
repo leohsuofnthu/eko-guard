@@ -59,8 +59,10 @@ export const loggingPermitsGeoJSON: PermitCollection = {
         id: 'PRMT-2026-8894',
         status: 'safe',
         type: 'Lageraie (Clear-cutting)',
+        workCode: 'LR',
         area: '8.5 ha',
         applicant: 'State Forest Management Centre (RMK)',
+        ownership: 'state',
         decision: 'JAH',
         volumeM3: 520,
         approvedAt: new Date(Date.now() - 2 * 86400000).toLocaleDateString('en-GB', {
@@ -70,7 +72,7 @@ export const loggingPermitsGeoJSON: PermitCollection = {
         }),
         approvedAtMs: Date.now() - 2 * 86400000,
         reason:
-          'Keskkonnaamet annab nõusoleku lageraie teostamiseks. EELIS andmetel asub kavandatav raieala osaliselt I kategooria kaitsealuse linnuliigi must-toonekure elupaigas.',
+          'Keskkonnaamet annab nõusoleku lageraie teostamiseks. EELIS andmetel asub kavandatav raieala osaliselt I kategooria kaitsealuse linnuliigi must-toonekure elupaigas. Kuivendussüsteemi mõju ei ole hinnatud.',
       },
       geometry: {
         type: 'Polygon',
@@ -88,11 +90,46 @@ export const loggingPermitsGeoJSON: PermitCollection = {
     {
       type: 'Feature',
       properties: {
+        id: 'PRMT-2026-8896',
+        status: 'safe',
+        type: 'Lageraie (Clear-cutting)',
+        workCode: 'LR',
+        area: '3.1 ha',
+        applicant: 'Metsa OÜ',
+        ownership: 'company',
+        decision: 'JAH',
+        volumeM3: 210,
+        approvedAt: new Date(Date.now() - 8 * 86400000).toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        }),
+        approvedAtMs: Date.now() - 8 * 86400000,
+        reason: 'Naabereraldise lageraie. Kumulatiivne mõju samas maastikus.',
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [26.525, 57.715],
+            [26.545, 57.715],
+            [26.54, 57.705],
+            [26.52, 57.705],
+            [26.525, 57.715],
+          ],
+        ],
+      },
+    },
+    {
+      type: 'Feature',
+      properties: {
         id: 'PRMT-2026-8895',
         status: 'safe',
         type: 'Harvendusraie (Thinning)',
+        workCode: 'HR',
         area: '4.2 ha',
         applicant: 'Private Owner',
+        ownership: 'private',
         decision: 'JAH',
         volumeM3: 180,
         approvedAt: new Date(Date.now() - 5 * 86400000).toLocaleDateString('en-GB', {

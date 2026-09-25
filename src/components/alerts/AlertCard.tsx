@@ -58,8 +58,53 @@ export function AlertCard({
       <h4 className="mb-1 text-sm font-bold text-gray-800">{alert.title}</h4>
       <p className="text-[13px] leading-relaxed text-gray-600">{alert.description}</p>
 
-      {(alert.type || alert.area || alert.decision || alert.approvedAt) && (
+      {(alert.type ||
+        alert.area ||
+        alert.decision ||
+        alert.approvedAt ||
+        alert.harmScore != null ||
+        alert.patternScore != null) && (
         <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-gray-600">
+          {alert.harmScore != null && (
+            <>
+              <dt className="font-semibold text-gray-500">Rule harm</dt>
+              <dd className="font-bold text-gray-900">
+                {alert.harmScore}/100
+                {alert.harmLevel ? ` · ${alert.harmLevel}` : ''}
+              </dd>
+            </>
+          )}
+          {alert.patternScore != null && (
+            <>
+              <dt className="font-semibold text-gray-500">Area pattern</dt>
+              <dd className="font-semibold text-gray-800">
+                {alert.patternScore}/100
+                {alert.patternLevel ? ` · ${alert.patternLevel}` : ''}
+              </dd>
+            </>
+          )}
+          {alert.nearbyPermitCount != null && alert.nearbyPermitCount > 0 && (
+            <>
+              <dt className="font-semibold text-gray-500">Nearby permits</dt>
+              <dd>{alert.nearbyPermitCount} within 3 km</dd>
+            </>
+          )}
+          {alert.daysLeftToDispute != null && (
+            <>
+              <dt className="font-semibold text-gray-500">Dispute window</dt>
+              <dd>
+                {alert.daysLeftToDispute > 0
+                  ? `${alert.daysLeftToDispute}d left`
+                  : 'Likely closed'}
+              </dd>
+            </>
+          )}
+          {alert.ownership && (
+            <>
+              <dt className="font-semibold text-gray-500">Ownership</dt>
+              <dd className="capitalize">{alert.ownership}</dd>
+            </>
+          )}
           {alert.type && (
             <>
               <dt className="font-semibold text-gray-500">Type</dt>
@@ -132,7 +177,7 @@ export function AlertCard({
           className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 shadow-sm transition-all hover:border-red-300 hover:bg-red-50"
         >
           <Bot className="h-4 w-4" />
-          Review AI Draft Injunction
+          Review risk + legal draft
         </button>
       )}
     </div>

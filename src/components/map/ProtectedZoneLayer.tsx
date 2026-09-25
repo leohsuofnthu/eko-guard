@@ -1,26 +1,20 @@
 import { GeoJSON } from 'react-leaflet';
 import type { Layer, PathOptions } from 'leaflet';
 
+import { HABITAT_LAYER_BY_ID } from '../../config/habitatLayers';
 import type { HabitatLayerId, ProtectedZoneCollection } from '../../types';
 
-const birdStyle: PathOptions = {
-  color: '#047857',
-  fillColor: '#10b981',
-  weight: 2.5,
-  fillOpacity: 0.4,
-  opacity: 0.95,
-};
-
-const peatlandStyle: PathOptions = {
-  color: '#0e7490',
-  fillColor: '#06b6d4',
-  weight: 2.5,
-  fillOpacity: 0.38,
-  opacity: 0.95,
+const fallbackStyle: PathOptions = {
+  color: '#059669',
+  fillColor: '#34d399',
+  weight: 1.5,
+  fillOpacity: 0.42,
+  opacity: 0.85,
 };
 
 function styleForLayer(layerId: HabitatLayerId | undefined): PathOptions {
-  return layerId === 'peatlands' ? peatlandStyle : birdStyle;
+  if (!layerId) return fallbackStyle;
+  return HABITAT_LAYER_BY_ID[layerId]?.style ?? fallbackStyle;
 }
 
 interface ProtectedZoneLayerProps {

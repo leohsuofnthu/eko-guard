@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import type { WorkCodeFilterId } from '../../config/fellingTypes';
 import type { DateWindowId, RegionId } from '../../config/regions';
 import type { WatchSettings } from '../../hooks/useWatchAlerts';
 import type { ApiSourceStates, HabitatLayerId } from '../../types';
@@ -12,6 +13,8 @@ interface DashboardLayoutProps {
   conflictCount?: number;
   activeLayers: HabitatLayerId[];
   onToggleLayer: (layerId: HabitatLayerId) => void;
+  selectedWorkCodes: WorkCodeFilterId[];
+  onToggleWorkCode: (code: WorkCodeFilterId) => void;
   regionId: RegionId;
   dateWindowId: DateWindowId;
   onRegionChange: (id: RegionId) => void;
@@ -28,6 +31,8 @@ export function DashboardLayout({
   conflictCount,
   activeLayers,
   onToggleLayer,
+  selectedWorkCodes,
+  onToggleWorkCode,
   regionId,
   dateWindowId,
   onRegionChange,
@@ -44,6 +49,8 @@ export function DashboardLayout({
         conflictCount={conflictCount}
         activeLayers={activeLayers}
         onToggleLayer={onToggleLayer}
+        selectedWorkCodes={selectedWorkCodes}
+        onToggleWorkCode={onToggleWorkCode}
         regionId={regionId}
         dateWindowId={dateWindowId}
         onRegionChange={onRegionChange}

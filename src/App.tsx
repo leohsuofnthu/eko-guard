@@ -2,8 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { AlertPanel } from './components/alerts/AlertPanel';
 import { DashboardLayout } from './components/layout/DashboardLayout';
-import { MapView } from './components/map/MapContainer';
+import { MapView, type MapMode } from './components/map/MapContainer';
 import { DraftInjunctionModal } from './components/modal/DraftInjunctionModal';
+import {
+  DEFAULT_SELECTED_WORK_CODES,
+  type WorkCodeFilterId,
+} from './config/fellingTypes';
 import {
   DEFAULT_AUDIT_QUERY,
   REGION_PRESETS,
@@ -15,18 +19,30 @@ import {
   useWatchAlerts,
   type WatchSettings,
 } from './hooks/useWatchAlerts';
-import { applyHabitatLayerFilter } from './services/spatialEngine';
+import {
+  buildHeatClusters,
+  buildPermitRiskIndex,
+  type HeatCluster,
+} from './services/heatClusters';
+import { applyHabitatLayerFilter, applyWorkCodeFilter } from './services/spatialEngine';
+import { HABITAT_LAYER_IDS } from './config/habitatLayers';
 import type { HabitatLayerId } from './types';
 
-const DEFAULT_LAYERS: HabitatLayerId[] = ['birds', 'peatlands'];
+const DEFAULT_LAYERS: HabitatLayerId[] = [...HABITAT_LAYER_IDS];
+const EMPTY_RISK = new Map<string, { score: number; level: string }>();
 
 export default function App() {
   const [query, setQuery] = useState<AuditQuery>(DEFAULT_AUDIT_QUERY);
   const [watch, setWatchState] = useState<WatchSettings>(() => loadWatchSettings());
   const [activeLayers, setActiveLayers] = useState<HabitatLayerId[]>(DEFAULT_LAYERS);
+  const [selectedWorkCodes, setSelectedWorkCodes] = useState<WorkCodeFilterId[]>(
+    () => [...DEFAULT_SELECTED_WORK_CODES],
+  );
   const [draftPermitId, setDraftPermitId] = useState<string | null>(null);
   const [focusPermitId, setFocusPermitId] = useState<string | null>(null);
   const [focusToken, setFocusToken] = useState(0);
+  const [mapMode, setMapMode] = useState<MapMode>('detail');
+  const [activeCluster, setActiveCluster] = useState<HeatCluster | null>(null);
 
   const setWatch = (patch: Partial<WatchSettings>) => {
     setWatchState((prev) => {
@@ -36,15 +52,46 @@ export default function App() {
     });
   };
 
-  const { loading, error, protectedZones, permits, sources, lastSyncedAt, refresh } =
-    useSpatialAudit(query, {
-      pollMs: watch.enabled ? Math.max(watch.pollMinutes, 1) * 60_000 : null,
-    });
+  const {
+    loading,
+    enriching,
+    error,
+    protectedZones,
+    permits,
+    sources,
+    lastSyncedAt,
+    refresh,
+  } = useSpatialAudit(query, {
+    pollMs: watch.enabled ? Math.max(watch.pollMinutes, 1) * 60_000 : null,
+  });
 
-  const filtered = useMemo(() => {
+  const habitatFiltered = useMemo(() => {
     if (!protectedZones || !permits) return null;
     return applyHabitatLayerFilter(protectedZones, permits, activeLayers);
   }, [protectedZones, permits, activeLayers]);
+
+  const selectedWorkCodeSet = useMemo(
+    () => new Set(selectedWorkCodes),
+    [selectedWorkCodes],
+  );
+
+  const filtered = useMemo(() => {
+    if (!habitatFiltered) return null;
+    return applyWorkCodeFilter(habitatFiltered, selectedWorkCodeSet);
+  }, [habitatFiltered, selectedWorkCodeSet]);
+
+  const riskIndex = useMemo(
+    () => (filtered ? buildPermitRiskIndex(filtered.permits) : null),
+    [filtered],
+  );
+
+  const clusters = useMemo(
+    () =>
+      filtered && riskIndex
+        ? buildHeatClusters(filtered.permits, riskIndex)
+        : [],
+    [filtered, riskIndex],
+  );
 
   const criticalAlerts = useMemo(
     () => filtered?.alerts.filter((a) => a.severity === 'critical') ?? [],
@@ -61,9 +108,24 @@ export default function App() {
           ?.properties ?? null)
       : null;
 
-  const handleFocusAlert = (permitId: string) => {
+  const enterDetailOnPermit = (permitId: string) => {
+    setActiveCluster(null);
+    setMapMode('detail');
     setFocusPermitId(permitId);
     setFocusToken((t) => t + 1);
+  };
+
+  const handleFocusAlert = (permitId: string) => {
+    enterDetailOnPermit(permitId);
+  };
+
+  const handleToggleWorkCode = (code: WorkCodeFilterId) => {
+    setSelectedWorkCodes((prev) => {
+      if (prev.includes(code)) {
+        return prev.filter((c) => c !== code);
+      }
+      return [...prev, code];
+    });
   };
 
   const handleToggleLayer = (layerId: HabitatLayerId) => {
@@ -76,9 +138,10 @@ export default function App() {
     });
   };
 
-  // Clear map focus when region changes
   useEffect(() => {
     setFocusPermitId(null);
+    setActiveCluster(null);
+    setMapMode('detail');
   }, [query.regionId]);
 
   return (
@@ -87,6 +150,8 @@ export default function App() {
       conflictCount={criticalAlerts.length}
       activeLayers={activeLayers}
       onToggleLayer={handleToggleLayer}
+      selectedWorkCodes={selectedWorkCodes}
+      onToggleWorkCode={handleToggleWorkCode}
       regionId={query.regionId}
       dateWindowId={query.dateWindowId}
       onRegionChange={(regionId) => setQuery((q) => ({ ...q, regionId }))}
@@ -97,24 +162,37 @@ export default function App() {
       onRefresh={refresh}
     >
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {error ? (
-          <div className="flex flex-1 items-center justify-center text-red-600">
-            <p>Failed to load spatial data: {error}</p>
+        {error && !filtered ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-gray-100 px-6 text-center">
+            <p className="text-red-600">Failed to load spatial data: {error}</p>
+            <button
+              type="button"
+              onClick={refresh}
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white"
+            >
+              Retry
+            </button>
           </div>
-        ) : filtered ? (
+        ) : (
           <MapView
-            protectedZones={filtered.protectedZones}
-            permits={filtered.permits}
+            mode={mapMode}
+            onModeChange={setMapMode}
+            protectedZones={filtered?.protectedZones}
+            permits={filtered?.permits}
+            clusters={clusters}
+            riskById={riskIndex?.byId ?? EMPTY_RISK}
+            activeCluster={activeCluster}
+            onSelectCluster={setActiveCluster}
+            onSelectPermitFromCluster={enterDetailOnPermit}
             focusPermitId={focusPermitId}
             focusToken={focusToken}
             mapCenter={region.center}
             mapZoom={region.zoom}
             regionKey={query.regionId}
+            regionLabel={`${region.label} — ${region.hint}`}
+            loading={loading}
+            enriching={enriching}
           />
-        ) : (
-          <div className="flex flex-1 items-center justify-center bg-gray-100 text-gray-500">
-            {loading ? <p>Fetching live WFS layers…</p> : <p>No spatial data available.</p>}
-          </div>
         )}
 
         <AlertPanel
@@ -128,6 +206,7 @@ export default function App() {
 
       <DraftInjunctionModal
         permit={draftPermit}
+        permits={filtered?.permits ?? null}
         onClose={() => setDraftPermitId(null)}
       />
     </DashboardLayout>

@@ -3,6 +3,7 @@ import {
   Bell,
   BellOff,
   CheckCircle2,
+  ChevronDown,
   FileText,
   Filter,
   Leaf,
@@ -10,6 +11,7 @@ import {
   Loader2,
   MapPin,
 } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import {
   DATE_WINDOWS,
@@ -17,7 +19,19 @@ import {
   type DateWindowId,
   type RegionId,
 } from '../../config/regions';
+import {
+  ALL_WORK_CODE_FILTERS,
+  OTHER_WORK_CODE,
+  UNKNOWN_WORK_CODE_COLORS,
+  WORK_CODE_MAP_COLORS,
+  WORK_TYPE_LABELS,
+  type WorkCodeFilterId,
+} from '../../config/fellingTypes';
 import type { WatchSettings } from '../../hooks/useWatchAlerts';
+import {
+  HABITAT_LAYERS,
+  type HabitatLayerDef,
+} from '../../config/habitatLayers';
 import type {
   ApiSourceStates,
   ApiSourceStatus,
@@ -36,24 +50,19 @@ const SPATIAL_RULES: {
   short: string;
   label: string;
   hint: string;
-}[] = [
-  {
-    id: 'birds',
-    short: 'EOÜ',
-    label: 'Bird areas',
-    hint: 'Ornithological Society',
-  },
-  {
-    id: 'peatlands',
-    short: 'SOO',
-    label: 'Peatlands',
-    hint: 'Wetland / Peatland NGO',
-  },
-];
+}[] = HABITAT_LAYERS.map((l: HabitatLayerDef) => ({
+  id: l.id,
+  short: l.short,
+  label: l.label,
+  hint: l.hint,
+}));
 
 const REGION_OPTIONS = Object.values(REGION_PRESETS);
 
 function StatusIcon({ status }: { status: ApiSourceStatus }) {
+  if (status === 'idle') {
+    return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-brand-100/50" />;
+  }
   if (status === 'loading') {
     return <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-100" />;
   }
@@ -68,6 +77,8 @@ function StatusIcon({ status }: { status: ApiSourceStatus }) {
 
 function statusLabel(status: ApiSourceStatus): string {
   switch (status) {
+    case 'idle':
+      return 'Click Load';
     case 'loading':
       return 'Connecting…';
     case 'live':
@@ -79,11 +90,95 @@ function statusLabel(status: ApiSourceStatus): string {
   }
 }
 
+/** Custom list avoids Windows native <select> with invisible white-on-white options. */
+function RegionPicker({
+  regionId,
+  onRegionChange,
+}: {
+  regionId: RegionId;
+  onRegionChange: (id: RegionId) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const current = REGION_PRESETS[regionId];
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative z-[60]">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between gap-2 rounded-lg border border-brand-700 bg-brand-800 px-3 py-2 text-left text-sm text-white outline-none hover:border-brand-500 focus:border-brand-500"
+      >
+        <span className="min-w-0 truncate">
+          <span className="font-medium">{current.label}</span>
+          <span className="text-brand-100"> — {current.hint}</span>
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-brand-100 transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {open ? (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label="Monitor area"
+          className="mt-1 max-h-52 overflow-y-auto rounded-lg border border-brand-600 bg-brand-900 py-1 shadow-lg"
+        >
+          {REGION_OPTIONS.map((r) => {
+            const selected = r.id === regionId;
+            return (
+              <li key={r.id} role="option" aria-selected={selected}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRegionChange(r.id);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full flex-col px-3 py-2 text-left text-sm transition-colors ${
+                    selected
+                      ? 'bg-brand-600 text-white'
+                      : 'bg-brand-900 text-white hover:bg-brand-800'
+                  }`}
+                >
+                  <span className="font-medium">{r.label}</span>
+                  <span className="text-[11px] text-brand-100">{r.hint}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 interface SidebarProps {
   sources: ApiSourceStates;
   conflictCount?: number;
   activeLayers: HabitatLayerId[];
   onToggleLayer: (layerId: HabitatLayerId) => void;
+  selectedWorkCodes: WorkCodeFilterId[];
+  onToggleWorkCode: (code: WorkCodeFilterId) => void;
   regionId: RegionId;
   dateWindowId: DateWindowId;
   onRegionChange: (id: RegionId) => void;
@@ -99,6 +194,8 @@ export function Sidebar({
   conflictCount = 0,
   activeLayers,
   onToggleLayer,
+  selectedWorkCodes,
+  onToggleWorkCode,
   regionId,
   dateWindowId,
   onRegionChange,
@@ -120,17 +217,7 @@ export function Sidebar({
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-100">
             Monitor area
           </p>
-          <select
-            value={regionId}
-            onChange={(e) => onRegionChange(e.target.value as RegionId)}
-            className="w-full rounded-lg border border-brand-700 bg-brand-800 px-3 py-2 text-sm text-white outline-none focus:border-brand-500"
-          >
-            {REGION_OPTIONS.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.label} — {r.hint}
-              </option>
-            ))}
-          </select>
+          <RegionPicker regionId={regionId} onRegionChange={onRegionChange} />
         </div>
 
         <div>
@@ -196,6 +283,60 @@ export function Sidebar({
           </div>
         </div>
 
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-100">
+            Felling type
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {ALL_WORK_CODE_FILTERS.map((code) => {
+              const active = selectedWorkCodes.includes(code);
+              const label =
+                code === OTHER_WORK_CODE
+                  ? 'Other'
+                  : WORK_TYPE_LABELS[code].split(' (')[0];
+              const swatch =
+                code === OTHER_WORK_CODE
+                  ? UNKNOWN_WORK_CODE_COLORS.fill
+                  : WORK_CODE_MAP_COLORS[code].fill;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => onToggleWorkCode(code)}
+                  aria-pressed={active}
+                  title={
+                    code === OTHER_WORK_CODE
+                      ? 'Unknown too_kood'
+                      : WORK_TYPE_LABELS[code]
+                  }
+                  className={`rounded-lg border px-2 py-2 text-left text-xs font-medium transition-colors ${
+                    active
+                      ? 'border-white/40 bg-brand-700 text-white'
+                      : 'border-brand-700/60 bg-brand-900/40 text-brand-100 opacity-55 hover:opacity-100'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 font-bold">
+                    <span
+                      className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm ring-1 ring-white/30"
+                      style={{ backgroundColor: swatch }}
+                      aria-hidden
+                    />
+                    {code}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[10px] font-normal opacity-90">
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {selectedWorkCodes.length === 0 ? (
+            <p className="mt-2 text-[10px] text-amber-300">
+              No types selected — showing all permits.
+            </p>
+          ) : null}
+        </div>
+
         <div className="rounded-lg border border-brand-700 bg-brand-800/50 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-100">
@@ -205,7 +346,11 @@ export function Sidebar({
               type="button"
               onClick={() => {
                 const next = !watch.enabled;
-                if (next && 'Notification' in window && Notification.permission === 'default') {
+                if (
+                  next &&
+                  'Notification' in window &&
+                  Notification.permission === 'default'
+                ) {
                   void Notification.requestPermission();
                 }
                 onWatchChange({ enabled: next });
@@ -225,20 +370,30 @@ export function Sidebar({
             </button>
           </div>
           <p className="mb-3 text-[10px] leading-relaxed text-brand-100/90">
-            Browser notify on new conflicts. Optional webhook for Zapier / Make / n8n.
+            Browser notify on new conflicts. Optional webhook for Zapier / Make /
+            n8n.
           </p>
           <label className="mb-1 block text-[10px] text-brand-100">Poll every</label>
-          <select
-            value={watch.pollMinutes}
-            disabled={!watch.enabled}
-            onChange={(e) => onWatchChange({ pollMinutes: Number(e.target.value) })}
-            className="mb-2 w-full rounded-md border border-brand-700 bg-brand-900 px-2 py-1.5 text-xs disabled:opacity-50"
-          >
-            <option value={5}>5 minutes</option>
-            <option value={15}>15 minutes</option>
-            <option value={30}>30 minutes</option>
-            <option value={60}>60 minutes</option>
-          </select>
+          <div className="mb-2 grid grid-cols-2 gap-1.5">
+            {[5, 15, 30, 60].map((mins) => {
+              const active = watch.pollMinutes === mins;
+              return (
+                <button
+                  key={mins}
+                  type="button"
+                  disabled={!watch.enabled}
+                  onClick={() => onWatchChange({ pollMinutes: mins })}
+                  className={`rounded-md border px-2 py-1.5 text-xs disabled:opacity-50 ${
+                    active
+                      ? 'border-brand-500 bg-brand-700 text-white'
+                      : 'border-brand-700 bg-brand-900 text-brand-100'
+                  }`}
+                >
+                  {mins} min
+                </button>
+              );
+            })}
+          </div>
           <label className="mb-1 block text-[10px] text-brand-100">Webhook URL</label>
           <input
             type="url"
@@ -253,7 +408,7 @@ export function Sidebar({
             onClick={onRefresh}
             className="w-full rounded-md border border-brand-600 bg-brand-700/80 px-2 py-1.5 text-xs font-medium hover:bg-brand-700"
           >
-            Refresh now
+            {lastSyncedAt ? 'Refresh now' : 'Syncing…'}
             {lastSyncedAt
               ? ` · ${new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
               : ''}
