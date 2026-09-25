@@ -70,6 +70,10 @@ export function MapView({
       )
     : [];
 
+  const focusedPermit = focusPermitId
+    ? permitData.features.find((f) => f.properties.id === focusPermitId)?.properties
+    : null;
+
   return (
     <div className="relative min-h-0 flex-1 bg-gray-100">
       <LeafletMap
@@ -102,7 +106,7 @@ export function MapView({
           />
         ) : (
           <>
-            <ProtectedZoneLayer data={zoneData} />
+            <ProtectedZoneLayer data={zoneData} dimmed={Boolean(focusPermitId)} />
             <PermitsLayer
               data={permitData}
               focusPermitId={focusPermitId}
@@ -165,6 +169,18 @@ export function MapView({
           >
             Show full polygons
           </button>
+        )}
+        {!isOverview && focusedPermit && (
+          <div className="rounded-lg border-2 border-yellow-400 bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-sm">
+            <p className="font-bold text-gray-900">Selected permit</p>
+            <p className="text-gray-700">
+              {focusedPermit.id}
+              <span className="text-gray-500"> · {focusedPermit.type}</span>
+            </p>
+            <p className="mt-0.5 text-amber-700">
+              Thick yellow outline = this permit (habitats faded)
+            </p>
+          </div>
         )}
       </div>
 

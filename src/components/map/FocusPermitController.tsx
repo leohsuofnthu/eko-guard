@@ -29,9 +29,9 @@ export function FocusPermitController({
     if (!bounds.isValid()) return;
 
     map.flyToBounds(bounds, {
-      padding: [80, 80],
-      maxZoom: 16,
-      duration: 0.7,
+      padding: [48, 48],
+      maxZoom: 17,
+      duration: 0.65,
     });
   }, [permitId, focusToken, permits, map]);
 

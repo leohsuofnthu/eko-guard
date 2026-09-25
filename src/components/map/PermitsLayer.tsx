@@ -13,29 +13,57 @@ import type { PermitCollection, PermitProperties, PolygonGeometry } from '../../
 function getPermitStyle(
   status: PermitProperties['status'],
   workCode?: string,
-  focused = false,
+  mode: 'normal' | 'focused' | 'dimmed' = 'normal',
 ): PathOptions {
   const palette =
     workCode && WORK_CODE_MAP_COLORS[workCode]
       ? WORK_CODE_MAP_COLORS[workCode]
       : UNKNOWN_WORK_CODE_COLORS;
 
+  if (mode === 'focused') {
+    return {
+      color: '#facc15',
+      fillColor: palette.fill,
+      weight: 5,
+      fillOpacity: 0.78,
+      opacity: 1,
+    };
+  }
+
+  if (mode === 'dimmed') {
+    return {
+      color: status === 'conflict' ? '#f87171' : palette.stroke,
+      fillColor: palette.fill,
+      weight: 1,
+      fillOpacity: 0.12,
+      opacity: 0.35,
+    };
+  }
+
   if (status === 'conflict') {
     return {
-      color: focused ? '#fde047' : '#dc2626',
+      color: '#dc2626',
       fillColor: palette.fill,
-      weight: focused ? 4 : 2,
-      fillOpacity: focused ? 0.7 : 0.5,
-      opacity: focused ? 1 : 0.9,
+      weight: 2,
+      fillOpacity: 0.5,
+      opacity: 0.9,
     };
   }
   return {
-    color: focused ? '#fde047' : palette.stroke,
+    color: palette.stroke,
     fillColor: palette.fill,
-    weight: focused ? 3.5 : 1.5,
-    fillOpacity: focused ? 0.65 : 0.42,
+    weight: 1.5,
+    fillOpacity: 0.42,
     opacity: 0.9,
   };
+}
+
+function styleModeFor(
+  permitId: string,
+  focusPermitId: string | null,
+): 'normal' | 'focused' | 'dimmed' {
+  if (!focusPermitId) return 'normal';
+  return permitId === focusPermitId ? 'focused' : 'dimmed';
 }
 
 function escapeHtml(value: string): string {
@@ -113,6 +141,8 @@ export function PermitsLayer({
   focusToken = 0,
 }: PermitsLayerProps) {
   const layersById = useRef(new Map<string, Layer>());
+  const focusIdRef = useRef(focusPermitId);
+  focusIdRef.current = focusPermitId;
 
   const dataKey =
     data.features.length === 0
@@ -124,47 +154,43 @@ export function PermitsLayer({
   }, [dataKey]);
 
   useEffect(() => {
-    if (!focusPermitId) return;
-
     let cancelled = false;
     let opened = false;
     let tries = 0;
 
-    const tryOpen = () => {
-      if (cancelled || opened) return;
-      const layer = layersById.current.get(focusPermitId);
-      const feature = data.features.find((f) => f.properties.id === focusPermitId);
-      if (!layer || !feature) {
-        tries += 1;
-        if (tries < 20) window.setTimeout(tryOpen, 50);
-        return;
+    const applyAll = () => {
+      if (cancelled) return;
+      for (const feature of data.features) {
+        const layer = layersById.current.get(feature.properties.id);
+        if (!layer) continue;
+        const mode = styleModeFor(feature.properties.id, focusPermitId);
+        const path = layer as Path;
+        path.setStyle(
+          getPermitStyle(feature.properties.status, feature.properties.workCode, mode),
+        );
+        if (mode === 'focused' && 'bringToFront' in path) {
+          path.bringToFront();
+        }
       }
 
-      opened = true;
-      const path = layer as Path;
-      const props = feature.properties;
-      path.setStyle(getPermitStyle(props.status, props.workCode, true));
-      if ('bringToFront' in path && typeof path.bringToFront === 'function') {
-        path.bringToFront();
+      if (!focusPermitId || opened) return;
+      const layer = layersById.current.get(focusPermitId);
+      if (!layer) {
+        tries += 1;
+        if (tries < 24) window.setTimeout(applyAll, 50);
+        return;
       }
+      opened = true;
       if ('openPopup' in layer && typeof layer.openPopup === 'function') {
         layer.openPopup();
       }
     };
 
-    // After flyToBounds starts (FocusPermitController ~700ms)
-    const t = window.setTimeout(tryOpen, 450);
+    const t = window.setTimeout(applyAll, focusPermitId ? 400 : 0);
 
     return () => {
       cancelled = true;
       window.clearTimeout(t);
-      const layer = layersById.current.get(focusPermitId);
-      const feature = data.features.find((f) => f.properties.id === focusPermitId);
-      if (layer && feature) {
-        (layer as Path).setStyle(
-          getPermitStyle(feature.properties.status, feature.properties.workCode, false),
-        );
-      }
     };
   }, [focusPermitId, focusToken, data]);
 
@@ -178,14 +204,13 @@ export function PermitsLayer({
         return getPermitStyle(
           props.status,
           props.workCode,
-          props.id === focusPermitId,
+          styleModeFor(props.id, focusPermitId),
         );
       }}
       onEachFeature={(feature, layer: Layer) => {
         const props = (feature as Feature<PolygonGeometry, PermitProperties>)
           .properties;
         const isConflict = props.status === 'conflict';
-        const baseStyle = getPermitStyle(props.status, props.workCode);
 
         layersById.current.set(props.id, layer);
 
@@ -211,10 +236,12 @@ export function PermitsLayer({
           },
           mouseover: (e) => {
             const target = e.target as Path;
+            const mode = styleModeFor(props.id, focusIdRef.current);
+            if (mode === 'dimmed') return;
             target.setStyle({
-              ...baseStyle,
-              fillOpacity: isConflict ? 0.85 : 0.65,
-              weight: isConflict ? 4 : 3,
+              ...getPermitStyle(props.status, props.workCode, mode),
+              fillOpacity: isConflict || mode === 'focused' ? 0.85 : 0.65,
+              weight: mode === 'focused' ? 5 : isConflict ? 4 : 3,
             });
             if (typeof target.bringToFront === 'function') target.bringToFront();
           },
@@ -224,7 +251,7 @@ export function PermitsLayer({
               getPermitStyle(
                 props.status,
                 props.workCode,
-                props.id === focusPermitId,
+                styleModeFor(props.id, focusIdRef.current),
               ),
             );
           },
