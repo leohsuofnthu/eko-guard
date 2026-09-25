@@ -3,7 +3,12 @@ import { MapContainer as LeafletMap, TileLayer, ZoomControl } from 'react-leafle
 
 import type { HeatCluster } from '../../services/heatClusters';
 import type { PermitCollection, ProtectedZoneCollection } from '../../types';
-import { REGION_PRESETS } from '../../config/regions';
+import {
+  REGION_PRESETS,
+  regionMaxBounds,
+  regionMinZoom,
+  type RegionId,
+} from '../../config/regions';
 import { ClusterPermitPanel } from './ClusterPermitPanel';
 import { FocusPermitController } from './FocusPermitController';
 import { HeatOverviewLayer } from './HeatOverviewLayer';
@@ -37,6 +42,7 @@ interface MapViewProps {
   regionLabel: string;
   loading?: boolean;
   enriching?: boolean;
+  progress?: { percent: number; label: string } | null;
 }
 
 export function MapView({
@@ -56,10 +62,16 @@ export function MapView({
   regionKey,
   regionLabel,
   loading = false,
-  enriching = false,
+  enriching: _enriching = false,
+  progress = null,
 }: MapViewProps) {
-  const estonia = REGION_PRESETS.estonia;
   const isOverview = mode === 'overview';
+  const estonia = REGION_PRESETS.estonia;
+  const selectedRegion = REGION_PRESETS[regionKey as RegionId] ?? estonia;
+  /** Overview = national heat; detail = selected monitor area */
+  const frameRegion = isOverview ? estonia : selectedRegion;
+  const maxBounds = regionMaxBounds(frameRegion);
+  const minZoom = regionMinZoom(frameRegion);
   const zoneData = protectedZones ?? EMPTY_ZONES;
   const permitData = permits ?? EMPTY_PERMITS;
   const hasHeat = clusters.length > 0;
@@ -80,6 +92,9 @@ export function MapView({
         key={`${regionKey}-${mode}`}
         center={isOverview ? estonia.center : mapCenter}
         zoom={isOverview ? estonia.zoom : mapZoom}
+        minZoom={minZoom}
+        maxBounds={maxBounds}
+        maxBoundsViscosity={1}
         zoomControl={false}
         className="h-full w-full"
         style={{ height: '100%', width: '100%' }}
@@ -121,20 +136,36 @@ export function MapView({
         )}
       </LeafletMap>
 
-      {loading && (
-        <div className="absolute left-1/2 top-4 z-[480] -translate-x-1/2 rounded-full border border-gray-200 bg-white/95 px-4 py-2 text-xs font-medium text-gray-700 shadow-md">
-          <span className="inline-flex items-center gap-2">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-600" />
-            Fetching permits…
-          </span>
-        </div>
-      )}
-      {!loading && enriching && (
-        <div className="absolute left-1/2 top-4 z-[480] -translate-x-1/2 rounded-full border border-amber-200 bg-amber-50/95 px-4 py-2 text-xs font-medium text-amber-900 shadow-md">
-          <span className="inline-flex items-center gap-2">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600" />
-            Enriching habitats &amp; conflicts…
-          </span>
+      {(loading || progress) && (
+        <div className="absolute inset-0 z-[480] flex items-center justify-center bg-black/35 p-4 backdrop-blur-[1px]">
+          <div className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-center gap-3">
+              <Loader2 className="h-6 w-6 shrink-0 animate-spin text-brand-600" />
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-gray-900">
+                  {loading ? 'Loading spatial data' : 'Enriching map'}
+                </p>
+                <p className="mt-0.5 truncate text-xs text-gray-600">
+                  {progress?.label ??
+                    (loading ? 'Fetching permits…' : 'Loading habitats & conflicts…')}
+                </p>
+              </div>
+            </div>
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-100">
+              <div
+                className="h-full rounded-full bg-brand-600 transition-[width] duration-300 ease-out"
+                style={{ width: `${Math.max(progress?.percent ?? (loading ? 12 : 55), 4)}%` }}
+              />
+            </div>
+            <p className="mt-2 text-right text-[11px] font-medium tabular-nums text-gray-500">
+              {Math.round(progress?.percent ?? (loading ? 12 : 55))}%
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
+              {regionLabel.includes('Estonia')
+                ? 'National load can take up to a minute — hang tight.'
+                : 'Fetching live WFS permits and habitats…'}
+            </p>
+          </div>
         </div>
       )}
 

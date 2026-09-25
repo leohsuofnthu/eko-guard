@@ -260,12 +260,22 @@ async function fetchEelisLayer(
   }
 }
 
-export async function fetchProtectedZones(regionId: RegionId): Promise<{
+export async function fetchProtectedZones(
+  regionId: RegionId,
+  onLayer?: (done: number, total: number, layerId: HabitatLayerId) => void,
+): Promise<{
   data: ProtectedZoneCollection;
   status: ApiSourceStatus;
 }> {
+  const total = HABITAT_LAYER_IDS.length;
+  let done = 0;
   const results = await Promise.all(
-    HABITAT_LAYER_IDS.map((id) => fetchEelisLayer(regionId, id)),
+    HABITAT_LAYER_IDS.map(async (id) => {
+      const result = await fetchEelisLayer(regionId, id);
+      done += 1;
+      onLayer?.(done, total, id);
+      return result;
+    }),
   );
 
   const data: ProtectedZoneCollection = {
@@ -659,10 +669,17 @@ export function applyWorkCodeFilter(
 }
 
 export type AuditProgressEvent =
+  | { stage: 'start' }
   | {
       stage: 'permits';
       permits: PermitCollection;
       metsaregister: ApiSourceStatus;
+    }
+  | {
+      stage: 'habitats';
+      done: number;
+      total: number;
+      layerId: HabitatLayerId;
     }
   | {
       stage: 'complete';
@@ -677,8 +694,12 @@ export async function runSpatialAuditProgressive(
   query: AuditQuery,
   onProgress: (event: AuditProgressEvent) => void,
 ): Promise<SpatialAuditResult> {
+  onProgress({ stage: 'start' });
+
   const permitsPromise = fetchLoggingPermits(query.regionId);
-  const habitatsPromise = fetchProtectedZones(query.regionId);
+  const habitatsPromise = fetchProtectedZones(query.regionId, (done, total, layerId) => {
+    onProgress({ stage: 'habitats', done, total, layerId });
+  });
 
   const permitsResult = await permitsPromise;
   const datedPermits = filterPermitsByDateWindow(

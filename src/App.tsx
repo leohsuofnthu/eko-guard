@@ -41,7 +41,7 @@ export default function App() {
   const [draftPermitId, setDraftPermitId] = useState<string | null>(null);
   const [focusPermitId, setFocusPermitId] = useState<string | null>(null);
   const [focusToken, setFocusToken] = useState(0);
-  const [mapMode, setMapMode] = useState<MapMode>('detail');
+  const [mapMode, setMapMode] = useState<MapMode>('overview');
   const [activeCluster, setActiveCluster] = useState<HeatCluster | null>(null);
 
   const setWatch = (patch: Partial<WatchSettings>) => {
@@ -55,6 +55,7 @@ export default function App() {
   const {
     loading,
     enriching,
+    progress,
     error,
     protectedZones,
     permits,
@@ -141,7 +142,7 @@ export default function App() {
   useEffect(() => {
     setFocusPermitId(null);
     setActiveCluster(null);
-    setMapMode('detail');
+    setMapMode(query.regionId === 'estonia' ? 'overview' : 'detail');
   }, [query.regionId]);
 
   return (
@@ -192,6 +193,7 @@ export default function App() {
             regionLabel={`${region.label} — ${region.hint}`}
             loading={loading}
             enriching={enriching}
+            progress={progress}
           />
         )}
 

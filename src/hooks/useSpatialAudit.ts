@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { HABITAT_LAYER_BY_ID } from '../config/habitatLayers';
 import type { AuditQuery } from '../config/regions';
 import { readAuditCache, writeAuditCache } from '../services/auditCache';
 import { runSpatialAuditProgressive } from '../services/spatialEngine';
@@ -9,10 +10,16 @@ import type {
   ProtectedZoneCollection,
 } from '../types';
 
+export interface AuditLoadProgress {
+  percent: number;
+  label: string;
+}
+
 interface UseSpatialAuditResult {
   loading: boolean;
   /** True while habitats / conflict pass still running after permits arrived */
   enriching: boolean;
+  progress: AuditLoadProgress | null;
   error: string | null;
   protectedZones: ProtectedZoneCollection | null;
   permits: PermitCollection | null;
@@ -42,6 +49,7 @@ export function useSpatialAudit(
   const enabled = options?.enabled ?? true;
   const [loading, setLoading] = useState(false);
   const [enriching, setEnriching] = useState(false);
+  const [progress, setProgress] = useState<AuditLoadProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [protectedZones, setProtectedZones] =
     useState<ProtectedZoneCollection | null>(null);
@@ -63,6 +71,7 @@ export function useSpatialAudit(
         setError(null);
 
         const cached = readAuditCache(query);
+        const softRefresh = Boolean(cached);
         if (cached && !cancelled) {
           setProtectedZones(cached.protectedZones);
           setPermits(cached.permits);
@@ -71,16 +80,18 @@ export function useSpatialAudit(
           setHasLoadedOnce(true);
           setLoading(false);
           setEnriching(false);
-          // Soft refresh in background below
+          setProgress(null);
         } else {
           setLoading(true);
           setSources({ metsaregister: 'loading', eelis: 'loading' });
+          setProgress({ percent: 4, label: 'Starting spatial audit…' });
         }
 
         setEnriching(true);
 
         const result = await runSpatialAuditProgressive(query, (event) => {
           if (cancelled) return;
+
           if (event.stage === 'permits') {
             setPermits(event.permits);
             setProtectedZones((prev) => prev ?? EMPTY_ZONES);
@@ -91,6 +102,32 @@ export function useSpatialAudit(
             }));
             setHasLoadedOnce(true);
             setLoading(false);
+            if (!softRefresh) {
+              setProgress({
+                percent: 42,
+                label: 'Permits ready — loading EELIS habitats…',
+              });
+            }
+            return;
+          }
+
+          if (softRefresh) return;
+
+          if (event.stage === 'start') {
+            setProgress({
+              percent: 8,
+              label: 'Fetching Metsaregister permits…',
+            });
+          } else if (event.stage === 'habitats') {
+            const layerLabel =
+              HABITAT_LAYER_BY_ID[event.layerId]?.label ?? event.layerId;
+            const pct = 42 + Math.round((event.done / event.total) * 50);
+            setProgress({
+              percent: Math.min(pct, 92),
+              label: `Habitats ${event.done}/${event.total}: ${layerLabel}`,
+            });
+          } else if (event.stage === 'complete') {
+            setProgress({ percent: 100, label: 'Audit complete' });
           }
         });
 
@@ -118,6 +155,9 @@ export function useSpatialAudit(
         if (!cancelled) {
           setLoading(false);
           setEnriching(false);
+          window.setTimeout(() => {
+            if (!cancelled) setProgress(null);
+          }, 400);
         }
       }
     }
@@ -139,6 +179,7 @@ export function useSpatialAudit(
   return {
     loading,
     enriching,
+    progress,
     error,
     protectedZones,
     permits,

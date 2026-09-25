@@ -24,6 +24,29 @@ export interface RegionPreset {
   habitatLimit: number;
 }
 
+/** Leaflet [[south, west], [north, east]] from region WFS bbox (minLon,minLat,maxLon,maxLat,…). */
+export function regionMaxBounds(
+  region: RegionPreset,
+  padRatio = 0.03,
+): [[number, number], [number, number]] {
+  const parts = region.bbox.split(',');
+  const minLon = Number(parts[0]);
+  const minLat = Number(parts[1]);
+  const maxLon = Number(parts[2]);
+  const maxLat = Number(parts[3]);
+  const padLat = Math.max((maxLat - minLat) * padRatio, 0.02);
+  const padLon = Math.max((maxLon - minLon) * padRatio, 0.02);
+  return [
+    [minLat - padLat, minLon - padLon],
+    [maxLat + padLat, maxLon + padLon],
+  ];
+}
+
+/** Floor zoom so the region still fills the frame (slightly below preset zoom). */
+export function regionMinZoom(region: RegionPreset): number {
+  return Math.max(7, region.zoom - 1);
+}
+
 export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
   karula: {
     id: 'karula',
@@ -118,12 +141,12 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
   estonia: {
     id: 'estonia',
     label: 'All Estonia',
-    hint: 'Heavier load',
+    hint: 'National view — may take a minute',
     bbox: '21.5,57.5,28.3,59.8,EPSG:4326',
     center: [58.6, 25.0],
     zoom: 7,
-    permitLimit: 60,
-    habitatLimit: 25,
+    permitLimit: 120,
+    habitatLimit: 40,
   },
 };
 
@@ -149,6 +172,6 @@ export interface AuditQuery {
 }
 
 export const DEFAULT_AUDIT_QUERY: AuditQuery = {
-  regionId: 'karula',
+  regionId: 'estonia',
   dateWindowId: '30d',
 };

@@ -1,7 +1,7 @@
 import type { AuditQuery } from '../config/regions';
 import type { SpatialAuditResult } from '../types';
 
-const PREFIX = 'eko-guard-audit-v4:';
+const PREFIX = 'eko-guard-audit-v5:';
 const TTL_MS = 12 * 60 * 1000;
 
 function cacheKey(query: AuditQuery): string {
