@@ -10,7 +10,7 @@ interface AlertCardProps {
   onReviewDraft: (permitId: string) => void;
 }
 
-function truncate(text: string, max = 180): string {
+function truncate(text: string, max = 120): string {
   if (text.length <= max) return text;
   return `${text.slice(0, max).trimEnd()}…`;
 }
@@ -35,150 +35,121 @@ export function AlertCard({
           onFocus(alert.id);
         }
       }}
-      className={`cursor-pointer rounded-xl border p-5 shadow-sm transition-all hover:shadow-md ${
+      className={`cursor-pointer rounded-lg border p-3 transition-all ${
         selected
-          ? 'border-brand-600 bg-brand-50/40 ring-2 ring-brand-500/30'
+          ? 'border-brand-600 bg-brand-50/50 ring-1 ring-brand-500/40'
           : isCritical
-            ? 'border-red-200 bg-red-50/50'
-            : 'border-gray-200 bg-white'
+            ? 'border-red-200 bg-red-50/40 hover:border-red-300'
+            : 'border-gray-200 bg-white hover:border-gray-300'
       }`}
     >
-      <div className="mb-3 flex items-start justify-between">
-        <div className="flex items-center gap-3">
+      <div className="mb-1.5 flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
           {isCritical ? (
-            <AlertTriangle className="h-5 w-5 text-red-500" />
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-500" />
           ) : (
-            <CheckCircle2 className="h-5 w-5 text-green-500" />
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />
           )}
-          <span className="text-sm font-bold text-gray-900">{alert.id}</span>
+          <span className="truncate text-xs font-bold text-gray-900">{alert.id}</span>
         </div>
-        <span className="text-xs font-medium text-gray-500">{alert.time}</span>
+        {alert.harmScore != null && (
+          <span
+            className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
+              (alert.harmScore ?? 0) >= 70
+                ? 'bg-red-100 text-red-700'
+                : (alert.harmScore ?? 0) >= 50
+                  ? 'bg-amber-100 text-amber-800'
+                  : 'bg-gray-100 text-gray-600'
+            }`}
+          >
+            {alert.harmScore}
+          </span>
+        )}
       </div>
 
-      <h4 className="mb-1 text-sm font-bold text-gray-800">{alert.title}</h4>
-      <p className="text-[13px] leading-relaxed text-gray-600">{alert.description}</p>
+      <p className="line-clamp-2 text-[11px] leading-snug text-gray-600">
+        {alert.description}
+      </p>
 
-      {(alert.type ||
-        alert.area ||
-        alert.decision ||
-        alert.approvedAt ||
-        alert.harmScore != null ||
-        alert.patternScore != null) && (
-        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-gray-600">
-          {alert.harmScore != null && (
-            <>
-              <dt className="font-semibold text-gray-500">Rule harm</dt>
-              <dd className="font-bold text-gray-900">
-                {alert.harmScore}/100
-                {alert.harmLevel ? ` · ${alert.harmLevel}` : ''}
-              </dd>
-            </>
-          )}
-          {alert.patternScore != null && (
-            <>
-              <dt className="font-semibold text-gray-500">Area pattern</dt>
-              <dd className="font-semibold text-gray-800">
-                {alert.patternScore}/100
-                {alert.patternLevel ? ` · ${alert.patternLevel}` : ''}
-              </dd>
-            </>
-          )}
-          {alert.nearbyPermitCount != null && alert.nearbyPermitCount > 0 && (
-            <>
-              <dt className="font-semibold text-gray-500">Nearby permits</dt>
-              <dd>{alert.nearbyPermitCount} within 3 km</dd>
-            </>
-          )}
-          {alert.daysLeftToDispute != null && (
-            <>
-              <dt className="font-semibold text-gray-500">Dispute window</dt>
-              <dd>
-                {alert.daysLeftToDispute > 0
-                  ? `${alert.daysLeftToDispute}d left`
-                  : 'Likely closed'}
-              </dd>
-            </>
-          )}
-          {alert.ownership && (
-            <>
-              <dt className="font-semibold text-gray-500">Ownership</dt>
-              <dd className="capitalize">{alert.ownership}</dd>
-            </>
-          )}
-          {alert.type && (
-            <>
-              <dt className="font-semibold text-gray-500">Type</dt>
-              <dd>{alert.type}</dd>
-            </>
-          )}
-          {alert.area && (
-            <>
-              <dt className="font-semibold text-gray-500">Area</dt>
-              <dd>{alert.area}</dd>
-            </>
-          )}
-          {alert.volumeM3 != null && (
-            <>
-              <dt className="font-semibold text-gray-500">Volume</dt>
-              <dd>{alert.volumeM3} m³</dd>
-            </>
-          )}
-          {alert.decision && (
-            <>
-              <dt className="font-semibold text-gray-500">Decision</dt>
-              <dd>{alert.decision}</dd>
-            </>
-          )}
-          {alert.approvedAt && (
-            <>
-              <dt className="font-semibold text-gray-500">Approved</dt>
-              <dd>{alert.approvedAt}</dd>
-            </>
-          )}
-          {alert.cadastralNr && (
-            <>
-              <dt className="font-semibold text-gray-500">Cadastral</dt>
-              <dd>{alert.cadastralNr}</dd>
-            </>
-          )}
-        </dl>
-      )}
+      {selected && (
+        <>
+          <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-gray-100 pt-2 text-[10px] text-gray-600">
+            {alert.type && (
+              <>
+                <dt className="text-gray-400">Type</dt>
+                <dd className="truncate font-medium text-gray-800">{alert.type}</dd>
+              </>
+            )}
+            {alert.area && (
+              <>
+                <dt className="text-gray-400">Area</dt>
+                <dd>{alert.area}</dd>
+              </>
+            )}
+            {alert.daysLeftToDispute != null && (
+              <>
+                <dt className="text-gray-400">Dispute</dt>
+                <dd>
+                  {alert.daysLeftToDispute > 0
+                    ? `${alert.daysLeftToDispute}d left`
+                    : 'Closed'}
+                </dd>
+              </>
+            )}
+            {alert.ownership && (
+              <>
+                <dt className="text-gray-400">Owner</dt>
+                <dd className="capitalize">{alert.ownership}</dd>
+              </>
+            )}
+            {alert.cadastralNr && (
+              <>
+                <dt className="text-gray-400">Cadastre</dt>
+                <dd className="truncate">{alert.cadastralNr}</dd>
+              </>
+            )}
+          </dl>
 
-      {alert.reason && (
-        <div className="mt-3 rounded-lg border border-gray-200 bg-white/80 p-3">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
-            Decision reason
-          </p>
-          <p className="whitespace-pre-wrap text-[12px] leading-relaxed text-gray-700">
-            {showFullReason ? alert.reason : truncate(alert.reason)}
-          </p>
-          {alert.reason.length > 180 && (
+          {alert.reason && (
+            <div className="mt-2 rounded border border-gray-100 bg-white/80 p-2">
+              <p className="whitespace-pre-wrap text-[10px] leading-relaxed text-gray-600">
+                {showFullReason ? alert.reason : truncate(alert.reason)}
+              </p>
+              {alert.reason.length > 120 && (
+                <button
+                  type="button"
+                  className="mt-1 text-[10px] font-semibold text-brand-700 hover:underline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowFullReason((v) => !v);
+                  }}
+                >
+                  {showFullReason ? 'Less' : 'More'}
+                </button>
+              )}
+            </div>
+          )}
+
+          {isCritical && (
             <button
               type="button"
-              className="mt-1 text-[11px] font-semibold text-brand-700 hover:underline"
               onClick={(e) => {
                 e.stopPropagation();
-                setShowFullReason((v) => !v);
+                onReviewDraft(alert.id);
               }}
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-red-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-red-700 hover:bg-red-50"
             >
-              {showFullReason ? 'Show less' : 'Show full reason'}
+              <Bot className="h-3.5 w-3.5" />
+              Legal draft
             </button>
           )}
-        </div>
+        </>
       )}
 
-      {isCritical && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onReviewDraft(alert.id);
-          }}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 shadow-sm transition-all hover:border-red-300 hover:bg-red-50"
-        >
-          <Bot className="h-4 w-4" />
-          Review risk + legal draft
-        </button>
+      {!selected && isCritical && (
+        <p className="mt-1.5 text-[10px] font-medium text-red-600/80">
+          Click for details · draft
+        </p>
       )}
     </div>
   );

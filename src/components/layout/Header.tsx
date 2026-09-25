@@ -1,17 +1,15 @@
 export function Header() {
   return (
-    <header className="z-10 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-8 shadow-sm">
-      <div>
-        <h2 className="text-lg font-semibold text-gray-800">Daily Audit Dashboard</h2>
-        <p className="text-xs text-gray-500">
-          Processing real-time GeoJSON intersections from Maa-amet APIs
-        </p>
-      </div>
-      <div className="flex gap-4">
-        <div className="flex items-center gap-2 rounded-full border border-green-200 bg-green-50 px-3 py-1.5">
-          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-green-500" />
-          <span className="text-sm font-medium text-green-700">Spatial Engine Active</span>
-        </div>
+    <header className="z-10 flex h-11 shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4">
+      <h2 className="text-sm font-semibold text-gray-800">
+        Daily Audit Dashboard
+        <span className="ml-2 hidden font-normal text-gray-400 sm:inline">
+          · live Metsaregister × EELIS
+        </span>
+      </h2>
+      <div className="flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-2.5 py-1">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500" />
+        <span className="text-[11px] font-medium text-green-700">Engine active</span>
       </div>
     </header>
   );

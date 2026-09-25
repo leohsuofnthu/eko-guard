@@ -169,15 +169,13 @@ export function MapView({
         </div>
       )}
 
-      <div className="absolute left-14 top-4 z-[450] flex flex-wrap items-center gap-2">
+      <div className="absolute left-12 top-2 z-[450] flex flex-wrap items-center gap-1.5">
         {isOverview ? (
-          <div className="rounded-lg border border-gray-200 bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-sm">
-            <p className="font-bold text-gray-800">Pressure overview</p>
-            <p className="text-gray-600">
-              {hasHeat
-                ? `Heat for ${regionLabel} — click a hot zone for permit list`
-                : `No permits in view for ${regionLabel}`}
-            </p>
+          <div className="rounded-md border border-gray-200 bg-white/95 px-2 py-1 text-[11px] shadow-sm backdrop-blur-sm">
+            <span className="font-semibold text-gray-800">Overview</span>
+            <span className="text-gray-500">
+              {hasHeat ? ' · click a hot zone' : ' · no permits'}
+            </span>
           </div>
         ) : (
           <button
@@ -186,31 +184,25 @@ export function MapView({
               onSelectCluster(null);
               onModeChange('overview');
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white/95 px-3 py-2 text-xs font-semibold text-gray-800 shadow-md backdrop-blur-sm hover:bg-white"
+            className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-gray-800 shadow-sm hover:bg-white"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Pressure overview
+            <ArrowLeft className="h-3 w-3" />
+            Overview
           </button>
         )}
         {isOverview && hasHeat && (
           <button
             type="button"
             onClick={() => onModeChange('detail')}
-            className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-800 shadow-md hover:bg-brand-100"
+            className="rounded-md border border-brand-200 bg-brand-50 px-2 py-1 text-[11px] font-semibold text-brand-800 shadow-sm hover:bg-brand-100"
           >
-            Show full polygons
+            Polygons
           </button>
         )}
         {!isOverview && focusedPermit && (
-          <div className="rounded-lg border-2 border-yellow-400 bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-sm">
-            <p className="font-bold text-gray-900">Selected permit</p>
-            <p className="text-gray-700">
-              {focusedPermit.id}
-              <span className="text-gray-500"> · {focusedPermit.type}</span>
-            </p>
-            <p className="mt-0.5 text-amber-700">
-              Thick yellow outline = this permit (habitats faded)
-            </p>
+          <div className="rounded-md border border-yellow-400 bg-white/95 px-2 py-1 text-[11px] shadow-sm">
+            <span className="font-semibold text-gray-900">{focusedPermit.id}</span>
+            <span className="text-amber-700"> · yellow outline</span>
           </div>
         )}
       </div>

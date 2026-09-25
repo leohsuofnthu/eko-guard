@@ -19,23 +19,28 @@ export function AlertPanel({
   onReviewDraft,
 }: AlertPanelProps) {
   return (
-    <div className="z-10 flex h-full w-[400px] flex-col border-l border-gray-200 bg-white shadow-[-10px_0_20px_rgba(0,0,0,0.03)]">
-      <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50 p-5">
-        <h3 className="flex items-center gap-2 font-bold text-gray-800">
-          <Shield className="h-5 w-5 text-brand-600" />
-          Actionable Alerts
+    <div className="z-10 flex h-full w-[300px] shrink-0 flex-col border-l border-gray-200 bg-white">
+      <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-3 py-2.5">
+        <h3 className="flex items-center gap-1.5 text-sm font-bold text-gray-800">
+          <Shield className="h-4 w-4 text-brand-600" />
+          Alerts
+          {!loading && alerts.length > 0 ? (
+            <span className="rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600">
+              {alerts.length}
+            </span>
+          ) : null}
         </h3>
-        <span className="rounded-md bg-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700">
-          Last 24h
-        </span>
+        <span className="text-[10px] font-medium text-gray-500">24h</span>
       </div>
 
-      <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-5">
+      <div className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-2.5">
         {loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-16 text-gray-500">
-            <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
-            <p className="text-sm">Running spatial audit...</p>
+          <div className="flex flex-col items-center justify-center gap-2 py-12 text-gray-500">
+            <Loader2 className="h-6 w-6 animate-spin text-brand-600" />
+            <p className="text-xs">Running audit…</p>
           </div>
+        ) : alerts.length === 0 ? (
+          <p className="px-2 py-8 text-center text-xs text-gray-500">No alerts in view</p>
         ) : (
           alerts.map((alert) => (
             <AlertCard

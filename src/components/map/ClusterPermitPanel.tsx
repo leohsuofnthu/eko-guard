@@ -25,19 +25,19 @@ export function ClusterPermitPanel({
   });
 
   return (
-    <div className="absolute right-4 top-4 z-[500] flex max-h-[min(70vh,520px)] w-[min(100%-2rem,340px)] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl">
-      <div className="flex items-start justify-between gap-2 border-b border-gray-100 bg-gray-50 px-4 py-3">
+    <div className="absolute right-3 top-10 z-[500] flex max-h-[min(60vh,420px)] w-[min(100%-1.5rem,280px)] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl">
+      <div className="flex items-start justify-between gap-2 border-b border-gray-100 bg-gray-50 px-3 py-2">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">
             Pressure zone
           </p>
-          <p className="text-sm font-bold text-gray-900">
+          <p className="text-xs font-bold text-gray-900">
             {cluster.count} permit{cluster.count === 1 ? '' : 's'}
           </p>
-          <p className="text-xs text-gray-600">
-            Avg harm {cluster.avgHarm} · max {cluster.maxHarm}
+          <p className="text-[11px] text-gray-600">
+            Avg {cluster.avgHarm} · max {cluster.maxHarm}
             {cluster.conflictCount > 0
-              ? ` · ${cluster.conflictCount} spatial conflict`
+              ? ` · ${cluster.conflictCount} conflict`
               : ''}
           </p>
         </div>
@@ -47,11 +47,11 @@ export function ClusterPermitPanel({
           className="rounded-full p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700"
           aria-label="Close list"
         >
-          <X className="h-4 w-4" />
+          <X className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      <ul className="custom-scrollbar flex-1 overflow-y-auto p-2">
+      <ul className="custom-scrollbar flex-1 overflow-y-auto p-1.5">
         {sorted.map((f) => {
           const p = f.properties;
           const risk = riskById.get(p.id);
@@ -60,7 +60,7 @@ export function ClusterPermitPanel({
               <button
                 type="button"
                 onClick={() => onSelectPermit(p.id)}
-                className="mb-1.5 w-full rounded-lg border border-gray-100 px-3 py-2.5 text-left transition-colors hover:border-brand-300 hover:bg-brand-50"
+                className="mb-1 w-full rounded-md border border-gray-100 px-2.5 py-2 text-left transition-colors hover:border-brand-300 hover:bg-brand-50"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-gray-900">{p.id}</span>
