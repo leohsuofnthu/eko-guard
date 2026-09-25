@@ -1,25 +1,26 @@
 # EKO-Guard Interactive Dashboard
 
 Proactive environmental auditing prototype for Estonian NGOs.  
-Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EELIS bird areas + peatlands), runs spatial intersection checks, and drafts injunction letters.
+Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EELIS), runs spatial intersection checks, and drafts injunction letters.
 
-**GitHub:** https://github.com/leohsuofnthu/eko-guard
+**GitHub:** https://github.com/leohsuofnthu/eko-guard  
+**Live:** https://eko-guard-live.vercel.app
 
 ## Features
 
-- Live WFS layers via Estonian GeoServer (`gsavalik.envir.ee`)
-- Progressive audit: permits-first heat, then habitats/conflicts; session cache; auto-load on open
-- Region + date-window filters (Karula, Soomaa, Lahemaa, counties → all Estonia; last 7/30/90 days)
-- Pressure overview: Estonia-scale heat clusters → permit list → polygon detail map
+- Live WFS layers via Estonian GeoServer (`gsavalik.envir.ee`), proxied as `/api/*`
+- Defaults to **All Estonia**; auto-loads on open with progress UI (permits first, then habitats/conflicts)
+- Session audit cache; region + date-window filters (parks, counties, south Estonia, national; last 7/30/90 days)
+- Map locked to the selected region (or Estonia in overview); **Reset view** reframes and clears permit focus
+- Pressure overview: national heat clusters → permit list → polygon detail
+- Alert click flies to the permit with a yellow outline and dimmed habitats
+- Habitat layers: bird SPA, peatlands, VEP, Natura sites, kaitsealad, hoiualad (all overlaps reported)
+- Felling-type filters (work codes) with map legend
 - Watch alerts: browser notifications + optional webhook, auto-refresh poll
-- Newest Metsaregister permits (`sortBy=otsus_kinnitatud_kp`)
-- Spatial rules: bird SPA, peatlands, VEP, Natura habitat sites, kaitsealad, hoiualad (all reported on overlap)
-- Alert panel + map fly-to on alert click
-- Permit metadata including official decision reason
+- Newest Metsaregister permits (`sortBy=otsus_kinnitatud_kp`) + official decision reason
 - Legal triage agent: curated LKS / Forest Act / KeHJS / EU Natura corpus → risk brief + cited injunction draft
-- Harm / risk scorecard: cumulative nearby permits (3 km), dispute & validity clocks, ownership heuristic, drainage signal — planned logging only
-- AI-style legal draft modal for conflict permits
-- Esri World Imagery basemap + place labels
+- Harm / risk scorecard: nearby permits (3 km), dispute & validity clocks, ownership heuristic, drainage — planned logging only
+- Compact three-column UI; Esri World Imagery + place labels
 
 ## Local development
 
@@ -28,21 +29,27 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 — Vite proxies `/api/*` to government WFS endpoints.
+Open http://127.0.0.1:5173 (or http://localhost:5173). Vite proxies `/api/*` to government WFS.
 
-## Deploy free on Render
+If the browser cannot reach the server on Windows, bind explicitly:
 
-1. Open https://github.com/leohsuofnthu/eko-guard
-2. In GitHub → **Settings → Applications → Render → Configure**, grant access to **`eko-guard`**
-3. [dashboard.render.com](https://dashboard.render.com) → **New** → **Blueprint** (uses `render.yaml`)  
-   **or** **Static Site** with:
-   - Build: `npm install && npm run build`
-   - Publish: `dist`
-4. Deploy — live WFS works via `/api/*` rewrite proxies
+```bash
+npm run dev -- --host 127.0.0.1
+```
 
-### Alternative: Vercel
+## Deploy (Vercel)
 
-`vercel.json` is included. Import the same repo at [vercel.com/new](https://vercel.com/new).
+Production is on Vercel (`eko-guard-live`). `vercel.json` rewrites `/api/eelis` and `/api/metsaregister` to GeoServer.
+
+```bash
+npx vercel --prod
+```
+
+Or import the repo at [vercel.com/new](https://vercel.com/new) (framework: Vite, output: `dist`).
+
+### Alternative: Render
+
+`render.yaml` defines a static site with the same `/api/*` rewrites. Connect the GitHub repo in the [Render dashboard](https://dashboard.render.com) as a Blueprint or Static Site (`npm install && npm run build` → `dist`).
 
 ## Tech stack
 
