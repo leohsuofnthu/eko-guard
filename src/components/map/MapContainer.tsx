@@ -1,5 +1,11 @@
-import { ArrowLeft, Loader2 } from 'lucide-react';
-import { MapContainer as LeafletMap, TileLayer, ZoomControl } from 'react-leaflet';
+import { ArrowLeft, Loader2, LocateFixed } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  MapContainer as LeafletMap,
+  TileLayer,
+  ZoomControl,
+  useMap,
+} from 'react-leaflet';
 
 import type { HeatCluster } from '../../services/heatClusters';
 import type { PermitCollection, ProtectedZoneCollection } from '../../types';
@@ -24,6 +30,25 @@ const EMPTY_ZONES: ProtectedZoneCollection = {
   features: [],
 };
 
+/** Fly back to the monitor-area frame when Reset view is clicked. */
+function RegionFrameController({
+  center,
+  zoom,
+  resetToken,
+}: {
+  center: [number, number];
+  zoom: number;
+  resetToken: number;
+}) {
+  const map = useMap();
+  useEffect(() => {
+    if (resetToken === 0) return;
+    map.closePopup();
+    map.flyTo(center, zoom, { duration: 0.55 });
+  }, [resetToken, center, zoom, map]);
+  return null;
+}
+
 interface MapViewProps {
   mode: MapMode;
   onModeChange: (mode: MapMode) => void;
@@ -36,6 +61,7 @@ interface MapViewProps {
   onSelectPermitFromCluster: (permitId: string) => void;
   focusPermitId: string | null;
   focusToken: number;
+  onClearFocus: () => void;
   mapCenter: [number, number];
   mapZoom: number;
   regionKey: string;
@@ -57,6 +83,7 @@ export function MapView({
   onSelectPermitFromCluster,
   focusPermitId,
   focusToken,
+  onClearFocus,
   mapCenter,
   mapZoom,
   regionKey,
@@ -65,6 +92,7 @@ export function MapView({
   enriching: _enriching = false,
   progress = null,
 }: MapViewProps) {
+  const [resetToken, setResetToken] = useState(0);
   const isOverview = mode === 'overview';
   const estonia = REGION_PRESETS.estonia;
   const selectedRegion = REGION_PRESETS[regionKey as RegionId] ?? estonia;
@@ -75,6 +103,8 @@ export function MapView({
   const zoneData = protectedZones ?? EMPTY_ZONES;
   const permitData = permits ?? EMPTY_PERMITS;
   const hasHeat = clusters.length > 0;
+  const frameCenter = isOverview ? estonia.center : mapCenter;
+  const frameZoom = isOverview ? estonia.zoom : mapZoom;
 
   const clusterPermits = activeCluster
     ? permitData.features.filter((f) =>
@@ -100,6 +130,11 @@ export function MapView({
         style={{ height: '100%', width: '100%' }}
       >
         <ZoomControl position="topleft" />
+        <RegionFrameController
+          center={frameCenter}
+          zoom={frameZoom}
+          resetToken={resetToken}
+        />
         <TileLayer
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
           attribution='Tiles &copy; Esri | &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> | EKO-Guard'
@@ -199,6 +234,19 @@ export function MapView({
             Polygons
           </button>
         )}
+        <button
+          type="button"
+          title={`Reset view to ${frameRegion.label}`}
+          onClick={() => {
+            onClearFocus();
+            onSelectCluster(null);
+            setResetToken((t) => t + 1);
+          }}
+          className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-gray-800 shadow-sm hover:bg-white"
+        >
+          <LocateFixed className="h-3 w-3" />
+          Reset view
+        </button>
         {!isOverview && focusedPermit && (
           <div className="rounded-md border border-yellow-400 bg-white/95 px-2 py-1 text-[11px] shadow-sm">
             <span className="font-semibold text-gray-900">{focusedPermit.id}</span>

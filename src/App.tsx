@@ -187,6 +187,7 @@ export default function App() {
             onSelectPermitFromCluster={enterDetailOnPermit}
             focusPermitId={focusPermitId}
             focusToken={focusToken}
+            onClearFocus={() => setFocusPermitId(null)}
             mapCenter={region.center}
             mapZoom={region.zoom}
             regionKey={query.regionId}
