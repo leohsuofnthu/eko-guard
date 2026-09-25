@@ -2,7 +2,7 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 
 export type PermitStatus = 'conflict' | 'safe';
 export type AlertSeverity = 'critical' | 'info';
-export type ApiSourceStatus = 'loading' | 'live' | 'fallback' | 'error';
+export type ApiSourceStatus = 'idle' | 'loading' | 'live' | 'fallback' | 'error';
 /** NGO spatial rule sets / map habitat layers */
 export type HabitatLayerId = 'birds' | 'peatlands';
 
@@ -15,6 +15,8 @@ export interface ProtectedZoneProperties {
   code?: string;
   layerId: HabitatLayerId;
 }
+
+export type OwnershipType = 'state' | 'private' | 'company' | 'unknown';
 
 export interface PermitProperties {
   id: string;
@@ -36,7 +38,12 @@ export interface PermitProperties {
   /** Epoch ms for date-window filtering (from otsus_kinnitatud_kp) */
   approvedAtMs?: number;
   validUntil?: string;
+  /** Epoch ms for kehtiv_kuni when parseable */
+  validUntilMs?: number;
   compartmentNr?: string;
+  /** Inferred from applicant / metskond fields */
+  ownership?: OwnershipType;
+  workCode?: string;
 }
 
 export type ProtectedZoneFeature = Feature<PolygonGeometry, ProtectedZoneProperties>;
@@ -64,6 +71,13 @@ export interface Alert {
   volumeM3?: number;
   approvedAt?: string;
   cadastralNr?: string;
+  ownership?: OwnershipType;
+  harmScore?: number;
+  harmLevel?: 'critical' | 'high' | 'medium' | 'low';
+  patternScore?: number;
+  patternLevel?: 'critical' | 'high' | 'medium' | 'low';
+  daysLeftToDispute?: number | null;
+  nearbyPermitCount?: number;
 }
 
 export interface ApiSourceStates {

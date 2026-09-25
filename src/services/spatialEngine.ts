@@ -8,6 +8,11 @@ import {
   type DateWindowId,
   type RegionId,
 } from '../config/regions';
+import {
+  WORK_TYPE_LABELS,
+  permitMatchesWorkCodeFilter,
+  type WorkCodeFilterId,
+} from '../config/fellingTypes';
 import type {
   Alert,
   ApiSourceStatus,
@@ -21,6 +26,8 @@ import type {
   SpatialAuditResult,
 } from '../types';
 import { loggingPermitsGeoJSON, protectedZoneGeoJSON } from './mockData';
+import { quickHarmScore } from './heatClusters';
+import { buildTimeline, inferOwnership } from './riskScorecard';
 
 function birdsUrl(regionId: RegionId): string {
   const r = REGION_PRESETS[regionId];
@@ -42,6 +49,7 @@ function peatlandsUrl(regionId: RegionId): string {
   );
 }
 
+/** Omit otsuse_pohjendus (often huge) — load lazily via fetchPermitDecisionReason. */
 function metsUrl(regionId: RegionId): string {
   const r = REGION_PRESETS[regionId];
   return (
@@ -69,41 +77,45 @@ const LAYER_META: Record<
   },
 };
 
-const WORK_TYPE_LABELS: Record<string, string> = {
-  LR: 'Lageraie (Clear-cutting)',
-  HR: 'Harvendusraie (Thinning)',
-  AR: 'Aegjärkne raie',
-  VR: 'Veerraie',
-  TR: 'Trassiraie',
-  RR: 'Sanitaarraie',
-};
-
 function isPolygonLike(geometry: Geometry | null | undefined): boolean {
   return geometry?.type === 'Polygon' || geometry?.type === 'MultiPolygon';
 }
 
+const FETCH_TIMEOUT_MS = 12_000;
+
 async function fetchGeoJSON(url: string): Promise<FeatureCollection> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} for ${url}`);
-  }
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} for ${url}`);
+    }
 
-  const contentType = response.headers.get('content-type') ?? '';
-  const text = await response.text();
+    const contentType = response.headers.get('content-type') ?? '';
+    const text = await response.text();
 
-  if (text.includes('ServiceException') || text.trimStart().startsWith('<')) {
-    throw new Error(`WFS error response: ${text.slice(0, 200)}`);
-  }
+    if (text.includes('ServiceException') || text.trimStart().startsWith('<')) {
+      throw new Error(`WFS error response: ${text.slice(0, 200)}`);
+    }
 
-  if (!contentType.includes('json') && !text.trimStart().startsWith('{')) {
-    throw new Error('Unexpected non-JSON WFS response');
-  }
+    if (!contentType.includes('json') && !text.trimStart().startsWith('{')) {
+      throw new Error('Unexpected non-JSON WFS response');
+    }
 
-  const data = JSON.parse(text) as FeatureCollection;
-  if (data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
-    throw new Error('Invalid GeoJSON FeatureCollection');
+    const data = JSON.parse(text) as FeatureCollection;
+    if (data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+      throw new Error('Invalid GeoJSON FeatureCollection');
+    }
+    return data;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new Error(`WFS timeout after ${FETCH_TIMEOUT_MS / 1000}s`);
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timer);
   }
-  return data;
 }
 
 function normalizeProtectedZones(
@@ -127,7 +139,7 @@ function normalizeProtectedZones(
         layerId,
       };
       return {
-        type: 'Feature',
+        type: 'Feature' as const,
         id: f.id,
         geometry: f.geometry as ProtectedZoneFeature['geometry'],
         properties: props,
@@ -173,15 +185,32 @@ function normalizePermits(raw: FeatureCollection): PermitCollection {
           ? reasonRaw.trim()
           : undefined;
 
+      const applicant =
+        (p.kinnistu_nimetus as string) ||
+        (p.metskond as string) ||
+        (p.katastri_nr ? `Cadastral ${p.katastri_nr}` : 'Unknown applicant');
+      const validUntilRaw = p.kehtiv_kuni;
+      const validUntilMs = (() => {
+        if (validUntilRaw == null || validUntilRaw === '') return undefined;
+        const t = new Date(String(validUntilRaw)).getTime();
+        return Number.isNaN(t) ? undefined : t;
+      })();
+
       const props: PermitProperties = {
         id: String(p.teatise_nr ?? p.sys_id ?? f.id ?? 'UNKNOWN'),
         status: 'safe',
-        type: WORK_TYPE_LABELS[workCode] ?? (workCode || 'Unknown felling type'),
+        type:
+          workCode in WORK_TYPE_LABELS
+            ? WORK_TYPE_LABELS[workCode as keyof typeof WORK_TYPE_LABELS]
+            : workCode || 'Unknown felling type',
+        workCode: workCode || undefined,
         area: p.pindala != null ? `${p.pindala} ha` : 'n/a',
-        applicant:
-          (p.kinnistu_nimetus as string) ||
-          (p.metskond as string) ||
-          (p.katastri_nr ? `Cadastral ${p.katastri_nr}` : 'Unknown applicant'),
+        applicant,
+        ownership: inferOwnership(
+          [applicant, String(p.metskond ?? ''), String(p.omanik ?? '')]
+            .filter(Boolean)
+            .join(' '),
+        ),
         cadastralNr: p.katastri_nr ? String(p.katastri_nr) : undefined,
         decision: p.otsus ? String(p.otsus) : undefined,
         reason,
@@ -194,11 +223,12 @@ function normalizePermits(raw: FeatureCollection): PermitCollection {
         approvedAt: formatDate(p.otsus_kinnitatud_kp),
         approvedAtMs: approvalTimestamp(p) || undefined,
         validUntil: formatDate(p.kehtiv_kuni),
+        validUntilMs,
         compartmentNr:
           p.eraldise_nr != null ? String(p.eraldise_nr) : undefined,
       };
       return {
-        type: 'Feature',
+        type: 'Feature' as const,
         id: f.id,
         geometry: f.geometry as PermitFeature['geometry'],
         properties: props,
@@ -334,6 +364,30 @@ export async function fetchLoggingPermits(regionId: RegionId): Promise<{
   }
 }
 
+/** Lazy-load decision reason text (excluded from lean list fetch). */
+export async function fetchPermitDecisionReason(
+  teatiseNr: string,
+): Promise<string | undefined> {
+  const safe = teatiseNr.replace(/'/g, "''");
+  const url =
+    `/api/metsaregister/ows?service=WFS&version=2.0.0&request=GetFeature` +
+    `&typeNames=metsaregister:teatis` +
+    `&outputFormat=application/json&srsName=EPSG:4326` +
+    `&count=1` +
+    `&propertyName=teatise_nr,otsuse_pohjendus` +
+    `&CQL_FILTER=${encodeURIComponent(`teatise_nr='${safe}'`)}`;
+  try {
+    const raw = await fetchGeoJSON(url);
+    const p = raw.features[0]?.properties as Record<string, unknown> | undefined;
+    const reasonRaw = p?.otsuse_pohjendus;
+    if (typeof reasonRaw === 'string' && reasonRaw.trim()) return reasonRaw.trim();
+    return undefined;
+  } catch (error) {
+    console.warn('Decision reason fetch failed', error);
+    return undefined;
+  }
+}
+
 /** Ensure demo permits have approvedAtMs for date filtering. */
 function withMockApprovalMs(data: PermitCollection): PermitCollection {
   return {
@@ -352,6 +406,36 @@ function withMockApprovalMs(data: PermitCollection): PermitCollection {
       };
     }),
   };
+}
+
+function featureBBox(feature: Feature): [number, number, number, number] | null {
+  const g = feature.geometry;
+  if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) return null;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  const rings =
+    g.type === 'Polygon' ? g.coordinates : g.coordinates.flatMap((p) => p);
+  for (const ring of rings) {
+    for (const c of ring) {
+      const x = c[0];
+      const y = c[1];
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (!Number.isFinite(minX)) return null;
+  return [minX, minY, maxX, maxY];
+}
+
+function bboxesOverlap(
+  a: [number, number, number, number],
+  b: [number, number, number, number],
+): boolean {
+  return !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
 }
 
 function computeOverlapPercent(
@@ -389,19 +473,37 @@ function findBestConflict(
   zoneName?: string;
   conflictLayers: HabitatLayerId[];
 } {
-  let best = 0;
-  let zoneName: string | undefined;
+  const permitBox = featureBBox(permit);
   const layers = new Set<HabitatLayerId>();
+  const hits: ProtectedZoneFeature[] = [];
 
   for (const habitat of habitats) {
-    const overlap = computeOverlapPercent(permit, habitat);
-    if (overlap > 0) {
-      layers.add(habitat.properties.layerId);
-      if (overlap > best) {
-        best = overlap;
-        zoneName = habitat.properties.name;
-      }
+    if (permitBox) {
+      const habBox = featureBBox(habitat);
+      if (habBox && !bboxesOverlap(permitBox, habBox)) continue;
     }
+    try {
+      if (!booleanIntersects(permit, habitat)) continue;
+    } catch {
+      continue;
+    }
+    layers.add(habitat.properties.layerId);
+    hits.push(habitat);
+  }
+
+  let best = 0;
+  let zoneName: string | undefined;
+  // Area% only for intersecting habitats (usually few); cap to keep UI snappy
+  for (const habitat of hits.slice(0, 4)) {
+    const overlap = computeOverlapPercent(permit, habitat) || 100;
+    if (overlap > best) {
+      best = overlap;
+      zoneName = habitat.properties.name;
+    }
+  }
+  if (hits.length > 0 && best === 0) {
+    best = 100;
+    zoneName = hits[0].properties.name;
   }
 
   return {
@@ -421,6 +523,7 @@ function alertMetaFromPermit(permit: PermitFeature) {
     volumeM3: p.volumeM3,
     approvedAt: p.approvedAt,
     cadastralNr: p.cadastralNr,
+    ownership: p.ownership,
   };
 }
 
@@ -437,21 +540,30 @@ export function buildAlerts(
   activeLayers?: HabitatLayerId[],
 ): Alert[] {
   const rulesLabel = layerLabel(activeLayers);
+  const now = Date.now();
 
   const critical = permits
     .filter((p) => p.properties.status === 'conflict')
     .map((permit) => {
       const { id, overlapPercent, conflictZoneName, conflictLayers, type } =
         permit.properties;
+      const score = quickHarmScore(permit.properties);
+      const timeline = buildTimeline(permit.properties, now);
+      const level =
+        score >= 70 ? 'critical' : score >= 50 ? 'high' : score >= 25 ? 'medium' : 'low';
       return {
         id,
         severity: 'critical' as const,
         title: 'Spatial Overlap Detected',
-        description: `Permit ${id} (${type}) intersects ${overlapPercent ?? '?'}% with ${conflictZoneName ?? 'a protected zone'} — ${layerLabel(conflictLayers)}.`,
+        description: `Permit ${id} (${type}) intersects ${overlapPercent ?? '?'}% with ${conflictZoneName ?? 'a protected zone'} — ${layerLabel(conflictLayers)}. Harm score ${score}/100 (${level}).`,
         time: 'Just now',
         overlapPercent,
         conflictZoneName,
         conflictLayers,
+        harmScore: score,
+        harmLevel: level as Alert['harmLevel'],
+        daysLeftToDispute: timeline.daysLeftToDispute,
+        nearbyPermitCount: undefined,
         ...alertMetaFromPermit(permit),
       };
     });
@@ -459,14 +571,23 @@ export function buildAlerts(
   const safeSample = permits
     .filter((p) => p.properties.status === 'safe')
     .slice(0, 3)
-    .map((permit) => ({
-      id: permit.properties.id,
-      severity: 'info' as const,
-      title: 'Permit Scanned - Safe',
-      description: `${permit.properties.type} cleared. No spatial conflicts with ${rulesLabel}.`,
-      time: 'Just now',
-      ...alertMetaFromPermit(permit),
-    }));
+    .map((permit) => {
+      const score = quickHarmScore(permit.properties);
+      const timeline = buildTimeline(permit.properties, now);
+      const level =
+        score >= 70 ? 'critical' : score >= 50 ? 'high' : score >= 25 ? 'medium' : 'low';
+      return {
+        id: permit.properties.id,
+        severity: 'info' as const,
+        title: 'Permit Scanned - Safe',
+        description: `${permit.properties.type} cleared. No spatial conflicts with ${rulesLabel}.`,
+        time: 'Just now',
+        harmScore: score,
+        harmLevel: level as Alert['harmLevel'],
+        daysLeftToDispute: timeline.daysLeftToDispute,
+        ...alertMetaFromPermit(permit),
+      };
+    });
 
   return [...critical, ...safeSample];
 }
@@ -507,7 +628,7 @@ export function filterHabitatsByLayers(
   };
 }
 
-/** Re-run conflict + alerts for the active NGO layer filter (client-side, no refetch). */
+/** Re-filter NGO layers without re-running Turf (uses stored conflictLayers). */
 export function applyHabitatLayerFilter(
   zones: ProtectedZoneCollection,
   permits: PermitCollection,
@@ -518,10 +639,27 @@ export function applyHabitatLayerFilter(
   alerts: Alert[];
 } {
   const protectedZones = filterHabitatsByLayers(zones, activeLayers);
-  const annotated = annotatePermitsWithConflicts(
-    permits.features,
-    protectedZones.features,
-  );
+  const active = new Set(activeLayers);
+
+  const annotated = permits.features.map((permit) => {
+    const stored = permit.properties.conflictLayers ?? [];
+    const visible = stored.filter((l) => active.has(l));
+    const hasConflict = visible.length > 0;
+
+    return {
+      ...permit,
+      properties: {
+        ...permit.properties,
+        status: (hasConflict ? 'conflict' : 'safe') as PermitProperties['status'],
+        conflictLayers: hasConflict ? visible : undefined,
+        overlapPercent: hasConflict ? permit.properties.overlapPercent : undefined,
+        conflictZoneName: hasConflict
+          ? permit.properties.conflictZoneName
+          : undefined,
+      },
+    };
+  });
+
   const nextPermits: PermitCollection = {
     type: 'FeatureCollection',
     features: annotated,
@@ -533,24 +671,74 @@ export function applyHabitatLayerFilter(
   return { protectedZones, permits: nextPermits, alerts };
 }
 
-/** Runs the spatial audit against live WFS data (with mock fallback). */
-export async function runSpatialAudit(
-  query: AuditQuery,
-): Promise<SpatialAuditResult> {
-  const [habitatsResult, permitsResult] = await Promise.all([
-    fetchProtectedZones(query.regionId),
-    fetchLoggingPermits(query.regionId),
-  ]);
+/** Narrow permits + alerts by Metsaregister work type (client-side). Empty set = show all. */
+export function applyWorkCodeFilter(
+  input: {
+    protectedZones: ProtectedZoneCollection;
+    permits: PermitCollection;
+    alerts: Alert[];
+  },
+  selectedWorkCodes: ReadonlySet<WorkCodeFilterId>,
+): {
+  protectedZones: ProtectedZoneCollection;
+  permits: PermitCollection;
+  alerts: Alert[];
+} {
+  if (selectedWorkCodes.size === 0) {
+    return input;
+  }
 
+  const features = input.permits.features.filter((f) =>
+    permitMatchesWorkCodeFilter(f.properties.workCode, selectedWorkCodes),
+  );
+  const visibleIds = new Set(features.map((f) => f.properties.id));
+
+  return {
+    protectedZones: input.protectedZones,
+    permits: { type: 'FeatureCollection', features },
+    alerts: input.alerts.filter((a) => visibleIds.has(a.id)),
+  };
+}
+
+export type AuditProgressEvent =
+  | {
+      stage: 'permits';
+      permits: PermitCollection;
+      metsaregister: ApiSourceStatus;
+    }
+  | {
+      stage: 'complete';
+      result: SpatialAuditResult;
+    };
+
+/**
+ * Progressive audit: emit permits as soon as Metsaregister returns (heat can render),
+ * then habitats + conflict annotation, then complete.
+ */
+export async function runSpatialAuditProgressive(
+  query: AuditQuery,
+  onProgress: (event: AuditProgressEvent) => void,
+): Promise<SpatialAuditResult> {
+  const permitsPromise = fetchLoggingPermits(query.regionId);
+  const habitatsPromise = fetchProtectedZones(query.regionId);
+
+  const permitsResult = await permitsPromise;
   const datedPermits = filterPermitsByDateWindow(
     permitsResult.data,
     query.dateWindowId,
   );
 
-  const protectedZones = habitatsResult.data;
+  // Phase 1 — permits only (safe status); overview heat can show immediately
+  onProgress({
+    stage: 'permits',
+    permits: datedPermits,
+    metsaregister: permitsResult.status,
+  });
+
+  const habitatsResult = await habitatsPromise;
   const annotated = annotatePermitsWithConflicts(
     datedPermits.features,
-    protectedZones.features,
+    habitatsResult.data.features,
   );
 
   const permits: PermitCollection = {
@@ -563,8 +751,8 @@ export async function runSpatialAudit(
     return a.severity === 'critical' ? -1 : 1;
   });
 
-  return {
-    protectedZones,
+  const result: SpatialAuditResult = {
+    protectedZones: habitatsResult.data,
     permits,
     alerts,
     sources: {
@@ -572,4 +760,14 @@ export async function runSpatialAudit(
       metsaregister: permitsResult.status,
     },
   };
+
+  onProgress({ stage: 'complete', result });
+  return result;
+}
+
+/** Runs the spatial audit against live WFS data (with mock fallback). */
+export async function runSpatialAudit(
+  query: AuditQuery,
+): Promise<SpatialAuditResult> {
+  return runSpatialAuditProgressive(query, () => undefined);
 }

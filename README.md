@@ -8,12 +8,17 @@ Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EE
 ## Features
 
 - Live WFS layers via Estonian GeoServer (`gsavalik.envir.ee`)
-- Region + date-window filters (Karula → all Estonia, last 7/30/90 days)
+- Progressive audit: permits-first heat, then habitats/conflicts; session cache; load-on-click
+- Lean WFS payloads (skip decision text until popup/modal) + simplified geometries
+- Region + date-window filters (Karula, Soomaa, Lahemaa, counties → all Estonia; last 7/30/90 days)
+- Pressure overview: Estonia-scale heat clusters → permit list → polygon detail map
 - Watch alerts: browser notifications + optional webhook, auto-refresh poll
 - Newest Metsaregister permits (`sortBy=otsus_kinnitatud_kp`)
 - Spatial rules filter: EOÜ bird areas ↔ SOO peatlands
 - Alert panel + map fly-to on alert click
 - Permit metadata including official decision reason
+- Legal triage agent: curated LKS / Forest Act / KeHJS / EU Natura corpus → risk brief + cited injunction draft
+- Harm / risk scorecard: cumulative nearby permits (3 km), dispute & validity clocks, ownership heuristic, drainage signal — planned logging only
 - AI-style legal draft modal for conflict permits
 - Esri World Imagery basemap + place labels
 

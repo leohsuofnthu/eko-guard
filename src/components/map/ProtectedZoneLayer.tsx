@@ -4,19 +4,19 @@ import type { Layer, PathOptions } from 'leaflet';
 import type { HabitatLayerId, ProtectedZoneCollection } from '../../types';
 
 const birdStyle: PathOptions = {
-  color: '#047857',
-  fillColor: '#10b981',
-  weight: 2.5,
-  fillOpacity: 0.4,
-  opacity: 0.95,
+  color: '#059669',
+  fillColor: '#34d399',
+  weight: 1.5,
+  fillOpacity: 0.42,
+  opacity: 0.85,
 };
 
 const peatlandStyle: PathOptions = {
-  color: '#0e7490',
-  fillColor: '#06b6d4',
-  weight: 2.5,
-  fillOpacity: 0.38,
-  opacity: 0.95,
+  color: '#0891b2',
+  fillColor: '#22d3ee',
+  weight: 1.5,
+  fillOpacity: 0.4,
+  opacity: 0.85,
 };
 
 function styleForLayer(layerId: HabitatLayerId | undefined): PathOptions {

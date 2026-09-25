@@ -1,6 +1,16 @@
 /** Named map extents for WFS bbox queries (minLon,minLat,maxLon,maxLat,EPSG:4326). */
 
-export type RegionId = 'karula' | 'voru' | 'south' | 'estonia';
+export type RegionId =
+  | 'karula'
+  | 'voru'
+  | 'soomaa'
+  | 'alam_pedja'
+  | 'lahemaa'
+  | 'tartu'
+  | 'parnu'
+  | 'saaremaa'
+  | 'south'
+  | 'estonia';
 
 export interface RegionPreset {
   id: RegionId;
@@ -35,6 +45,66 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     permitLimit: 120,
     habitatLimit: 60,
   },
+  soomaa: {
+    id: 'soomaa',
+    label: 'Soomaa',
+    hint: 'Peatland NP',
+    bbox: '24.65,58.25,25.35,58.6,EPSG:4326',
+    center: [58.42, 25.0],
+    zoom: 11,
+    permitLimit: 100,
+    habitatLimit: 50,
+  },
+  alam_pedja: {
+    id: 'alam_pedja',
+    label: 'Alam-Pedja',
+    hint: 'River floodplain',
+    bbox: '25.95,58.35,26.55,58.7,EPSG:4326',
+    center: [58.52, 26.25],
+    zoom: 11,
+    permitLimit: 100,
+    habitatLimit: 50,
+  },
+  lahemaa: {
+    id: 'lahemaa',
+    label: 'Lahemaa',
+    hint: 'North coast NP',
+    bbox: '25.45,59.35,26.35,59.72,EPSG:4326',
+    center: [59.55, 25.9],
+    zoom: 10,
+    permitLimit: 120,
+    habitatLimit: 60,
+  },
+  tartu: {
+    id: 'tartu',
+    label: 'Tartu county',
+    hint: 'East-central',
+    bbox: '26.0,58.0,27.35,58.75,EPSG:4326',
+    center: [58.38, 26.7],
+    zoom: 9,
+    permitLimit: 140,
+    habitatLimit: 70,
+  },
+  parnu: {
+    id: 'parnu',
+    label: 'Pärnu county',
+    hint: 'SW coast',
+    bbox: '23.9,58.05,25.25,58.75,EPSG:4326',
+    center: [58.4, 24.55],
+    zoom: 9,
+    permitLimit: 140,
+    habitatLimit: 70,
+  },
+  saaremaa: {
+    id: 'saaremaa',
+    label: 'Saaremaa',
+    hint: 'West islands',
+    bbox: '21.7,57.85,23.35,58.65,EPSG:4326',
+    center: [58.3, 22.5],
+    zoom: 9,
+    permitLimit: 120,
+    habitatLimit: 60,
+  },
   south: {
     id: 'south',
     label: 'Southern Estonia',
@@ -52,8 +122,8 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '21.5,57.5,28.3,59.8,EPSG:4326',
     center: [58.6, 25.0],
     zoom: 7,
-    permitLimit: 200,
-    habitatLimit: 100,
+    permitLimit: 60,
+    habitatLimit: 25,
   },
 };
 

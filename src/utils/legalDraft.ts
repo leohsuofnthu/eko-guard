@@ -1,8 +1,18 @@
 import type { PermitProperties } from '../types';
+import { analyzeLegalRisk, formatCitation } from '../services/legalAgent';
 
 export function generateLegalDraft(permit: Pick<
   PermitProperties,
-  'id' | 'type' | 'area' | 'conflictZoneName' | 'reason' | 'cadastralNr' | 'decision'
+  | 'id'
+  | 'type'
+  | 'area'
+  | 'conflictZoneName'
+  | 'reason'
+  | 'cadastralNr'
+  | 'decision'
+  | 'status'
+  | 'conflictLayers'
+  | 'overlapPercent'
 >): string {
   const today = new Date().toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -10,14 +20,34 @@ export function generateLegalDraft(permit: Pick<
     year: 'numeric',
   });
 
+  const brief = analyzeLegalRisk(permit as PermitProperties);
   const habitat =
-    permit.conflictZoneName ?? 'a Natura 2000 bird area (EELIS kr_linnuala)';
+    permit.conflictZoneName ?? 'a mapped EELIS protected habitat';
   const reasonBlock = permit.reason
     ? `
     <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">Official decision excerpt (Metsaregister):</h4>
     <div class="bg-gray-50 border border-gray-200 p-4 mb-5 rounded text-sm whitespace-pre-wrap max-h-48 overflow-y-auto">${escapeHtml(permit.reason)}</div>
   `
     : '';
+
+  const citationQuotes = brief.citations
+    .slice(0, 3)
+    .map(
+      (c) => `
+      <div class="bg-amber-50 border-l-4 border-amber-400 p-4 mb-3 rounded-r">
+        <p class="text-xs font-sans font-semibold text-amber-900 mb-1">${escapeHtml(formatCitation(c))}</p>
+        <p class="italic text-sm text-amber-900">${escapeHtml(c.text.slice(0, 320))}${c.text.length > 320 ? '…' : ''}</p>
+        <p class="mt-2 text-[10px] font-sans text-amber-800/80"><a class="underline" href="${escapeHtml(c.url)}" target="_blank" rel="noreferrer">Source</a></p>
+      </div>`,
+    )
+    .join('');
+
+  const findingsList = brief.findings
+    .map(
+      (f) =>
+        `<li class="mb-2"><strong>${escapeHtml(f.title)}:</strong> ${escapeHtml(f.detail)}</li>`,
+    )
+    .join('');
 
   return `
     <div class="mb-6 text-right text-gray-600 text-sm">
@@ -26,19 +56,28 @@ export function generateLegalDraft(permit: Pick<
       <p><strong>Re:</strong> Administrative Injunction Request - Permit <span class="bg-gray-100 px-1 rounded border border-gray-200 font-sans font-medium text-gray-800">#${escapeHtml(permit.id)}</span></p>
     </div>
 
+    <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 font-sans text-sm text-red-900">
+      <p class="font-bold uppercase tracking-wide text-xs mb-1">EKO-Guard legal triage — ${escapeHtml(brief.risk)} risk</p>
+      <p>${escapeHtml(brief.summary)}</p>
+      <p class="mt-2 text-[10px] text-red-800/80">${escapeHtml(brief.disclaimer)}</p>
+    </div>
+
     <p class="mb-5">To the Environmental Board,</p>
 
-    <p class="mb-5">On behalf of the Estonian Ornithological Society (EOÜ), we hereby submit a formal request to suspend the execution of the forest notification (Metsateatis) <strong>#${escapeHtml(permit.id)}</strong>${permit.type ? ` (${escapeHtml(permit.type)})` : ''}${permit.area ? ` covering ${escapeHtml(permit.area)}` : ''}${permit.cadastralNr ? `, cadastral unit ${escapeHtml(permit.cadastralNr)}` : ''}.</p>
+    <p class="mb-5">On behalf of the Estonian Ornithological Society (EOÜ) / wetland partners, we hereby submit a formal request to suspend the execution of the forest notification (Metsateatis) <strong>#${escapeHtml(permit.id)}</strong>${permit.type ? ` (${escapeHtml(permit.type)})` : ''}${permit.area ? ` covering ${escapeHtml(permit.area)}` : ''}${permit.cadastralNr ? `, cadastral unit ${escapeHtml(permit.cadastralNr)}` : ''}.</p>
 
     <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">Grounds for Injunction:</h4>
 
-    <p class="mb-4">According to spatial cross-referencing utilizing the official EELIS WFS layer <em>kr_linnuala</em>, the designated logging polygon intersects with <strong>${escapeHtml(habitat)}</strong> under the Estonian Nature Conservation Act (Looduskaitseseadus).${permit.decision ? ` The current Metsaregister decision status is <strong>${escapeHtml(permit.decision)}</strong>.` : ''}</p>
+    <p class="mb-4">According to spatial cross-referencing of official EELIS WFS layers against Metsaregister geometry, the designated logging polygon intersects with <strong>${escapeHtml(habitat)}</strong>${
+      permit.overlapPercent != null
+        ? ` (approx. ${permit.overlapPercent}% overlap)`
+        : ''
+    }.${permit.decision ? ` The current Metsaregister decision status is <strong>${escapeHtml(permit.decision)}</strong>.` : ''}</p>
 
-    <div class="bg-amber-50 border-l-4 border-amber-400 p-4 mb-5 rounded-r">
-      <p class="italic text-sm text-amber-900">
-        "Under § 48 of the Nature Conservation Act, activities that disrupt Category I species during their sensitive lifecycle phases, or alter their immediate habitat without a prior exhaustive Natura Assessment, are strictly prohibited."
-      </p>
-    </div>
+    <ul class="list-disc pl-6 mb-5 space-y-1 text-gray-700 text-sm">${findingsList}</ul>
+
+    <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">Legal references (corpus):</h4>
+    ${citationQuotes}
 
     ${reasonBlock}
 
@@ -46,15 +85,16 @@ export function generateLegalDraft(permit: Pick<
 
     <ul class="list-disc pl-6 mb-6 space-y-2 text-gray-700">
       <li>Immediate administrative suspension of the aforementioned logging permit.</li>
-      <li>Initiation of an independent on-site ecological assessment to verify nest integrity.</li>
+      <li>Confirmation whether Natura screening / appropriate assessment was completed (KeHJS; Habitats Directive Art. 6(3)).</li>
+      <li>Independent on-site ecological assessment against site protection rules and species requirements.</li>
     </ul>
 
     <p class="mb-8">We trust you will act swiftly in accordance with environmental law.</p>
 
     <div class="text-sm">
       <p>Sincerely,</p>
-      <p class="mt-4 font-bold text-gray-900">EKO-Guard Autonomous Agent</p>
-      <p class="text-gray-500 font-sans mt-1">Acting on behalf of EOÜ</p>
+      <p class="mt-4 font-bold text-gray-900">EKO-Guard Legal Triage Agent</p>
+      <p class="text-gray-500 font-sans mt-1">Acting on behalf of EOÜ / partner NGOs — human review required</p>
     </div>
   `;
 }
