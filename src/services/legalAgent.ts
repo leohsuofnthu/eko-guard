@@ -157,7 +157,7 @@ const SCORE_FLOOR = 3;
  * Take top `limit` chunks but guarantee ≥1 hit per primary habitat tag
  * when possible (e.g. birds+peat keeps both species and peat law).
  */
-function diversifyByPrimaryTags(
+export function diversifyByPrimaryTags(
   ranked: { chunk: LawChunk; score: number }[],
   primary: LawTag[],
   limit: number,
@@ -187,13 +187,13 @@ function diversifyByPrimaryTags(
   return picked;
 }
 
-function retrieveByRole(
+/** Gated + scored candidates (deterministic). Empty if no primary habitat tags. */
+export function listGatedScored(
   permit: PermitProperties,
   role: CorpusRole,
-  limit: number,
-): LawChunk[] {
+): { chunk: LawChunk; score: number }[] {
   const primary = primaryTagsForPermit(permit);
-  if (primary.length === 0 && role !== 'procedure') return [];
+  if (primary.length === 0) return [];
 
   const tags = tagsForPermit(permit);
   const query = [
@@ -203,18 +203,67 @@ function retrieveByRole(
   ].join(' ');
   const reason = permit.reason ?? '';
 
-  if (primary.length === 0) return [];
-
-  const ranked = LEGAL_CORPUS.filter((c) => c.role === role)
+  return LEGAL_CORPUS.filter((c) => c.role === role)
     .filter((c) => passesTagGate(c, primary))
     .map((chunk) => ({
       chunk,
       score: scoreChunk(chunk, tags, query, reason),
     }))
-    .filter((x) => x.score >= SCORE_FLOOR || role === 'procedure' || role === 'explainer')
+    .filter(
+      (x) =>
+        x.score >= SCORE_FLOOR || role === 'procedure' || role === 'explainer',
+    )
     .sort((a, b) => b.score - a.score);
+}
 
-  return diversifyByPrimaryTags(ranked, primary, limit);
+function retrieveByRole(
+  permit: PermitProperties,
+  role: CorpusRole,
+  limit: number,
+): LawChunk[] {
+  const primary = primaryTagsForPermit(permit);
+  if (primary.length === 0) return [];
+  return diversifyByPrimaryTags(listGatedScored(permit, role), primary, limit);
+}
+
+/**
+ * Apply LLM-preferred law id order on top of the hard tag gate.
+ * Unknown ids are dropped; diversify still keeps ≥1 chunk per primary habitat when possible.
+ */
+export function applyLlmLawOrder(
+  permit: PermitProperties,
+  orderedIds: string[],
+  limit = 3,
+): LawChunk[] {
+  const primary = primaryTagsForPermit(permit);
+  const scored = listGatedScored(permit, 'law');
+  if (scored.length === 0 || limit <= 0) return [];
+
+  const byId = new Map(scored.map((x) => [x.chunk.id, x]));
+  const preference: { chunk: LawChunk; score: number }[] = [];
+  const used = new Set<string>();
+  let rankScore = 10_000;
+
+  for (const id of orderedIds) {
+    const hit = byId.get(id);
+    if (!hit || used.has(id)) continue;
+    preference.push({ chunk: hit.chunk, score: rankScore-- });
+    used.add(id);
+  }
+  for (const x of scored) {
+    if (used.has(x.chunk.id)) continue;
+    preference.push(x);
+  }
+
+  const diversified = diversifyByPrimaryTags(preference, primary, limit);
+  // Keep habitat coverage, but present selected cites in LLM preference order.
+  const llmRank = new Map(orderedIds.map((id, i) => [id, i]));
+  return diversified.slice().sort((a, b) => {
+    const ra = llmRank.has(a.id) ? llmRank.get(a.id)! : 10_000;
+    const rb = llmRank.has(b.id) ? llmRank.get(b.id)! : 10_000;
+    if (ra !== rb) return ra - rb;
+    return a.id.localeCompare(b.id);
+  });
 }
 
 /** Retrieve top law chunks for a permit conflict context (law role only). */

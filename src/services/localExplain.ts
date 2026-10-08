@@ -10,7 +10,7 @@ export function isLocalExplainEnabled(): boolean {
 
 function cacheKey(permit: PermitProperties, chunkIds: string[]): string {
   const hash = chunkIds.slice().sort().join(',');
-  return `eko-explain:v1:${permit.id}:${hash}:${(permit.reason ?? '').length}`;
+  return `eko-explain:v2:${permit.id}:${hash}:${(permit.reason ?? '').length}`;
 }
 
 export async function requestLocalExplain(

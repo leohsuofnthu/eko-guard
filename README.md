@@ -58,7 +58,7 @@ flowchart LR
 | **Tag gate** | Peat conflicts can’t pull bird-only §§ (and the reverse). Multi-habitat alerts diversify top cites. |
 | **Confidence** | `high` = map match + Board reason · `medium` = map only · `blocked` = don’t auto-draft |
 | **UI** | Templates fill What / Why / Next; letter cites retrieved chunk ids |
-| **LLM (optional, local)** | Rewrites wording only from those same chunks — can’t invent new statutes |
+| **LLM (optional, local)** | Re-ranks gated law candidates + rewrites wording — still can’t invent statutes or bypass the gate |
 
 Golden checks: `npm run test:retrieval`. Public Vercel = templates only; AI polish needs lab `.env` (`EXPLAIN_PROVIDER=ollama` \| `openai`).
 

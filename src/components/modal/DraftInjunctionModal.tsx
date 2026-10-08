@@ -2,7 +2,8 @@ import { Check, FileText, Loader2, Send, Sparkles, Wand2, X } from 'lucide-react
 import { useEffect, useMemo, useState } from 'react';
 
 import { EvidencePanels } from '../alerts/EvidencePanels';
-import { analyzeLegalRisk } from '../../services/legalAgent';
+import { LEGAL_CORPUS_BY_ID } from '../../legal/corpus';
+import { analyzeLegalRisk, formatCitation } from '../../services/legalAgent';
 import {
   isLocalExplainEnabled,
   requestLocalExplain,
@@ -37,6 +38,7 @@ export function DraftInjunctionModal({
     null,
   );
   const [polishedDraft, setPolishedDraft] = useState<string | null>(null);
+  const [rankedLawIds, setRankedLawIds] = useState<string[]>([]);
   const explainEnabled = isLocalExplainEnabled();
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export function DraftInjunctionModal({
     setPolishError(null);
     setPolishedExplanation(null);
     setPolishedDraft(null);
+    setRankedLawIds([]);
     if (permit.reason) return;
     let cancelled = false;
     void fetchPermitDecisionReason(permit.id).then((reason) => {
@@ -85,6 +88,7 @@ export function DraftInjunctionModal({
       }
       setPolishedExplanation(res.explanation);
       setPolishedDraft(res.draft || null);
+      setRankedLawIds(res.rankedLawIds ?? res.usedCitationIds.slice(0, 3));
       setPolishState('ready');
       if (res.draft) setTab('letter');
     });
@@ -178,6 +182,23 @@ export function DraftInjunctionModal({
                 <p className="mt-1 text-xs leading-relaxed text-gray-800">
                   {polishedExplanation}
                 </p>
+                {rankedLawIds.length > 0 && (
+                  <div className="mt-2 border-t border-brand-100/80 pt-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-700/80">
+                      Preferred law matches (re-ranked)
+                    </p>
+                    <ul className="mt-1 space-y-0.5 text-[11px] text-gray-700">
+                      {rankedLawIds.map((id) => {
+                        const chunk = LEGAL_CORPUS_BY_ID[id];
+                        return (
+                          <li key={id}>
+                            {chunk ? formatCitation(chunk) : id}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
               </div>
             )}
 

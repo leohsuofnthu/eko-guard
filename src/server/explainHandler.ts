@@ -9,7 +9,13 @@ import type {
 } from '../services/explainTypes';
 import {
   analyzeLegalRisk,
+  applyLlmLawOrder,
+  diversifyByPrimaryTags,
   formatCitation,
+  listGatedScored,
+  primaryTagsForPermit,
+  retrieveExplainers,
+  retrieveProcedure,
 } from '../services/legalAgent';
 import type { PermitProperties } from '../types';
 
@@ -20,25 +26,41 @@ export type {
   ExplainSuccess,
 } from '../services/explainTypes';
 
-function resolveChunks(ids: string[] | undefined, permit: PermitProperties): LawChunk[] {
+/**
+ * Wider gated pool for LLM re-rank + polish (still hard-gated; never whole corpus).
+ */
+function resolveCandidatePool(permit: PermitProperties): LawChunk[] {
+  const primary = primaryTagsForPermit(permit);
+  const lawScored = listGatedScored(permit, 'law');
+  const lawPool =
+    primary.length > 0
+      ? diversifyByPrimaryTags(lawScored, primary, 8)
+      : lawScored.slice(0, 8).map((x) => x.chunk);
+  return [
+    ...lawPool,
+    ...retrieveExplainers(permit, 4),
+    ...retrieveProcedure(permit, 2),
+  ];
+}
+
+function resolveChunks(
+  ids: string[] | undefined,
+  permit: PermitProperties,
+): LawChunk[] {
   const brief = analyzeLegalRisk(permit);
   if (brief.confidence === 'blocked') return [];
 
-  const fromBrief = [
-    ...brief.citations,
-    ...brief.explainers,
-    ...brief.procedure,
-  ];
-  if (!ids?.length) return fromBrief;
+  const pool = resolveCandidatePool(permit);
+  if (!ids?.length) return pool;
 
-  const allowed = new Set(fromBrief.map((c) => c.id));
+  const allowed = new Set(pool.map((c) => c.id));
   const resolved: LawChunk[] = [];
   for (const id of ids) {
     if (!allowed.has(id)) continue;
     const chunk = LEGAL_CORPUS_BY_ID[id];
     if (chunk) resolved.push(chunk);
   }
-  return resolved.length ? resolved : fromBrief;
+  return resolved.length ? resolved : pool;
 }
 
 function buildPrompt(
@@ -69,13 +91,16 @@ function buildPrompt(
     2,
   );
 
+  const lawIds = chunks.filter((c) => c.role === 'law').map((c) => c.id);
+
   return `You help Estonian citizens and NGOs understand forest-permit conflicts.
-You are a TRANSLATOR, not a lawyer. Use ONLY the chunks below. Never invent statutes or section numbers.
+You are a TRANSLATOR / RANKER, not a lawyer. Use ONLY the chunks below. Never invent statutes or section numbers.
 If evidence is weak, say so. Return STRICT JSON only (no markdown fences).
 
 Mode: ${mode}
 Required JSON shape:
 {
+  "rankedLawIds": ["best-law-id", "..."],
   "explanation": "plain-language why this alert matters (4-8 sentences)",
   "draft": "formal but editable letter to Keskkonnaamet; cite chunk ids like [lks-50-species-sites]",
   "usedCitationIds": ["chunk-id", "..."],
@@ -83,6 +108,9 @@ Required JSON shape:
 }
 
 Rules:
+- rankedLawIds: best-first order among role=law ids only (${lawIds.join(', ') || 'none'})
+- Do not invent ids; every id must appear in CHUNKS
+- If multiple habitats conflict (e.g. birds + peat), keep at least one law id for each habitat family near the top
 - usedCitationIds must be a subset of the provided chunk ids
 - Prefer role=law for draft citations; role=explainer for citizen tone
 - Compare map conflict vs official reason when reason is present
@@ -293,17 +321,35 @@ export async function handleExplainRequest(
       };
     }
 
+    const rankedRaw = Array.isArray(parsed.rankedLawIds)
+      ? (parsed.rankedLawIds as unknown[]).map(String)
+      : Array.isArray(parsed.usedCitationIds)
+        ? (parsed.usedCitationIds as unknown[]).map(String)
+        : [];
+    const rankedLawIds = rankedRaw.filter((id) => allowedIds.has(id));
+
+    // Hard gate again: only reorder among already-gated law candidates.
+    const lawOrdered = applyLlmLawOrder(
+      permit,
+      rankedLawIds.length
+        ? rankedLawIds
+        : chunks.filter((c) => c.role === 'law').map((c) => c.id),
+      3,
+    );
+
     const usedRaw = Array.isArray(parsed.usedCitationIds)
       ? (parsed.usedCitationIds as unknown[]).map(String)
       : [];
-    let usedCitationIds = usedRaw.filter((id) => allowedIds.has(id));
-    if (usedCitationIds.length === 0) {
-      // Model forgot ids — attach top law ids ourselves for provenance
-      usedCitationIds = chunks
-        .filter((c) => c.role === 'law')
-        .slice(0, 3)
-        .map((c) => c.id);
-    }
+    const extraIds = usedRaw.filter(
+      (id) =>
+        allowedIds.has(id) &&
+        !lawOrdered.some((c) => c.id === id) &&
+        chunks.find((c) => c.id === id)?.role !== 'law',
+    );
+    const usedCitationIds = [
+      ...lawOrdered.map((c) => c.id),
+      ...extraIds.slice(0, 2),
+    ];
 
     return {
       ok: true,
@@ -316,6 +362,7 @@ export async function handleExplainRequest(
           ? parsed.draft.trim()
           : '',
       usedCitationIds,
+      rankedLawIds: lawOrdered.map((c) => c.id),
       disclaimer:
         typeof parsed.disclaimer === 'string' && parsed.disclaimer.trim()
           ? parsed.disclaimer.trim()

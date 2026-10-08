@@ -4,6 +4,7 @@
 import type { HabitatLayerId, PermitProperties } from '../types';
 import {
   analyzeLegalRisk,
+  applyLlmLawOrder,
   primaryTagsForPermit,
   retrieveLawChunks,
 } from '../services/legalAgent';
@@ -217,6 +218,40 @@ export function runGoldenRetrievalChecks(): string[] {
     assert(
       clearBrief.findings.some((f) => f.id === 'lageraie'),
       'clear-cut should flag lageraie finding',
+      errors,
+    );
+  }
+
+  {
+    const both = stubPermit({
+      id: 'P-LLM-ORDER',
+      conflictLayers: ['birds', 'peatlands'],
+    });
+    const ordered = applyLlmLawOrder(
+      both,
+      ['peat-habitat', 'bd-4-birds', 'invented-statute', 'lks-4-objects'],
+      3,
+    ).map((c) => c.id);
+    assert(
+      !ordered.includes('invented-statute'),
+      `LLM order must drop unknown ids; got ${ordered.join(',')}`,
+      errors,
+    );
+    assert(
+      ordered.includes('peat-habitat'),
+      `LLM order + diversify should keep peat; got ${ordered.join(',')}`,
+      errors,
+    );
+    assert(
+      ordered.includes('bd-4-birds') ||
+        ordered.includes('lks-55-disturbance') ||
+        ordered.includes('lks-50-species-sites'),
+      `LLM order + diversify should keep species law; got ${ordered.join(',')}`,
+      errors,
+    );
+    assert(
+      ordered[0] === 'peat-habitat',
+      `LLM preferred peat-habitat first when gated; got ${ordered.join(',')}`,
       errors,
     );
   }
