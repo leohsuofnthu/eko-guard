@@ -28,15 +28,17 @@ Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EE
 npm run test:retrieval   # golden checks for anti-misleading retrieval
 ```
 
-### Lab mode: local LLM (Ollama)
+### Lab mode: LLM polish (Ollama or OpenAI)
 
 Public Vercel stays template-only. On your machine:
 
-1. Install [Ollama](https://ollama.com) and pull a model, e.g. `ollama pull qwen2.5:7b-instruct`
-2. Copy `.env.example` → `.env` (`VITE_EXPLAIN_API=1`)
-3. `npm run dev` — open a conflict alert → **Legal draft** → **Polish with local LLM**
+1. Copy `.env.example` → `.env` and set `VITE_EXPLAIN_API=1`
+2. Choose backend with **`EXPLAIN_PROVIDER`**:
+   - `ollama` (default) — install [Ollama](https://ollama.com), set `OLLAMA_MODEL` (`ollama list` / `ollama pull qwen3:4b`)
+   - `openai` — set `OPENAI_API_KEY`, optional `OPENAI_BASE_URL` / `OPENAI_MODEL` (OpenAI-compatible: OpenRouter etc.)
+3. `npm run dev` — open a conflict alert → **Write a letter** → **Make the wording simpler**
 
-`/api/explain` is a Vite-dev middleware that re-resolves corpus chunks by id, then calls Ollama. If Ollama is down, templates still work.
+`/api/explain` is Vite-dev middleware: re-resolves corpus chunks by id, then calls the selected provider. On failure, templates still work. Restart `npm run dev` after changing `.env`.
 
 ## Local development
 

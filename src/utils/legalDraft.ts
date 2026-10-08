@@ -63,13 +63,6 @@ export function generateLegalDraft(permit: Pick<
     )
     .join('');
 
-  const citizenBlock = `
-    <div class="mb-5 rounded-lg border border-brand-200 bg-brand-50/60 p-4 font-sans text-sm text-gray-800">
-      <p class="text-xs font-bold uppercase tracking-wide text-brand-800 mb-1">Why this matters (citizen)</p>
-      <p class="whitespace-pre-wrap text-sm leading-relaxed">${escapeHtml(brief.citizenExplanation)}</p>
-    </div>
-  `;
-
   return `
     <div class="mb-6 text-right text-gray-600 text-sm">
       <p class="mb-1"><strong>To:</strong> Keskkonnaamet (Environmental Board)</p>
@@ -78,12 +71,10 @@ export function generateLegalDraft(permit: Pick<
     </div>
 
     <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 font-sans text-sm text-red-900">
-      <p class="font-bold uppercase tracking-wide text-xs mb-1">EKO-Guard legal triage — ${escapeHtml(brief.risk)} risk · ${escapeHtml(brief.confidence)} confidence</p>
-      <p>${escapeHtml(brief.summary)}</p>
+      <p class="font-bold text-xs mb-1">Why we are writing</p>
+      <p>${escapeHtml(brief.citizenExplanation)}</p>
       <p class="mt-2 text-[10px] text-red-800/80">${escapeHtml(brief.disclaimer)}</p>
     </div>
-
-    ${citizenBlock}
 
     <p class="mb-5">To the Environmental Board,</p>
 

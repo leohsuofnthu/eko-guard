@@ -1,13 +1,29 @@
-import type { Plugin } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 
 /**
- * Lab-only POST /api/explain → local Ollama (via explainHandler).
- * Production Vercel has no Ollama; client keeps template fallback.
+ * Lab-only POST /api/explain → Ollama or OpenAI-compatible API (via explainHandler).
+ * Production Vercel has no lab LLM; client keeps template fallback.
+ *
+ * Switch with EXPLAIN_PROVIDER=ollama | openai in .env
  */
 export function explainApiPlugin(): Plugin {
   return {
     name: 'eko-explain-api',
     configureServer(server) {
+      // Vite does not put non-VITE_ .env keys on process.env by default.
+      const env = loadEnv(server.config.mode, server.config.envDir ?? server.config.root, '');
+      const pick = (key: string, fallback = '') =>
+        env[key] || process.env[key] || fallback;
+
+      const runtime = {
+        provider: pick('EXPLAIN_PROVIDER', 'ollama'),
+        ollamaBaseUrl: pick('OLLAMA_BASE_URL', 'http://127.0.0.1:11434'),
+        ollamaModel: pick('OLLAMA_MODEL', 'qwen3:4b'),
+        openaiApiKey: pick('OPENAI_API_KEY'),
+        openaiBaseUrl: pick('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
+        openaiModel: pick('OPENAI_MODEL', 'gpt-4o-mini'),
+      };
+
       server.middlewares.use((req, res, next) => {
         const url = req.url?.split('?')[0];
         if (url !== '/api/explain') {
@@ -39,10 +55,7 @@ export function explainApiPlugin(): Plugin {
               const raw = Buffer.concat(chunks).toString('utf8');
               const body = raw ? JSON.parse(raw) : {};
               const mod = await server.ssrLoadModule('/src/server/explainHandler.ts');
-              const result = await mod.handleExplainRequest(body, {
-                ollamaBaseUrl: process.env.OLLAMA_BASE_URL,
-                ollamaModel: process.env.OLLAMA_MODEL,
-              });
+              const result = await mod.handleExplainRequest(body, runtime);
               res.statusCode = result.ok ? 200 : 503;
               res.setHeader('Content-Type', 'application/json');
               res.end(JSON.stringify(result));

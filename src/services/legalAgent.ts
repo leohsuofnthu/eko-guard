@@ -39,7 +39,8 @@ export function primaryTagsForPermit(permit: PermitProperties): LawTag[] {
   const tags = new Set<LawTag>();
   if (layers.includes('birds')) tags.add('species');
   if (layers.includes('peatlands')) tags.add('peat');
-  if (layers.includes('vep') || layers.includes('protected') || layers.includes('hoiuala')) {
+  if (layers.includes('vep')) tags.add('vep');
+  if (layers.includes('protected') || layers.includes('hoiuala')) {
     tags.add('protected-area');
   }
   if (layers.includes('natura')) tags.add('natura');
@@ -91,6 +92,17 @@ export function passesTagGate(
     }
   }
 
+  // Peat-specialised law only when peatlands are on the map
+  // (stops natura-only alerts from pulling peat-habitat).
+  if (chunk.tags.includes('peat') && !primaryTags.includes('peat')) {
+    return false;
+  }
+
+  // VEP-specialised law only when VEP layer is present.
+  if (chunk.tags.includes('vep') && !primaryTags.includes('vep')) {
+    return false;
+  }
+
   return true;
 }
 
@@ -134,11 +146,46 @@ function scoreChunk(
   }
   if (tags.includes('species') && chunk.tags.includes('species')) score += 2;
   if (tags.includes('peat') && chunk.tags.includes('peat')) score += 2;
+  if (tags.includes('vep') && chunk.tags.includes('vep')) score += 3;
   score += reasonBoost(chunk, reason);
   return score;
 }
 
 const SCORE_FLOOR = 3;
+
+/**
+ * Take top `limit` chunks but guarantee ≥1 hit per primary habitat tag
+ * when possible (e.g. birds+peat keeps both species and peat law).
+ */
+function diversifyByPrimaryTags(
+  ranked: { chunk: LawChunk; score: number }[],
+  primary: LawTag[],
+  limit: number,
+): LawChunk[] {
+  if (ranked.length === 0 || limit <= 0) return [];
+
+  const picked: LawChunk[] = [];
+  const used = new Set<string>();
+
+  for (const tag of primary) {
+    if (picked.length >= limit) break;
+    const hit = ranked.find(
+      (x) => !used.has(x.chunk.id) && x.chunk.tags.includes(tag),
+    );
+    if (!hit) continue;
+    picked.push(hit.chunk);
+    used.add(hit.chunk.id);
+  }
+
+  for (const x of ranked) {
+    if (picked.length >= limit) break;
+    if (used.has(x.chunk.id)) continue;
+    picked.push(x.chunk);
+    used.add(x.chunk.id);
+  }
+
+  return picked;
+}
 
 function retrieveByRole(
   permit: PermitProperties,
@@ -158,29 +205,29 @@ function retrieveByRole(
 
   if (primary.length === 0) return [];
 
-  return LEGAL_CORPUS.filter((c) => c.role === role)
+  const ranked = LEGAL_CORPUS.filter((c) => c.role === role)
     .filter((c) => passesTagGate(c, primary))
     .map((chunk) => ({
       chunk,
       score: scoreChunk(chunk, tags, query, reason),
     }))
     .filter((x) => x.score >= SCORE_FLOOR || role === 'procedure' || role === 'explainer')
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((x) => x.chunk);
+    .sort((a, b) => b.score - a.score);
+
+  return diversifyByPrimaryTags(ranked, primary, limit);
 }
 
 /** Retrieve top law chunks for a permit conflict context (law role only). */
 export function retrieveLawChunks(
   permit: PermitProperties,
-  limit = 5,
+  limit = 3,
 ): LawChunk[] {
   return retrieveByRole(permit, 'law', limit);
 }
 
 export function retrieveExplainers(
   permit: PermitProperties,
-  limit = 4,
+  limit = 3,
 ): LawChunk[] {
   return retrieveByRole(permit, 'explainer', limit);
 }
@@ -206,46 +253,55 @@ export function retrievalConfidence(
   return 'medium';
 }
 
+/** Short plain-language summary for non-technical users (2–3 sentences). */
 export function buildCitizenExplanation(
   permit: PermitProperties,
   explainers: LawChunk[],
   confidence: RetrievalConfidence,
 ): string {
   if (confidence === 'blocked') {
-    return 'No safe legal match for this alert yet. Treat the map flag as a tip to verify on EELIS and Riigi Teataja — do not rely on an automatic appeal draft.';
+    return 'The map flagged a possible issue, but we do not have enough matching law text to explain it safely yet. Ask an NGO or the Environmental Board to check before relying on a letter.';
   }
 
   const layers = permit.conflictLayers ?? [];
-  const zone = permit.conflictZoneName ?? 'a protected habitat on the map';
+  const zone = permit.conflictZoneName ?? 'a protected nature area';
   const layerBits = layers
     .map((id) => HABITAT_LAYER_BY_ID[id]?.label ?? id)
     .join(', ');
 
-  const parts: string[] = [
-    `Permit ${permit.id} overlaps ${zone}${layerBits ? ` (${layerBits})` : ''}${
-      permit.overlapPercent != null ? ` — about ${permit.overlapPercent}% of the polygon` : ''
-    }.`,
-  ];
+  const overlap =
+    permit.overlapPercent != null ? ` (about ${permit.overlapPercent}% of the cutting area)` : '';
 
-  for (const ex of explainers.slice(0, 3)) {
-    parts.push(ex.text);
+  const what = `This logging permit overlaps ${zone}${layerBits ? ` — ${layerBits}` : ''}${overlap}.`;
+  const why =
+    explainers[0]?.text ??
+    'Protected nature rules may apply, so the Board should check before cutting goes ahead.';
+  const next = permit.reason?.trim()
+    ? 'Compare the Board’s written reason with what the map shows. If the habitat is not mentioned, you can ask for a review.'
+    : 'The Board’s written reason is not loaded yet — ask for it, then compare it with the map.';
+
+  return `${what} ${why} ${next}`;
+}
+
+export function citizenConfidenceLabel(
+  confidence: RetrievalConfidence,
+): { label: string; hint: string } {
+  if (confidence === 'high') {
+    return {
+      label: 'Checked',
+      hint: 'Map match plus Board reason on file',
+    };
   }
-
-  if (permit.reason?.trim()) {
-    parts.push(
-      'The official decision reason is available below — compare whether it mentions this habitat. Silence can be as important as a citation.',
-    );
-  } else {
-    parts.push(
-      'No official decision reason was loaded yet. Request or wait for otsuse põhjendus before treating the Board’s justification as complete.',
-    );
+  if (confidence === 'medium') {
+    return {
+      label: 'Needs a closer look',
+      hint: 'Map match found; Board reason missing or incomplete',
+    };
   }
-
-  parts.push(
-    'This is a triage aid for citizens and NGOs, not legal advice. Edit any draft and verify citations before sending.',
-  );
-
-  return parts.join('\n\n');
+  return {
+    label: 'Not ready',
+    hint: 'Not enough to draft a letter automatically',
+  };
 }
 
 function isClearCut(permit: PermitProperties): boolean {

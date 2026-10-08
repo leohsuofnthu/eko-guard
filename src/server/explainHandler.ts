@@ -115,20 +115,37 @@ function extractJson(text: string): Record<string, unknown> | null {
   }
 }
 
+export type ExplainProvider = 'ollama' | 'openai';
+
 export interface ExplainRuntimeConfig {
+  /** Lab switch: local Ollama vs OpenAI-compatible cloud API. Default ollama. */
+  provider?: ExplainProvider;
   ollamaBaseUrl?: string;
   ollamaModel?: string;
+  openaiApiKey?: string;
+  /** e.g. https://api.openai.com/v1 or https://openrouter.ai/api/v1 */
+  openaiBaseUrl?: string;
+  openaiModel?: string;
+}
+
+const SYSTEM =
+  'You output only valid JSON for civic forest-alert explanations grounded in provided legal chunks.';
+
+function normalizeProvider(raw: string | undefined): ExplainProvider {
+  const p = (raw ?? 'ollama').trim().toLowerCase();
+  if (p === 'openai') return 'openai';
+  return 'ollama';
 }
 
 async function callOllama(
   prompt: string,
-  config: ExplainRuntimeConfig = {},
+  config: ExplainRuntimeConfig,
 ): Promise<{ text: string; model: string }> {
   const base = (config.ollamaBaseUrl ?? 'http://127.0.0.1:11434').replace(
     /\/$/,
     '',
   );
-  const model = config.ollamaModel ?? 'qwen2.5:7b-instruct';
+  const model = config.ollamaModel ?? 'qwen3:4b';
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120_000);
@@ -144,11 +161,7 @@ async function callOllama(
         format: 'json',
         options: { temperature: 0.2 },
         messages: [
-          {
-            role: 'system',
-            content:
-              'You output only valid JSON for civic forest-alert explanations grounded in provided legal chunks.',
-          },
+          { role: 'system', content: SYSTEM },
           { role: 'user', content: prompt },
         ],
       }),
@@ -165,10 +178,72 @@ async function callOllama(
     };
     const text = data.message?.content ?? data.response ?? '';
     if (!text.trim()) throw new Error('Ollama returned empty content');
-    return { text, model };
+    return { text, model: `ollama:${model}` };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** OpenAI Chat Completions — also works with OpenRouter / compatible proxies. */
+async function callOpenAI(
+  prompt: string,
+  config: ExplainRuntimeConfig,
+): Promise<{ text: string; model: string }> {
+  const apiKey = config.openaiApiKey?.trim();
+  if (!apiKey) {
+    throw new Error('Missing OPENAI_API_KEY (set EXPLAIN_PROVIDER=openai)');
+  }
+
+  const base = (
+    config.openaiBaseUrl ?? 'https://api.openai.com/v1'
+  ).replace(/\/$/, '');
+  const model = config.openaiModel ?? 'gpt-4o-mini';
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120_000);
+
+  try {
+    const res = await fetch(`${base}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: SYSTEM },
+          { role: 'user', content: prompt },
+        ],
+      }),
+    });
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`OpenAI HTTP ${res.status}: ${body.slice(0, 200)}`);
+    }
+
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const text = data.choices?.[0]?.message?.content ?? '';
+    if (!text.trim()) throw new Error('OpenAI returned empty content');
+    return { text, model: `openai:${model}` };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callLlm(
+  prompt: string,
+  config: ExplainRuntimeConfig,
+): Promise<{ text: string; model: string }> {
+  const provider = normalizeProvider(config.provider);
+  if (provider === 'openai') return callOpenAI(prompt, config);
+  return callOllama(prompt, config);
 }
 
 /** Core explain handler used by Vite lab middleware. */
@@ -202,10 +277,12 @@ export async function handleExplainRequest(
   const mode = body.mode ?? 'both';
   const allowedIds = new Set(chunks.map((c) => c.id));
 
+  const provider = normalizeProvider(runtime.provider);
+
   try {
-    const { text, model } = await callOllama(
+    const { text, model } = await callLlm(
       buildPrompt(permit, chunks, mode),
-      runtime,
+      { ...runtime, provider },
     );
     const parsed = extractJson(text);
     if (!parsed) {
@@ -246,15 +323,19 @@ export async function handleExplainRequest(
       model,
     };
   } catch (err) {
+    const hint =
+      provider === 'openai'
+        ? 'Check OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_MODEL'
+        : 'Is Ollama running? (ollama serve)';
     const message =
       err instanceof Error
         ? err.name === 'AbortError'
-          ? 'Ollama timed out'
+          ? `${provider} timed out`
           : err.message
-        : 'Ollama request failed';
+        : `${provider} request failed`;
     return {
       ok: false,
-      error: `${message}. Is Ollama running? (ollama serve)`,
+      error: `${message}. ${hint}`,
       fallback: 'template',
     };
   }

@@ -23,14 +23,14 @@ export function AlertPanel({
       <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-3 py-2.5">
         <h3 className="flex items-center gap-1.5 text-sm font-bold text-gray-800">
           <Shield className="h-4 w-4 text-brand-600" />
-          Alerts
+          What to check
           {!loading && alerts.length > 0 ? (
             <span className="rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600">
               {alerts.length}
             </span>
           ) : null}
         </h3>
-        <span className="text-[10px] font-medium text-gray-500">24h</span>
+        <span className="text-[10px] font-medium text-gray-500">Recent</span>
       </div>
 
       <div className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-2.5">

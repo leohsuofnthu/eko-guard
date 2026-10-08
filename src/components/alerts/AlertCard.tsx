@@ -1,6 +1,7 @@
-import { AlertTriangle, Bot, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, FileText, CheckCircle2 } from 'lucide-react';
 import { useMemo } from 'react';
 
+import { HABITAT_LAYER_BY_ID } from '../../config/habitatLayers';
 import { analyzeLegalRisk } from '../../services/legalAgent';
 import type { Alert, PermitProperties } from '../../types';
 import { EvidencePanels } from './EvidencePanels';
@@ -39,6 +40,13 @@ export function AlertCard({
     return analyzeLegalRisk(permit);
   }, [selected, isCritical, alert]);
 
+  const placeHint =
+    alert.conflictZoneName ||
+    alert.conflictLayers
+      ?.map((id) => HABITAT_LAYER_BY_ID[id]?.label ?? id)
+      .join(', ') ||
+    alert.description;
+
   return (
     <div
       role="button"
@@ -58,86 +66,48 @@ export function AlertCard({
             : 'border-gray-200 bg-white hover:border-gray-300'
       }`}
     >
-      <div className="mb-1.5 flex items-start justify-between gap-2">
+      <div className="mb-1 flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5">
           {isCritical ? (
             <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-500" />
           ) : (
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />
           )}
-          <span className="truncate text-xs font-bold text-gray-900">{alert.id}</span>
+          <span className="truncate text-xs font-bold text-gray-900">
+            {isCritical ? 'Possible nature conflict' : 'No map conflict'}
+          </span>
         </div>
-        {alert.harmScore != null && (
-          <span
-            className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
-              (alert.harmScore ?? 0) >= 70
-                ? 'bg-red-100 text-red-700'
-                : (alert.harmScore ?? 0) >= 50
-                  ? 'bg-amber-100 text-amber-800'
-                  : 'bg-gray-100 text-gray-600'
-            }`}
-          >
-            {alert.harmScore}
+        {alert.daysLeftToDispute != null && alert.daysLeftToDispute > 0 && (
+          <span className="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+            {alert.daysLeftToDispute}d to challenge
           </span>
         )}
       </div>
 
       <p className="line-clamp-2 text-[11px] leading-snug text-gray-600">
-        {alert.description}
+        {alert.conflictZoneName
+          ? `Near ${alert.conflictZoneName}`
+          : placeHint}
+        {alert.area ? ` · ${alert.area}` : ''}
       </p>
+      <p className="mt-0.5 truncate text-[10px] text-gray-400">Permit {alert.id}</p>
 
-      {selected && (
+      {selected && brief && (
         <>
-          <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-gray-100 pt-2 text-[10px] text-gray-600">
-            {alert.type && (
-              <>
-                <dt className="text-gray-400">Type</dt>
-                <dd className="truncate font-medium text-gray-800">{alert.type}</dd>
-              </>
-            )}
-            {alert.area && (
-              <>
-                <dt className="text-gray-400">Area</dt>
-                <dd>{alert.area}</dd>
-              </>
-            )}
-            {alert.daysLeftToDispute != null && (
-              <>
-                <dt className="text-gray-400">Dispute</dt>
-                <dd>
-                  {alert.daysLeftToDispute > 0
-                    ? `${alert.daysLeftToDispute}d left`
-                    : 'Closed'}
-                </dd>
-              </>
-            )}
-            {alert.ownership && (
-              <>
-                <dt className="text-gray-400">Owner</dt>
-                <dd className="capitalize">{alert.ownership}</dd>
-              </>
-            )}
-            {alert.cadastralNr && (
-              <>
-                <dt className="text-gray-400">Cadastre</dt>
-                <dd className="truncate">{alert.cadastralNr}</dd>
-              </>
-            )}
-          </dl>
-
-          {brief && (
-            <div onClick={(e) => e.stopPropagation()}>
-              <EvidencePanels
-                compact
-                brief={brief}
-                conflictLayers={alert.conflictLayers}
-                conflictZoneName={alert.conflictZoneName}
-                overlapPercent={alert.overlapPercent}
-                reason={alert.reason}
-                decision={alert.decision}
-              />
-            </div>
-          )}
+          <div
+            className="mt-2 border-t border-gray-100 pt-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <EvidencePanels
+              compact
+              brief={brief}
+              conflictLayers={alert.conflictLayers}
+              conflictZoneName={alert.conflictZoneName}
+              overlapPercent={alert.overlapPercent}
+              reason={alert.reason}
+              decision={alert.decision}
+            />
+          </div>
 
           {isCritical && (
             <button
@@ -146,11 +116,11 @@ export function AlertCard({
                 e.stopPropagation();
                 onReviewDraft(alert.id);
               }}
-              disabled={brief?.confidence === 'blocked'}
+              disabled={brief.confidence === 'blocked'}
               className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-red-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Bot className="h-3.5 w-3.5" />
-              {brief?.confidence === 'blocked' ? 'Draft blocked' : 'Legal draft'}
+              <FileText className="h-3.5 w-3.5" />
+              {brief.confidence === 'blocked' ? 'Letter not ready' : 'Write a letter'}
             </button>
           )}
         </>
@@ -158,7 +128,7 @@ export function AlertCard({
 
       {!selected && isCritical && (
         <p className="mt-1.5 text-[10px] font-medium text-red-600/80">
-          Click for details · draft
+          Tap to see why · write a letter
         </p>
       )}
     </div>

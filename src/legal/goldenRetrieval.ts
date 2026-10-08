@@ -50,8 +50,8 @@ export function runGoldenRetrievalChecks(): string[] {
       errors,
     );
     assert(
-      ids.includes('peat-habitat') || ids.includes('lks-natura-aim'),
-      `peat-only should retrieve peat/natura habitat law; got ${ids.join(',')}`,
+      ids.includes('peat-habitat'),
+      `peat-only should retrieve peat-habitat; got ${ids.join(',')}`,
       errors,
     );
   }
@@ -80,10 +80,25 @@ export function runGoldenRetrievalChecks(): string[] {
       id: 'P-VEP',
       conflictLayers: ['vep'],
     });
+    assert(
+      primaryTagsForPermit(vep).includes('vep'),
+      'vep-only primary should include vep',
+      errors,
+    );
     const ids = retrieveLawChunks(vep, 8).map((c) => c.id);
     assert(
       !ids.includes('bd-4-birds'),
       `vep-only must not retrieve bd-4-birds; got ${ids.join(',')}`,
+      errors,
+    );
+    assert(
+      ids.includes('vep-key-habitat'),
+      `vep-only should retrieve vep-key-habitat; got ${ids.join(',')}`,
+      errors,
+    );
+    assert(
+      !ids.includes('lks-30-conservation-zone'),
+      `vep-only should not default to LKS §30; got ${ids.join(',')}`,
       errors,
     );
   }
@@ -95,8 +110,15 @@ export function runGoldenRetrievalChecks(): string[] {
     });
     const ids = retrieveLawChunks(nat, 8).map((c) => c.id);
     assert(
-      ids.includes('hd-6-3') || ids.includes('kehjs-3-natura'),
-      `natura should retrieve AA / KeHJS; got ${ids.join(',')}`,
+      ids.includes('hd-6-3') ||
+        ids.includes('kehjs-3-natura') ||
+        ids.includes('lks-natura-aim'),
+      `natura should retrieve AA / KeHJS / LKS Natura; got ${ids.join(',')}`,
+      errors,
+    );
+    assert(
+      !ids.includes('peat-habitat'),
+      `natura-only must not retrieve peat-habitat; got ${ids.join(',')}`,
       errors,
     );
   }
@@ -106,15 +128,18 @@ export function runGoldenRetrievalChecks(): string[] {
       id: 'P-BOTH',
       conflictLayers: ['birds', 'peatlands'],
     });
-    const ids = retrieveLawChunks(both, 10).map((c) => c.id);
+    // Default citizen cap (3) must still cover both habitat families.
+    const ids = retrieveLawChunks(both, 3).map((c) => c.id);
     assert(
-      ids.includes('bd-4-birds') || ids.includes('lks-55-disturbance'),
-      `birds+peat should allow species law; got ${ids.join(',')}`,
+      ids.includes('bd-4-birds') ||
+        ids.includes('lks-55-disturbance') ||
+        ids.includes('lks-50-species-sites'),
+      `birds+peat should keep species law in top-3; got ${ids.join(',')}`,
       errors,
     );
     assert(
-      ids.includes('peat-habitat') || ids.includes('lks-hoiuala-logging'),
-      `birds+peat should allow peat law; got ${ids.join(',')}`,
+      ids.includes('peat-habitat'),
+      `birds+peat should keep peat-habitat in top-3 (diversify); got ${ids.join(',')}`,
       errors,
     );
   }
@@ -145,6 +170,11 @@ export function runGoldenRetrievalChecks(): string[] {
     const brief = analyzeLegalRisk(withReason);
     assert(brief.confidence === 'high', 'reason present → high confidence', errors);
     assert(brief.citizenExplanation.length > 40, 'citizen explanation non-empty', errors);
+    assert(
+      brief.citations.length <= 3,
+      `citizen-facing law cites capped at 3; got ${brief.citations.length}`,
+      errors,
+    );
   }
 
   {
@@ -162,6 +192,31 @@ export function runGoldenRetrievalChecks(): string[] {
     assert(
       brief.explainers.every((c) => c.role === 'explainer'),
       'explainers must be explainer role',
+      errors,
+    );
+  }
+
+  {
+    const thinning = stubPermit({
+      id: 'P-THIN',
+      conflictLayers: ['birds'],
+      type: 'Harvendusraie',
+    });
+    const clear = stubPermit({
+      id: 'P-CLEAR',
+      conflictLayers: ['birds'],
+      type: 'Lageraie',
+    });
+    const thinBrief = analyzeLegalRisk(thinning);
+    const clearBrief = analyzeLegalRisk(clear);
+    assert(
+      thinBrief.citations.some((c) => c.tags.includes('species')),
+      'thinning birds alert still gets species law',
+      errors,
+    );
+    assert(
+      clearBrief.findings.some((f) => f.id === 'lageraie'),
+      'clear-cut should flag lageraie finding',
       errors,
     );
   }

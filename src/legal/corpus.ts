@@ -12,6 +12,7 @@ export type LawTag =
   | 'species'
   | 'natura'
   | 'peat'
+  | 'vep'
   | 'felling'
   | 'procedure'
   | 'protected-area';
@@ -79,7 +80,7 @@ export const LEGAL_CORPUS: LawChunk[] = [
     title: 'Limited-conservation area — logging limits',
     text:
       'Logging in a limited-conservation area (hoiuala) is prohibited if it is likely to harm the structure and functions of protected habitats or endanger typical species. The manager may require timed felling or designated technologies. Spatial intersection with a hoiuala / Natura habitat therefore triggers a duty to show that habitat structure, functions, and conservation objectives are not harmed.',
-    tags: ['protected-area', 'natura', 'felling', 'peat'],
+    tags: ['protected-area', 'felling'],
     role: 'law',
     url: 'https://www.riigiteataja.ee/en/eli/501072024005/consolide',
     lang: 'en',
@@ -130,8 +131,8 @@ export const LEGAL_CORPUS: LawChunk[] = [
     section: '§ 69–70 (Natura)',
     title: 'Natura 2000 conservation objectives',
     text:
-      'Natura 2000 sites are protected for their listed habitat types and species. Plans or projects likely to affect a site must be assessed against those conservation objectives. Felling that intersects a Natura bird area (SPA) or habitat site (SCI/SAC), including peatland habitat types, cannot proceed on the mere existence of a forest notification if significant effects cannot be excluded.',
-    tags: ['natura', 'peat', 'procedure', 'felling'],
+      'Natura 2000 sites are protected for their listed habitat types and species. Plans or projects likely to affect a site must be assessed against those conservation objectives. Felling that intersects a Natura bird area (SPA) or habitat site (SCI/SAC) cannot proceed on the mere existence of a forest notification if significant effects cannot be excluded.',
+    tags: ['natura', 'procedure', 'felling'],
     role: 'law',
     url: 'https://www.riigiteataja.ee/en/eli/501072024005/consolide',
     lang: 'en',
@@ -195,8 +196,21 @@ export const LEGAL_CORPUS: LawChunk[] = [
     section: 'Peatland / soo habitats',
     title: 'Peatland and wetland forest habitats',
     text:
-      'Peatlands (sood) and related Natura wetland/forest habitat types are sensitive to drainage, clear-cutting, and canopy removal. Logging that intersects mapped peatland layers risks harming habitat structure and hydrology. Under hoiuala and Natura rules, such activity requires demonstration that habitat functions and typical species are preserved; absence of that demonstration supports a precautionary challenge.',
-    tags: ['peat', 'natura', 'felling'],
+      'Peatlands (sood) and related wetland/forest habitat types are sensitive to drainage, clear-cutting, and canopy removal. Logging that intersects mapped peatland layers risks harming habitat structure and hydrology. Such activity requires demonstration that habitat functions and typical species are preserved; absence of that demonstration supports a precautionary challenge.',
+    tags: ['peat', 'felling'],
+    role: 'law',
+    url: 'https://www.riigiteataja.ee/en/eli/501072024005/consolide',
+    lang: 'en',
+  },
+  {
+    id: 'vep-key-habitat',
+    act: 'Forest key habitat practice (vääriselupaik) + LKS protected objects',
+    actShort: 'VEP / LKS',
+    section: 'Vääriselupaik (key habitat)',
+    title: 'Key forest habitats (VEP)',
+    text:
+      'Vääriselupaik (VEP) marks forest stands with especially high biodiversity value. Commercial felling that destroys the structure of a mapped key habitat is a strong ground to request suspension and site verification. A Metsaregister notification intersecting a VEP layer should be checked against VEP status, any contracts or exceptions, and whether clear-cutting is compatible with keeping that habitat intact.',
+    tags: ['vep', 'protected-area', 'felling'],
     role: 'law',
     url: 'https://www.riigiteataja.ee/en/eli/501072024005/consolide',
     lang: 'en',
@@ -250,7 +264,7 @@ export const LEGAL_CORPUS: LawChunk[] = [
     title: 'What a key-habitat (VEP) alert means',
     text:
       'Vääriselupaik (key habitat) marks forest that is especially valuable for biodiversity. Commercial felling there often destroys the structure that makes the habitat special. Ask whether VEP status and any contracts or exceptions were checked before the notification was accepted.',
-    tags: ['protected-area'],
+    tags: ['vep'],
     role: 'explainer',
     url: 'https://www.riigiteataja.ee/en/eli/501072024005/consolide',
     lang: 'en',
@@ -314,7 +328,7 @@ export const LEGAL_CORPUS_BY_ID: Record<string, LawChunk> = Object.fromEntries(
 );
 
 export const LEGAL_CORPUS_META = {
-  version: '2026-10-08',
+  version: '2026-10-08b',
   disclaimer:
     'Triage aid only — not legal advice. Verify current consolidations on Riigi Teataja before filing.',
   sources: [
