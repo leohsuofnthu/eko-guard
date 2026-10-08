@@ -1,73 +1,164 @@
 # EKO-Guard Interactive Dashboard
 
 Proactive environmental auditing prototype for Estonian NGOs.  
-Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EELIS), runs spatial intersection checks, and drafts injunction letters.
+Fetches **latest** logging permits (Metsaregister) and protection layers (EELIS), runs spatial intersection checks, shows citizen-first evidence, and drafts injunction letters.
 
 **GitHub:** https://github.com/leohsuofnthu/eko-guard  
 **Live:** https://eko-guard-live.vercel.app
 
-## Features
+## Architecture
 
-- Live WFS layers via Estonian GeoServer (`gsavalik.envir.ee`), proxied as `/api/*`
-- Defaults to **All Estonia**; auto-loads on open with progress UI (permits first, then habitats/conflicts)
-- Session audit cache; region + date-window filters (parks, counties, south Estonia, national; last 7/30/90 days)
-- Map locked to the selected region (or Estonia in overview); **Reset view** reframes and clears permit focus
-- Pressure overview: national heat clusters → permit list → polygon detail
-- Alert click flies to the permit with a yellow outline and dimmed habitats
-- Habitat layers: bird SPA, peatlands, VEP, Natura sites, kaitsealad, hoiualad (all overlaps reported)
-- Felling-type filters (work codes) with map legend
-- Watch alerts: browser notifications + optional webhook, auto-refresh poll
-- Newest Metsaregister permits (`sortBy=otsus_kinnitatud_kp`) + official decision reason
-- Legal triage: tag-gated corpus (`law` / `explainer` / `procedure`) with confidence gating — peat alerts cannot pull bird-only §§
-- Three evidence streams on alerts: map conflict · official `otsuse põhjendus` · our citations + citizen “why this matters”
-- Template injunction draft (editable); optional **local Ollama** polish in lab mode
-- Harm / risk scorecard: nearby permits (3 km), dispute & validity clocks, ownership heuristic, drainage — planned logging only
-- Compact three-column UI; Esri World Imagery + place labels
+Everything spatial and legal runs **in the browser**. Production only needs a static host plus CORS-safe WFS proxies. LLM polish is **opt-in lab mode** (local Vite middleware) — not part of the public deploy.
+
+```mermaid
+flowchart TB
+  subgraph Browser["Browser (React + Leaflet + Turf)"]
+    UI["Map · Alerts · Evidence · Letter draft"]
+    SE["spatialEngine\nWFS fetch · intersects · heat clusters"]
+    LA["legalAgent\ntag-gated corpus · confidence · templates"]
+    UI --> SE
+    UI --> LA
+    SE -->|"conflicts + reasons"| LA
+  end
+
+  subgraph Edge["Host proxy (dev Vite / prod Vercel·Render)"]
+    P1["/api/metsaregister → GeoServer"]
+    P2["/api/eelis → GeoServer"]
+  end
+
+  GS["Estonian GeoServer\ngsavalik.envir.ee\nMetsaregister · EELIS"]
+
+  SE --> P1 --> GS
+  SE --> P2 --> GS
+
+  subgraph Lab["Lab only — npm run dev + VITE_EXPLAIN_API=1"]
+    EXP["POST /api/explain\n(vite-plugin-explain)"]
+    OLL["Ollama\nEXPLAIN_PROVIDER=ollama"]
+    OAI["OpenAI-compatible\nEXPLAIN_PROVIDER=openai"]
+    UI -.->|"optional polish"| EXP
+    EXP --> OLL
+    EXP --> OAI
+  end
+
+  CORPUS["Bundled legal corpus\nlaw · explainer · procedure"]
+  CORPUS --> LA
+  CORPUS -.-> EXP
+```
+
+**Flow in short**
+
+1. Load permits + habitat polygons through `/api/*` (proxy avoids browser CORS).
+2. Turf intersects them → conflict alerts, map focus, risk scorecard.
+3. `legalAgent` retrieves only tag-matched law/explainer chunks (gates + diversify) → citizen “why / next” + template letter.
+4. Optionally (lab), `/api/explain` rewrites wording via Ollama or an OpenAI-compatible API using the **same** grounded chunk ids.
 
 ```bash
 npm run test:retrieval   # golden checks for anti-misleading retrieval
 ```
 
-### Lab mode: LLM polish (Ollama or OpenAI)
+## Features
 
-Public Vercel stays template-only. On your machine:
+- Live WFS via GeoServer, proxied as `/api/eelis` and `/api/metsaregister`
+- Defaults to **All Estonia**; progress UI; region + date filters; session audit cache
+- Heat clusters → permit list → polygon detail; alert click focuses map (yellow + dim)
+- Habitats: bird SPA, peatlands, VEP, Natura, kaitsealad, hoiualad
+- Tag-gated legal triage + citizen evidence panels + editable template letter
+- Optional lab LLM polish (`EXPLAIN_PROVIDER=ollama` | `openai`)
+- Watch alerts (browser notifications + optional webhook)
 
-1. Copy `.env.example` → `.env` and set `VITE_EXPLAIN_API=1`
-2. Choose backend with **`EXPLAIN_PROVIDER`**:
-   - `ollama` (default) — install [Ollama](https://ollama.com), set `OLLAMA_MODEL` (`ollama list` / `ollama pull qwen3:4b`)
-   - `openai` — set `OPENAI_API_KEY`, optional `OPENAI_BASE_URL` / `OPENAI_MODEL` (OpenAI-compatible: OpenRouter etc.)
-3. `npm run dev` — open a conflict alert → **Write a letter** → **Make the wording simpler**
+## Quick start (local)
 
-`/api/explain` is Vite-dev middleware: re-resolves corpus chunks by id, then calls the selected provider. On failure, templates still work. Restart `npm run dev` after changing `.env`.
-
-## Local development
+Requires **Node 20+** and npm.
 
 ```bash
+git clone https://github.com/leohsuofnthu/eko-guard.git
+cd eko-guard
 npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173 (or http://localhost:5173). Vite proxies `/api/*` to government WFS.
+Open **http://127.0.0.1:5173**. Vite proxies WFS for you — no API keys required for the core dashboard.
 
-If the browser cannot reach the server on Windows, bind explicitly:
+If the browser cannot reach the server on Windows:
 
 ```bash
 npm run dev -- --host 127.0.0.1
 ```
 
-## Deploy (Vercel)
+### Optional: lab LLM polish
 
-Production is on Vercel (`eko-guard-live`). `vercel.json` rewrites `/api/eelis` and `/api/metsaregister` to GeoServer.
+Public Vercel stays template-only. On your machine only:
+
+1. Copy `.env.example` → `.env` and set `VITE_EXPLAIN_API=1`
+2. Set **`EXPLAIN_PROVIDER`**:
+   - `ollama` (default) — [Ollama](https://ollama.com) running; set `OLLAMA_MODEL` (`ollama list` / `ollama pull qwen3:4b`)
+   - `openai` — set `OPENAI_API_KEY`; optional `OPENAI_BASE_URL` / `OPENAI_MODEL` (OpenRouter etc.)
+3. Restart `npm run dev` → conflict alert → **Write a letter** → **Make the wording simpler**
+
+On failure, templates still work. Never commit `.env` (it is gitignored).
+
+| Variable | Used in | Purpose |
+| --- | --- | --- |
+| `VITE_EXPLAIN_API` | Client + Vite | `1` enables polish CTA / `/api/explain` in **dev** |
+| `EXPLAIN_PROVIDER` | Vite middleware | `ollama` or `openai` |
+| `OLLAMA_*` | Vite middleware | Local OSS backend |
+| `OPENAI_*` | Vite middleware | Cloud / OpenAI-compatible backend |
+
+## Deploy (production)
+
+Production is a **static Vite build**. You do **not** need Ollama, OpenAI keys, or a Node server. You **do** need the `/api/eelis` and `/api/metsaregister` rewrites (already in `vercel.json` / `render.yaml`) so the browser can call GeoServer without CORS errors.
+
+### Option A — Vercel (recommended)
+
+Live reference: https://eko-guard-live.vercel.app
+
+**Import from GitHub**
+
+1. Open [vercel.com/new](https://vercel.com/new) and import `leohsuofnthu/eko-guard` (or your fork).
+2. Framework: **Vite** (or leave auto-detect). Build: `npm run build` · Output: `dist`.
+3. Leave Environment Variables empty for a public mirror of the live app.
+4. Deploy. `vercel.json` already rewrites:
+   - `/api/eelis/*` → `https://gsavalik.envir.ee/geoserver/eelis/*`
+   - `/api/metsaregister/*` → `https://gsavalik.envir.ee/geoserver/metsaregister/*`
+
+**CLI**
 
 ```bash
+npm install
 npx vercel --prod
 ```
 
-Or import the repo at [vercel.com/new](https://vercel.com/new) (framework: Vite, output: `dist`).
+**After deploy, check**
 
-### Alternative: Render
+- Map loads and permits appear (WFS proxy works).
+- Opening a conflict alert shows evidence + **Write a letter** (templates).
+- LLM polish is **not** expected on Vercel (no Vite explain middleware in production).
 
-`render.yaml` defines a static site with the same `/api/*` rewrites. Connect the GitHub repo in the [Render dashboard](https://dashboard.render.com) as a Blueprint or Static Site (`npm install && npm run build` → `dist`).
+### Option B — Render
+
+`render.yaml` defines a static site with the same WFS rewrites.
+
+1. [Render dashboard](https://dashboard.render.com) → New → Blueprint (or Static Site).
+2. Connect the GitHub repo.
+3. Build: `npm install && npm run build` · Publish: `dist`.
+4. Confirm routes for `/api/eelis/*` and `/api/metsaregister/*` match `render.yaml`.
+
+### Option C — Any static host
+
+```bash
+npm install
+npm run build
+```
+
+Serve `dist/`, and configure equivalent reverse-proxy rewrites for `/api/eelis` and `/api/metsaregister` to GeoServer (see `vercel.json`). Without those rewrites, WFS calls fail in the browser.
+
+### Production vs lab
+
+| Capability | Local `npm run dev` | Vercel / Render |
+| --- | --- | --- |
+| Map + WFS audit | Yes (Vite proxy) | Yes (platform rewrites) |
+| Legal evidence + template letter | Yes | Yes |
+| LLM wording polish | Yes if `.env` lab flags set | No (templates only) |
 
 ## Tech stack
 
