@@ -23,12 +23,26 @@ export function generateLegalDraft(permit: Pick<
   const brief = analyzeLegalRisk(permit as PermitProperties);
   const habitat =
     permit.conflictZoneName ?? 'a mapped EELIS protected habitat';
+
+  if (brief.confidence === 'blocked') {
+    return `
+      <div class="rounded-lg border border-amber-300 bg-amber-50 p-5 font-sans text-sm text-amber-950">
+        <p class="font-bold">Appeal draft withheld</p>
+        <p class="mt-2">${escapeHtml(brief.citizenExplanation)}</p>
+        <p class="mt-3 text-xs text-amber-800/80">${escapeHtml(brief.disclaimer)}</p>
+      </div>
+    `;
+  }
+
   const reasonBlock = permit.reason
     ? `
-    <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">Official decision excerpt (Metsaregister):</h4>
+    <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">2 · Official decision excerpt (Board):</h4>
     <div class="bg-gray-50 border border-gray-200 p-4 mb-5 rounded text-sm whitespace-pre-wrap max-h-48 overflow-y-auto">${escapeHtml(permit.reason)}</div>
   `
-    : '';
+    : `
+    <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">2 · Official decision excerpt (Board):</h4>
+    <p class="mb-5 text-sm text-gray-500">No otsuse põhjendus in payload — note this gap in your submission.</p>
+  `;
 
   const citationQuotes = brief.citations
     .slice(0, 3)
@@ -49,6 +63,13 @@ export function generateLegalDraft(permit: Pick<
     )
     .join('');
 
+  const citizenBlock = `
+    <div class="mb-5 rounded-lg border border-brand-200 bg-brand-50/60 p-4 font-sans text-sm text-gray-800">
+      <p class="text-xs font-bold uppercase tracking-wide text-brand-800 mb-1">Why this matters (citizen)</p>
+      <p class="whitespace-pre-wrap text-sm leading-relaxed">${escapeHtml(brief.citizenExplanation)}</p>
+    </div>
+  `;
+
   return `
     <div class="mb-6 text-right text-gray-600 text-sm">
       <p class="mb-1"><strong>To:</strong> Keskkonnaamet (Environmental Board)</p>
@@ -57,16 +78,18 @@ export function generateLegalDraft(permit: Pick<
     </div>
 
     <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 font-sans text-sm text-red-900">
-      <p class="font-bold uppercase tracking-wide text-xs mb-1">EKO-Guard legal triage — ${escapeHtml(brief.risk)} risk</p>
+      <p class="font-bold uppercase tracking-wide text-xs mb-1">EKO-Guard legal triage — ${escapeHtml(brief.risk)} risk · ${escapeHtml(brief.confidence)} confidence</p>
       <p>${escapeHtml(brief.summary)}</p>
       <p class="mt-2 text-[10px] text-red-800/80">${escapeHtml(brief.disclaimer)}</p>
     </div>
+
+    ${citizenBlock}
 
     <p class="mb-5">To the Environmental Board,</p>
 
     <p class="mb-5">On behalf of the Estonian Ornithological Society (EOÜ) / wetland partners, we hereby submit a formal request to suspend the execution of the forest notification (Metsateatis) <strong>#${escapeHtml(permit.id)}</strong>${permit.type ? ` (${escapeHtml(permit.type)})` : ''}${permit.area ? ` covering ${escapeHtml(permit.area)}` : ''}${permit.cadastralNr ? `, cadastral unit ${escapeHtml(permit.cadastralNr)}` : ''}.</p>
 
-    <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">Grounds for Injunction:</h4>
+    <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">1 · Map conflict (grounds):</h4>
 
     <p class="mb-4">According to spatial cross-referencing of official EELIS WFS layers against Metsaregister geometry, the designated logging polygon intersects with <strong>${escapeHtml(habitat)}</strong>${
       permit.overlapPercent != null
@@ -76,10 +99,10 @@ export function generateLegalDraft(permit: Pick<
 
     <ul class="list-disc pl-6 mb-5 space-y-1 text-gray-700 text-sm">${findingsList}</ul>
 
-    <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">Legal references (corpus):</h4>
-    ${citationQuotes}
-
     ${reasonBlock}
+
+    <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">3 · Legal references (curated corpus):</h4>
+    ${citationQuotes}
 
     <h4 class="font-bold font-sans text-gray-900 mt-6 mb-3 text-sm tracking-wide uppercase">Requested Actions:</h4>
 

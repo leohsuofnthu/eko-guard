@@ -18,9 +18,15 @@ Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EE
 - Felling-type filters (work codes) with map legend
 - Watch alerts: browser notifications + optional webhook, auto-refresh poll
 - Newest Metsaregister permits (`sortBy=otsus_kinnitatud_kp`) + official decision reason
-- Legal triage agent: curated LKS / Forest Act / KeHJS / EU Natura corpus → risk brief + cited injunction draft
+- Legal triage: tag-gated corpus (`law` / `explainer` / `procedure`) with confidence gating — peat alerts cannot pull bird-only §§
+- Three evidence streams on alerts: map conflict · official `otsuse põhjendus` · our citations + citizen “why this matters”
+- Template injunction draft (editable); local OSS LLM polish planned for lab mode later
 - Harm / risk scorecard: nearby permits (3 km), dispute & validity clocks, ownership heuristic, drainage — planned logging only
 - Compact three-column UI; Esri World Imagery + place labels
+
+```bash
+npm run test:retrieval   # golden checks for anti-misleading retrieval
+```
 
 ## Local development
 

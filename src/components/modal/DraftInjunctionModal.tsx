@@ -1,6 +1,7 @@
 import { Check, Loader2, Scale, Send, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
+import { EvidencePanels } from '../alerts/EvidencePanels';
 import { RiskScorecardPanel } from '../alerts/RiskScorecardPanel';
 import { analyzeLegalRisk, formatCitation } from '../../services/legalAgent';
 import { buildHarmScorecard } from '../../services/riskScorecard';
@@ -161,6 +162,17 @@ export function DraftInjunctionModal({
               <p className="mt-1">{brief.summary}</p>
             </div>
 
+            <div className="mb-5">
+              <EvidencePanels
+                brief={brief}
+                conflictLayers={activePermit.conflictLayers}
+                conflictZoneName={activePermit.conflictZoneName}
+                overlapPercent={activePermit.overlapPercent}
+                reason={activePermit.reason}
+                decision={activePermit.decision}
+              />
+            </div>
+
             <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">
               Findings
             </h4>
@@ -253,19 +265,22 @@ export function DraftInjunctionModal({
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={submitState !== 'idle'}
+            disabled={submitState !== 'idle' || brief.confidence === 'blocked'}
             className={`flex items-center gap-2 rounded-lg px-5 py-2.5 font-medium text-white shadow-md transition-all hover:shadow-lg ${
               submitState === 'success'
                 ? 'bg-green-600 hover:bg-green-700'
                 : 'bg-brand-600 hover:bg-brand-700'
-            } ${submitState !== 'idle' ? 'cursor-not-allowed opacity-80' : ''}`}
+            } ${submitState !== 'idle' || brief.confidence === 'blocked' ? 'cursor-not-allowed opacity-80' : ''}`}
           >
             {submitState === 'submitting' && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitState === 'success' && <Check className="h-4 w-4" />}
             {submitState === 'idle' && <Send className="h-4 w-4" />}
             {submitState === 'submitting' && 'Submitting...'}
             {submitState === 'success' && 'Submitted Successfully'}
-            {submitState === 'idle' && 'Submit to Keskkonnaamet'}
+            {submitState === 'idle' &&
+              (brief.confidence === 'blocked'
+                ? 'Draft blocked'
+                : 'Submit to Keskkonnaamet')}
           </button>
         </div>
       </div>

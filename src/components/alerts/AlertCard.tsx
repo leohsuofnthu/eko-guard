@@ -1,18 +1,15 @@
 import { AlertTriangle, Bot, CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo } from 'react';
 
-import type { Alert } from '../../types';
+import { analyzeLegalRisk } from '../../services/legalAgent';
+import type { Alert, PermitProperties } from '../../types';
+import { EvidencePanels } from './EvidencePanels';
 
 interface AlertCardProps {
   alert: Alert;
   selected?: boolean;
   onFocus: (permitId: string) => void;
   onReviewDraft: (permitId: string) => void;
-}
-
-function truncate(text: string, max = 120): string {
-  if (text.length <= max) return text;
-  return `${text.slice(0, max).trimEnd()}…`;
 }
 
 export function AlertCard({
@@ -22,7 +19,25 @@ export function AlertCard({
   onReviewDraft,
 }: AlertCardProps) {
   const isCritical = alert.severity === 'critical';
-  const [showFullReason, setShowFullReason] = useState(false);
+
+  const brief = useMemo(() => {
+    if (!selected || !isCritical) return null;
+    const permit = {
+      id: alert.id,
+      status: 'conflict' as const,
+      type: alert.type ?? '',
+      area: alert.area ?? '',
+      applicant: '',
+      conflictLayers: alert.conflictLayers,
+      conflictZoneName: alert.conflictZoneName,
+      overlapPercent: alert.overlapPercent,
+      reason: alert.reason,
+      decision: alert.decision,
+      cadastralNr: alert.cadastralNr,
+      ownership: alert.ownership,
+    } satisfies PermitProperties;
+    return analyzeLegalRisk(permit);
+  }, [selected, isCritical, alert]);
 
   return (
     <div
@@ -110,23 +125,17 @@ export function AlertCard({
             )}
           </dl>
 
-          {alert.reason && (
-            <div className="mt-2 rounded border border-gray-100 bg-white/80 p-2">
-              <p className="whitespace-pre-wrap text-[10px] leading-relaxed text-gray-600">
-                {showFullReason ? alert.reason : truncate(alert.reason)}
-              </p>
-              {alert.reason.length > 120 && (
-                <button
-                  type="button"
-                  className="mt-1 text-[10px] font-semibold text-brand-700 hover:underline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowFullReason((v) => !v);
-                  }}
-                >
-                  {showFullReason ? 'Less' : 'More'}
-                </button>
-              )}
+          {brief && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <EvidencePanels
+                compact
+                brief={brief}
+                conflictLayers={alert.conflictLayers}
+                conflictZoneName={alert.conflictZoneName}
+                overlapPercent={alert.overlapPercent}
+                reason={alert.reason}
+                decision={alert.decision}
+              />
             </div>
           )}
 
@@ -137,10 +146,11 @@ export function AlertCard({
                 e.stopPropagation();
                 onReviewDraft(alert.id);
               }}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-red-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-red-700 hover:bg-red-50"
+              disabled={brief?.confidence === 'blocked'}
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-red-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Bot className="h-3.5 w-3.5" />
-              Legal draft
+              {brief?.confidence === 'blocked' ? 'Draft blocked' : 'Legal draft'}
             </button>
           )}
         </>

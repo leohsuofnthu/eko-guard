@@ -3,11 +3,13 @@ import type { HabitatLayerId, PermitProperties } from '../types';
 import {
   LEGAL_CORPUS,
   LEGAL_CORPUS_META,
+  type CorpusRole,
   type LawChunk,
   type LawTag,
 } from '../legal/corpus';
 
 export type LegalRiskLevel = 'high' | 'medium' | 'low' | 'none';
+export type RetrievalConfidence = 'high' | 'medium' | 'blocked';
 
 export interface LegalFinding {
   id: string;
@@ -20,37 +22,107 @@ export interface LegalRiskBrief {
   risk: LegalRiskLevel;
   summary: string;
   findings: LegalFinding[];
+  /** Citeable law chunks only (role === law) */
   citations: LawChunk[];
+  explainers: LawChunk[];
+  procedure: LawChunk[];
+  confidence: RetrievalConfidence;
+  /** Plain-language template explanation for citizens */
+  citizenExplanation: string;
   checklist: { label: string; status: 'flag' | 'ok' | 'unknown'; note: string }[];
   disclaimer: string;
 }
 
-function tagsForPermit(permit: PermitProperties): LawTag[] {
-  const tags = new Set<LawTag>(['felling', 'procedure']);
+/** Habitat-driven primary tags used for the hard retrieval gate. */
+export function primaryTagsForPermit(permit: PermitProperties): LawTag[] {
   const layers = permit.conflictLayers ?? [];
-  if (layers.includes('birds')) {
-    tags.add('species');
-    tags.add('natura');
-  }
-  if (layers.includes('peatlands')) {
-    tags.add('peat');
-    tags.add('natura');
-    tags.add('protected-area');
-  }
+  const tags = new Set<LawTag>();
+  if (layers.includes('birds')) tags.add('species');
+  if (layers.includes('peatlands')) tags.add('peat');
   if (layers.includes('vep') || layers.includes('protected') || layers.includes('hoiuala')) {
     tags.add('protected-area');
   }
-  if (layers.includes('natura')) {
+  if (layers.includes('natura')) tags.add('natura');
+  return [...tags];
+}
+
+/** Broader tags for scoring (includes felling/procedure context). */
+export function tagsForPermit(permit: PermitProperties): LawTag[] {
+  const tags = new Set<LawTag>(['felling', 'procedure', ...primaryTagsForPermit(permit)]);
+  const layers = permit.conflictLayers ?? [];
+  if (layers.includes('birds')) tags.add('natura');
+  if (layers.includes('peatlands')) {
     tags.add('natura');
     tags.add('protected-area');
   }
-  if (permit.status === 'conflict') {
+  if (permit.status === 'conflict' && tags.size <= 2) {
     tags.add('protected-area');
   }
   return [...tags];
 }
 
-function scoreChunk(chunk: LawChunk, tags: LawTag[], query: string): number {
+/**
+ * Hard gate: avoid misleading cross-habitat citations
+ * (e.g. peat-only must not retrieve Birds Directive-only law).
+ */
+export function passesTagGate(
+  chunk: LawChunk,
+  primaryTags: LawTag[],
+): boolean {
+  if (primaryTags.length === 0) return false;
+
+  // Procedural / how-to explainers apply to any spatial conflict.
+  if (chunk.role === 'procedure') return true;
+  if (
+    chunk.role === 'explainer' &&
+    chunk.tags.every((t) => t === 'procedure' || t === 'felling')
+  ) {
+    return true;
+  }
+
+  const hit = chunk.tags.some((t) => primaryTags.includes(t));
+  if (!hit) return false;
+
+  // Species-specialised law only when birds/species conflict is present,
+  // unless the chunk is also peat-tagged and peat is in play.
+  if (chunk.tags.includes('species') && !primaryTags.includes('species')) {
+    if (!(chunk.tags.includes('peat') && primaryTags.includes('peat'))) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function reasonBoost(chunk: LawChunk, reason: string): number {
+  if (!reason.trim()) return 0;
+  const r = reason.toLowerCase();
+  let boost = 0;
+  const sectionKey = chunk.section.toLowerCase().replace(/\s+/g, '');
+  if (sectionKey && r.includes(sectionKey.slice(0, 12))) boost += 4;
+  // Common Estonian / EN citation cues
+  const cues = [
+    chunk.actShort.toLowerCase(),
+    ...chunk.section.match(/§\s*\d+/gi) ?? [],
+    ...chunk.section.match(/art\.?\s*\d+/gi) ?? [],
+  ];
+  for (const cue of cues) {
+    if (cue.length > 2 && r.includes(cue.toLowerCase())) boost += 3;
+  }
+  if (/natura/i.test(reason) && chunk.tags.includes('natura')) boost += 2;
+  if (/linnu|bird|spa|püsielupaik/i.test(reason) && chunk.tags.includes('species')) {
+    boost += 2;
+  }
+  if (/soo|peat|turvas/i.test(reason) && chunk.tags.includes('peat')) boost += 2;
+  return boost;
+}
+
+function scoreChunk(
+  chunk: LawChunk,
+  tags: LawTag[],
+  query: string,
+  reason: string,
+): number {
   let score = 0;
   for (const t of tags) {
     if (chunk.tags.includes(t)) score += 3;
@@ -62,28 +134,118 @@ function scoreChunk(chunk: LawChunk, tags: LawTag[], query: string): number {
   }
   if (tags.includes('species') && chunk.tags.includes('species')) score += 2;
   if (tags.includes('peat') && chunk.tags.includes('peat')) score += 2;
+  score += reasonBoost(chunk, reason);
   return score;
 }
 
-/** Retrieve top law chunks for a permit conflict context. */
-export function retrieveLawChunks(
+const SCORE_FLOOR = 3;
+
+function retrieveByRole(
   permit: PermitProperties,
-  limit = 5,
+  role: CorpusRole,
+  limit: number,
 ): LawChunk[] {
+  const primary = primaryTagsForPermit(permit);
+  if (primary.length === 0 && role !== 'procedure') return [];
+
   const tags = tagsForPermit(permit);
   const query = [
     permit.type,
     permit.conflictZoneName,
     ...(permit.conflictLayers ?? []),
-    permit.reason ?? '',
   ].join(' ');
+  const reason = permit.reason ?? '';
 
-  return [...LEGAL_CORPUS]
-    .map((chunk) => ({ chunk, score: scoreChunk(chunk, tags, query) }))
-    .filter((x) => x.score > 0)
+  if (primary.length === 0) return [];
+
+  return LEGAL_CORPUS.filter((c) => c.role === role)
+    .filter((c) => passesTagGate(c, primary))
+    .map((chunk) => ({
+      chunk,
+      score: scoreChunk(chunk, tags, query, reason),
+    }))
+    .filter((x) => x.score >= SCORE_FLOOR || role === 'procedure' || role === 'explainer')
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((x) => x.chunk);
+}
+
+/** Retrieve top law chunks for a permit conflict context (law role only). */
+export function retrieveLawChunks(
+  permit: PermitProperties,
+  limit = 5,
+): LawChunk[] {
+  return retrieveByRole(permit, 'law', limit);
+}
+
+export function retrieveExplainers(
+  permit: PermitProperties,
+  limit = 4,
+): LawChunk[] {
+  return retrieveByRole(permit, 'explainer', limit);
+}
+
+export function retrieveProcedure(
+  permit: PermitProperties,
+  limit = 2,
+): LawChunk[] {
+  const primary = primaryTagsForPermit(permit);
+  if (primary.length === 0) return [];
+  return LEGAL_CORPUS.filter((c) => c.role === 'procedure').slice(0, limit);
+}
+
+export function retrievalConfidence(
+  permit: PermitProperties,
+  law: LawChunk[],
+): RetrievalConfidence {
+  const hasConflict =
+    permit.status === 'conflict' || (permit.conflictLayers?.length ?? 0) > 0;
+  if (!hasConflict) return 'blocked';
+  if (law.length === 0) return 'blocked';
+  if (permit.reason?.trim()) return 'high';
+  return 'medium';
+}
+
+export function buildCitizenExplanation(
+  permit: PermitProperties,
+  explainers: LawChunk[],
+  confidence: RetrievalConfidence,
+): string {
+  if (confidence === 'blocked') {
+    return 'No safe legal match for this alert yet. Treat the map flag as a tip to verify on EELIS and Riigi Teataja — do not rely on an automatic appeal draft.';
+  }
+
+  const layers = permit.conflictLayers ?? [];
+  const zone = permit.conflictZoneName ?? 'a protected habitat on the map';
+  const layerBits = layers
+    .map((id) => HABITAT_LAYER_BY_ID[id]?.label ?? id)
+    .join(', ');
+
+  const parts: string[] = [
+    `Permit ${permit.id} overlaps ${zone}${layerBits ? ` (${layerBits})` : ''}${
+      permit.overlapPercent != null ? ` — about ${permit.overlapPercent}% of the polygon` : ''
+    }.`,
+  ];
+
+  for (const ex of explainers.slice(0, 3)) {
+    parts.push(ex.text);
+  }
+
+  if (permit.reason?.trim()) {
+    parts.push(
+      'The official decision reason is available below — compare whether it mentions this habitat. Silence can be as important as a citation.',
+    );
+  } else {
+    parts.push(
+      'No official decision reason was loaded yet. Request or wait for otsuse põhjendus before treating the Board’s justification as complete.',
+    );
+  }
+
+  parts.push(
+    'This is a triage aid for citizens and NGOs, not legal advice. Edit any draft and verify citations before sending.',
+  );
+
+  return parts.join('\n\n');
 }
 
 function isClearCut(permit: PermitProperties): boolean {
@@ -101,6 +263,14 @@ function layerLabel(id: HabitatLayerId): string {
  */
 export function analyzeLegalRisk(permit: PermitProperties): LegalRiskBrief {
   const citations = retrieveLawChunks(permit);
+  const explainers = retrieveExplainers(permit);
+  const procedure = retrieveProcedure(permit);
+  const confidence = retrievalConfidence(permit, citations);
+  const citizenExplanation = buildCitizenExplanation(
+    permit,
+    explainers,
+    confidence,
+  );
   const findings: LegalFinding[] = [];
   const checklist: LegalRiskBrief['checklist'] = [];
 
@@ -114,7 +284,12 @@ export function analyzeLegalRisk(permit: PermitProperties): LegalRiskBrief {
       summary:
         'No spatial intersection with active NGO habitat layers — no automatic legal conflict flagged.',
       findings: [],
-      citations: retrieveLawChunks({ ...permit, conflictLayers: ['birds'] }, 2),
+      citations: [],
+      explainers: [],
+      procedure: [],
+      confidence: 'blocked',
+      citizenExplanation:
+        'No map conflict under current filters. Nothing to translate into an appeal from spatial evidence alone.',
       checklist: [
         {
           label: 'Spatial intersection with protected habitat',
@@ -257,6 +432,17 @@ export function analyzeLegalRisk(permit: PermitProperties): LegalRiskBrief {
   }
 
   checklist.push({
+    label: 'Retrieval confidence',
+    status: confidence === 'blocked' ? 'flag' : confidence === 'high' ? 'ok' : 'unknown',
+    note:
+      confidence === 'blocked'
+        ? 'No safe law match — draft blocked'
+        : confidence === 'high'
+          ? 'Tag-matched law + official reason present'
+          : 'Tag-matched law; reason missing or incomplete',
+  });
+
+  checklist.push({
     label: 'Site-specific kaitse-eeskiri checked',
     status: 'unknown',
     note: 'Corpus has general LKS rules — confirm local protection rules',
@@ -264,20 +450,30 @@ export function analyzeLegalRisk(permit: PermitProperties): LegalRiskBrief {
 
   const highCount = findings.filter((f) => f.severity === 'high').length;
   const risk: LegalRiskLevel =
-    highCount >= 2 ? 'high' : highCount === 1 ? 'high' : 'medium';
+    confidence === 'blocked'
+      ? 'medium'
+      : highCount >= 1
+        ? 'high'
+        : 'medium';
 
   const summary =
-    risk === 'high'
-      ? `High triage risk: ${permit.id} overlaps protected habitat${
-          clearCut ? ' with clear-cutting' : ''
-        }. Recommend suspension request citing LKS + Natura/KeHJS.`
-      : `Elevated triage risk for ${permit.id}. Verify Natura assessment and site rules before accepting the notification as lawful.`;
+    confidence === 'blocked'
+      ? `Spatial conflict on ${permit.id} but retrieval is blocked — verify manually; automatic citations withheld.`
+      : risk === 'high'
+        ? `High triage risk: ${permit.id} overlaps protected habitat${
+            clearCut ? ' with clear-cutting' : ''
+          }. Recommend suspension request citing LKS + Natura/KeHJS.`
+        : `Elevated triage risk for ${permit.id}. Verify Natura assessment and site rules before accepting the notification as lawful.`;
 
   return {
     risk,
     summary,
     findings,
-    citations,
+    citations: confidence === 'blocked' ? [] : citations,
+    explainers,
+    procedure,
+    confidence,
+    citizenExplanation,
     checklist,
     disclaimer: LEGAL_CORPUS_META.disclaimer,
   };
