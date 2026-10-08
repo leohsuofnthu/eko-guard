@@ -31,23 +31,52 @@ flowchart LR
 
 Left = filters · Center = map · Right = alerts → letter popup.
 
+## How it works (tech + legal)
+
+```mermaid
+flowchart LR
+  WFS["Government WFS\npermits + habitats"] --> Map["Browser\nTurf overlap"]
+  Map --> Alert["Conflict alert"]
+  Alert --> Legal["legalAgent\ntag-gated corpus"]
+  Legal --> UI["Citizen text\n+ §§ + letter"]
+  UI -.->|lab only| LLM["Optional LLM\nsame chunks only"]
+
+  style WFS fill:#e8f5e9,stroke:#2e7d32
+  style Map fill:#fff8e1,stroke:#f9a825
+  style Alert fill:#ffebee,stroke:#c62828
+  style Legal fill:#e3f2fd,stroke:#1565c0
+  style UI fill:#f3e5f5,stroke:#7b1fa2
+  style LLM fill:#fff3e0,stroke:#ef6c00,stroke-dasharray: 4 3
+```
+
+**Map side** — Vite/React app in the browser. `/api/metsaregister` and `/api/eelis` proxy Estonian GeoServer (CORS). Turf intersects permit polygons with habitat layers (birds, peat, VEP, Natura, …). Hits become alerts; heat clusters summarize pressure.
+
+**Legal side** — No cloud lawyer. A curated corpus (`law` · `explainer` · `procedure`) is retrieved **in the browser** from the alert’s habitat tags:
+
+| Piece | Role |
+| --- | --- |
+| **Tag gate** | Peat conflicts can’t pull bird-only §§ (and the reverse). Multi-habitat alerts diversify top cites. |
+| **Confidence** | `high` = map match + Board reason · `medium` = map only · `blocked` = don’t auto-draft |
+| **UI** | Templates fill What / Why / Next; letter cites retrieved chunk ids |
+| **LLM (optional, local)** | Rewrites wording only from those same chunks — can’t invent new statutes |
+
+Golden checks: `npm run test:retrieval`. Public Vercel = templates only; AI polish needs lab `.env` (`EXPLAIN_PROVIDER=ollama` \| `openai`).
+
 ## Deploy your copy
 
 1. [vercel.com/new](https://vercel.com/new) → import `leohsuofnthu/eko-guard`  
-2. Deploy (no keys needed)  
-3. Check: map loads · alerts explain · **Write a letter** works  
+2. Deploy (no keys) · rewrites already in `vercel.json`  
+3. Check: map · alerts · **Write a letter**  
 
-Also: [Render](https://dashboard.render.com) via `render.yaml`.
+Also: Render via `render.yaml`.
 
 <details>
-<summary>Local / developers</summary>
+<summary>Local / stack</summary>
 
 ```bash
 npm install && npm run dev   # http://127.0.0.1:5173
-npm run test:retrieval
 ```
 
-Optional AI wording (local only): `.env.example` → `.env`, `VITE_EXPLAIN_API=1`, `EXPLAIN_PROVIDER=ollama` or `openai`.
-
-Vite · React · Leaflet · Turf · static `dist/` + GeoServer rewrites in `vercel.json`.
+Vite · React · TS · Tailwind · Leaflet · Turf · static `dist/`.  
+Lab AI: `.env.example` → `VITE_EXPLAIN_API=1` + provider vars.
 </details>
