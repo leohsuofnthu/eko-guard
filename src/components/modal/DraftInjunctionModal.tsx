@@ -1,9 +1,13 @@
-import { Check, Loader2, Scale, Send, Sparkles, X } from 'lucide-react';
+import { Check, Loader2, Scale, Send, Sparkles, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { EvidencePanels } from '../alerts/EvidencePanels';
 import { RiskScorecardPanel } from '../alerts/RiskScorecardPanel';
 import { analyzeLegalRisk, formatCitation } from '../../services/legalAgent';
+import {
+  isLocalExplainEnabled,
+  requestLocalExplain,
+} from '../../services/localExplain';
 import { buildHarmScorecard } from '../../services/riskScorecard';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
 import type { PermitCollection, PermitProperties } from '../../types';
@@ -17,6 +21,7 @@ interface DraftInjunctionModalProps {
 
 type SubmitState = 'idle' | 'submitting' | 'success';
 type TabId = 'brief' | 'draft';
+type PolishState = 'idle' | 'loading' | 'ready' | 'error';
 
 export function DraftInjunctionModal({
   permit,
@@ -28,6 +33,14 @@ export function DraftInjunctionModal({
   const [enrichedPermit, setEnrichedPermit] = useState<PermitProperties | null>(
     null,
   );
+  const [polishState, setPolishState] = useState<PolishState>('idle');
+  const [polishError, setPolishError] = useState<string | null>(null);
+  const [polishedExplanation, setPolishedExplanation] = useState<string | null>(
+    null,
+  );
+  const [polishedDraft, setPolishedDraft] = useState<string | null>(null);
+  const [polishModel, setPolishModel] = useState<string | null>(null);
+  const explainEnabled = isLocalExplainEnabled();
 
   useEffect(() => {
     if (!permit) {
@@ -37,6 +50,11 @@ export function DraftInjunctionModal({
     setEnrichedPermit(permit);
     setSubmitState('idle');
     setTab('brief');
+    setPolishState('idle');
+    setPolishError(null);
+    setPolishedExplanation(null);
+    setPolishedDraft(null);
+    setPolishModel(null);
     if (permit.reason) return;
     let cancelled = false;
     void fetchPermitDecisionReason(permit.id).then((reason) => {
@@ -68,6 +86,26 @@ export function DraftInjunctionModal({
   }, [activePermit, permits]);
 
   if (!activePermit || !brief) return null;
+
+  const handlePolish = () => {
+    if (!explainEnabled || brief.confidence === 'blocked' || polishState === 'loading') {
+      return;
+    }
+    setPolishState('loading');
+    setPolishError(null);
+    void requestLocalExplain(activePermit, 'both').then((res) => {
+      if (!res.ok) {
+        setPolishState('error');
+        setPolishError(res.error);
+        return;
+      }
+      setPolishedExplanation(res.explanation);
+      setPolishedDraft(res.draft || null);
+      setPolishModel(res.model);
+      setPolishState('ready');
+      if (res.draft) setTab('draft');
+    });
+  };
 
   const handleSubmit = () => {
     if (submitState !== 'idle') return;
@@ -173,6 +211,48 @@ export function DraftInjunctionModal({
               />
             </div>
 
+            {polishedExplanation && (
+              <div className="mb-5 rounded-lg border border-brand-200 bg-brand-50/70 p-3">
+                <p className="text-xs font-bold uppercase tracking-wide text-brand-800">
+                  Local LLM explanation
+                  {polishModel ? ` · ${polishModel}` : ''}
+                </p>
+                <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-gray-800">
+                  {polishedExplanation}
+                </p>
+              </div>
+            )}
+
+            {explainEnabled && brief.confidence !== 'blocked' && (
+              <div className="mb-5">
+                <button
+                  type="button"
+                  onClick={handlePolish}
+                  disabled={polishState === 'loading'}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-brand-300 bg-white px-3 py-2 text-xs font-semibold text-brand-800 hover:bg-brand-50 disabled:opacity-60"
+                >
+                  {polishState === 'loading' ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Wand2 className="h-3.5 w-3.5" />
+                  )}
+                  {polishState === 'loading'
+                    ? 'Polishing via Ollama…'
+                    : polishState === 'ready'
+                      ? 'Re-run local LLM polish'
+                      : 'Polish with local LLM'}
+                </button>
+                {polishError && (
+                  <p className="mt-2 text-[11px] text-amber-800">{polishError}</p>
+                )}
+                {!polishError && polishState === 'idle' && (
+                  <p className="mt-1.5 text-[10px] text-gray-500">
+                    Requires Ollama on this machine. Templates stay available if it fails.
+                  </p>
+                )}
+              </div>
+            )}
+
             <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">
               Findings
             </h4>
@@ -247,6 +327,15 @@ export function DraftInjunctionModal({
 
             <p className="mt-4 text-[10px] text-gray-400">{brief.disclaimer}</p>
           </div>
+        ) : polishedDraft ? (
+          <div className="custom-scrollbar overflow-y-auto bg-white p-8 font-serif text-[15px] leading-relaxed text-gray-700">
+            <p className="mb-4 font-sans text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+              Local LLM draft{polishModel ? ` · ${polishModel}` : ''} — edit before sending
+            </p>
+            <pre className="whitespace-pre-wrap font-serif text-[15px] leading-relaxed text-gray-700">
+              {polishedDraft}
+            </pre>
+          </div>
         ) : (
           <div
             className="custom-scrollbar overflow-y-auto bg-white p-8 font-serif text-[15px] leading-relaxed text-gray-700"
@@ -254,7 +343,7 @@ export function DraftInjunctionModal({
           />
         )}
 
-        <div className="flex justify-end gap-3 rounded-b-2xl border-t border-gray-100 bg-gray-50/50 p-5">
+        <div className="flex flex-wrap justify-end gap-3 rounded-b-2xl border-t border-gray-100 bg-gray-50/50 p-5">
           <button
             type="button"
             onClick={onClose}

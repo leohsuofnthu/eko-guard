@@ -20,13 +20,23 @@ Fetches **latest** logging permits (Metsaregister) and NGO protection layers (EE
 - Newest Metsaregister permits (`sortBy=otsus_kinnitatud_kp`) + official decision reason
 - Legal triage: tag-gated corpus (`law` / `explainer` / `procedure`) with confidence gating — peat alerts cannot pull bird-only §§
 - Three evidence streams on alerts: map conflict · official `otsuse põhjendus` · our citations + citizen “why this matters”
-- Template injunction draft (editable); local OSS LLM polish planned for lab mode later
+- Template injunction draft (editable); optional **local Ollama** polish in lab mode
 - Harm / risk scorecard: nearby permits (3 km), dispute & validity clocks, ownership heuristic, drainage — planned logging only
 - Compact three-column UI; Esri World Imagery + place labels
 
 ```bash
 npm run test:retrieval   # golden checks for anti-misleading retrieval
 ```
+
+### Lab mode: local LLM (Ollama)
+
+Public Vercel stays template-only. On your machine:
+
+1. Install [Ollama](https://ollama.com) and pull a model, e.g. `ollama pull qwen2.5:7b-instruct`
+2. Copy `.env.example` → `.env` (`VITE_EXPLAIN_API=1`)
+3. `npm run dev` — open a conflict alert → **Legal draft** → **Polish with local LLM**
+
+`/api/explain` is a Vite-dev middleware that re-resolves corpus chunks by id, then calls Ollama. If Ollama is down, templates still work.
 
 ## Local development
 

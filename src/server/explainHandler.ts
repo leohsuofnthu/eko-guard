@@ -1,0 +1,261 @@
+import {
+  LEGAL_CORPUS_BY_ID,
+  LEGAL_CORPUS_META,
+  type LawChunk,
+} from '../legal/corpus';
+import type {
+  ExplainRequestBody,
+  ExplainResponse,
+} from '../services/explainTypes';
+import {
+  analyzeLegalRisk,
+  formatCitation,
+} from '../services/legalAgent';
+import type { PermitProperties } from '../types';
+
+export type {
+  ExplainFailure,
+  ExplainRequestBody,
+  ExplainResponse,
+  ExplainSuccess,
+} from '../services/explainTypes';
+
+function resolveChunks(ids: string[] | undefined, permit: PermitProperties): LawChunk[] {
+  const brief = analyzeLegalRisk(permit);
+  if (brief.confidence === 'blocked') return [];
+
+  const fromBrief = [
+    ...brief.citations,
+    ...brief.explainers,
+    ...brief.procedure,
+  ];
+  if (!ids?.length) return fromBrief;
+
+  const allowed = new Set(fromBrief.map((c) => c.id));
+  const resolved: LawChunk[] = [];
+  for (const id of ids) {
+    if (!allowed.has(id)) continue;
+    const chunk = LEGAL_CORPUS_BY_ID[id];
+    if (chunk) resolved.push(chunk);
+  }
+  return resolved.length ? resolved : fromBrief;
+}
+
+function buildPrompt(
+  permit: PermitProperties,
+  chunks: LawChunk[],
+  mode: 'explanation' | 'draft' | 'both',
+): string {
+  const chunkBlock = chunks
+    .map(
+      (c) =>
+        `[id=${c.id} role=${c.role}] ${formatCitation(c)}\n${c.text}\n(source: ${c.url})`,
+    )
+    .join('\n\n');
+
+  const permitBlock = JSON.stringify(
+    {
+      id: permit.id,
+      type: permit.type,
+      area: permit.area,
+      status: permit.status,
+      conflictLayers: permit.conflictLayers,
+      conflictZoneName: permit.conflictZoneName,
+      overlapPercent: permit.overlapPercent,
+      decision: permit.decision,
+      reason: permit.reason?.slice(0, 1200) ?? null,
+    },
+    null,
+    2,
+  );
+
+  return `You help Estonian citizens and NGOs understand forest-permit conflicts.
+You are a TRANSLATOR, not a lawyer. Use ONLY the chunks below. Never invent statutes or section numbers.
+If evidence is weak, say so. Return STRICT JSON only (no markdown fences).
+
+Mode: ${mode}
+Required JSON shape:
+{
+  "explanation": "plain-language why this alert matters (4-8 sentences)",
+  "draft": "formal but editable letter to Keskkonnaamet; cite chunk ids like [lks-50-species-sites]",
+  "usedCitationIds": ["chunk-id", "..."],
+  "disclaimer": "short not-legal-advice line"
+}
+
+Rules:
+- usedCitationIds must be a subset of the provided chunk ids
+- Prefer role=law for draft citations; role=explainer for citizen tone
+- Compare map conflict vs official reason when reason is present
+- Do not claim the permit is illegal; ask for suspension / review
+
+PERMIT:
+${permitBlock}
+
+CHUNKS:
+${chunkBlock}`;
+}
+
+function extractJson(text: string): Record<string, unknown> | null {
+  const trimmed = text.trim();
+  const fence = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const raw = fence ? fence[1].trim() : trimmed;
+  try {
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    const start = raw.indexOf('{');
+    const end = raw.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(raw.slice(start, end + 1)) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+export interface ExplainRuntimeConfig {
+  ollamaBaseUrl?: string;
+  ollamaModel?: string;
+}
+
+async function callOllama(
+  prompt: string,
+  config: ExplainRuntimeConfig = {},
+): Promise<{ text: string; model: string }> {
+  const base = (config.ollamaBaseUrl ?? 'http://127.0.0.1:11434').replace(
+    /\/$/,
+    '',
+  );
+  const model = config.ollamaModel ?? 'qwen2.5:7b-instruct';
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120_000);
+
+  try {
+    const res = await fetch(`${base}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        stream: false,
+        format: 'json',
+        options: { temperature: 0.2 },
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You output only valid JSON for civic forest-alert explanations grounded in provided legal chunks.',
+          },
+          { role: 'user', content: prompt },
+        ],
+      }),
+    });
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`Ollama HTTP ${res.status}: ${body.slice(0, 200)}`);
+    }
+
+    const data = (await res.json()) as {
+      message?: { content?: string };
+      response?: string;
+    };
+    const text = data.message?.content ?? data.response ?? '';
+    if (!text.trim()) throw new Error('Ollama returned empty content');
+    return { text, model };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Core explain handler used by Vite lab middleware. */
+export async function handleExplainRequest(
+  body: ExplainRequestBody,
+  runtime: ExplainRuntimeConfig = {},
+): Promise<ExplainResponse> {
+  const permit = body.permit;
+  if (!permit?.id) {
+    return { ok: false, error: 'Missing permit in request body' };
+  }
+
+  const brief = analyzeLegalRisk(permit);
+  if (brief.confidence === 'blocked') {
+    return {
+      ok: false,
+      error: 'Retrieval blocked — refusing LLM polish to avoid misleading citations',
+      fallback: 'template',
+    };
+  }
+
+  const chunks = resolveChunks(body.chunkIds, permit);
+  if (chunks.length === 0) {
+    return {
+      ok: false,
+      error: 'No grounded chunks available',
+      fallback: 'template',
+    };
+  }
+
+  const mode = body.mode ?? 'both';
+  const allowedIds = new Set(chunks.map((c) => c.id));
+
+  try {
+    const { text, model } = await callOllama(
+      buildPrompt(permit, chunks, mode),
+      runtime,
+    );
+    const parsed = extractJson(text);
+    if (!parsed) {
+      return {
+        ok: false,
+        error: 'Model returned non-JSON; use template draft instead',
+        fallback: 'template',
+      };
+    }
+
+    const usedRaw = Array.isArray(parsed.usedCitationIds)
+      ? (parsed.usedCitationIds as unknown[]).map(String)
+      : [];
+    let usedCitationIds = usedRaw.filter((id) => allowedIds.has(id));
+    if (usedCitationIds.length === 0) {
+      // Model forgot ids — attach top law ids ourselves for provenance
+      usedCitationIds = chunks
+        .filter((c) => c.role === 'law')
+        .slice(0, 3)
+        .map((c) => c.id);
+    }
+
+    return {
+      ok: true,
+      explanation:
+        typeof parsed.explanation === 'string' && parsed.explanation.trim()
+          ? parsed.explanation.trim()
+          : brief.citizenExplanation,
+      draft:
+        typeof parsed.draft === 'string' && parsed.draft.trim()
+          ? parsed.draft.trim()
+          : '',
+      usedCitationIds,
+      disclaimer:
+        typeof parsed.disclaimer === 'string' && parsed.disclaimer.trim()
+          ? parsed.disclaimer.trim()
+          : LEGAL_CORPUS_META.disclaimer,
+      model,
+    };
+  } catch (err) {
+    const message =
+      err instanceof Error
+        ? err.name === 'AbortError'
+          ? 'Ollama timed out'
+          : err.message
+        : 'Ollama request failed';
+    return {
+      ok: false,
+      error: `${message}. Is Ollama running? (ollama serve)`,
+      fallback: 'template',
+    };
+  }
+}
