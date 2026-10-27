@@ -1,24 +1,26 @@
-import { area, bbox as turfBbox, centroid } from '@turf/turf';
+import { centroid } from '@turf/turf';
 
 import {
   BIRD_FLAG_KM,
   BIRD_HA_EQ,
-  FELLING_WEIGHT,
+  FALLBACK_HIGH_SCORE,
+  FALLBACK_MEDIUM_SCORE,
   MAX_ITEM_HA,
+  PRESSURE_HIGH_PERCENTILE,
+  PRESSURE_MEDIUM_PERCENTILE,
   PRESSURE_SOURCE_BY_ID,
   PRESSURE_SOURCES,
+  SENSITIVITY_MEDIUM_BIRD_KM,
+  SENSITIVITY_MEDIUM_SPECIES,
   SOURCE_DENSITY_SCALE,
   SPECIES_HA_EQ,
-  UNKNOWN_FELLING_WEIGHT,
-  impactLevel,
-  pressureTier,
-  type Tier,
-  type ImpactLevel,
   type ImpactSettings,
   type PressureSource,
+  type Tier,
 } from '../config/accumulatedImpact';
 import { HABITAT_LAYER_BY_ID } from '../config/habitatLayers';
-import type { PermitCollection, PermitFeature } from '../types';
+import { NATIONAL_BASELINE } from '../config/nationalBaseline';
+import type { PermitFeature } from '../types';
 import { buildTimeline } from './riskScorecard';
 import type { PressureItem } from './pressureLayers';
 
@@ -33,8 +35,11 @@ export interface SourceBreakdown {
 }
 
 export interface AccumulatedImpact {
+  /**
+   * 0–100 pressure from cutting, mining and peat only. Species are receptors, so they are
+   * scored separately and never added to pressure.
+   */
   score: number;
-  level: ImpactLevel;
   totalPoints: number;
   bySource: SourceBreakdown[];
   /** Items inside the radius and window, heaviest first. dx/dy are km east/north of the focus. */
@@ -72,41 +77,10 @@ function haversineKm(lon: number, lat: number, nLon: number, nLat: number): numb
   return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-function permitAreaHa(p: PermitFeature): number {
-  const parsed = Number.parseFloat(p.properties.area);
-  return Number.isFinite(parsed) ? parsed : area(p) / 10_000;
-}
-
-/** Other permits as pressure items. Undated permits count as current (existing app convention). */
-export function permitsToItems(
-  permits: PermitCollection | null,
-  focusId: string,
-): PressureItem[] {
-  if (!permits) return [];
-  const items: PressureItem[] = [];
-  for (const p of permits.features) {
-    if (p.properties.id === focusId) continue;
-    const [lon, lat] = centroid(p).geometry.coordinates;
-    const [minLon, minLat, maxLon, maxLat] = turfBbox(p);
-    items.push({
-      source: 'permit',
-      label: `Permit ${p.properties.id} (${p.properties.type || p.properties.workCode || 'felling'})`,
-      lon,
-      lat,
-      box: [minLon, minLat, maxLon, maxLat],
-      areaHa: permitAreaHa(p),
-      weight:
-        FELLING_WEIGHT[p.properties.workCode ?? ''] ?? UNKNOWN_FELLING_WEIGHT,
-      year: p.properties.approvedAtMs ? new Date(p.properties.approvedAtMs).getFullYear() : null,
-    });
-  }
-  return items;
-}
-
 /**
- * Score = 100 * (1 - exp(-Σ magnitude × distanceWeight × ageWeight / SCORE_SCALE_HA)).
- * distanceWeight fades linearly to 0 at the radius; ageWeight halves every half-life.
- * Heuristic and uncalibrated: a ranking aid, not a legal determination.
+ * Per source: density = Σ magnitude × distance weight × age weight × felling weight, divided by
+ * the weighted capacity of the circle; sub-score = 100 × (1 − exp(−density / scale)).
+ * Pressure score = noisy-or of the non-species sub-scores. Heuristic and uncalibrated.
  */
 export function computeAccumulatedImpact(
   focus: PermitFeature,
@@ -125,6 +99,9 @@ export function computeAccumulatedImpact(
   const bestSpecies = new Map<string, ScoredItem>();
 
   for (const item of items) {
+    // A notice is never counted against itself.
+    if (item.id && item.id === focus.properties.id) continue;
+
     const km = distanceToBoxKm(lon, lat, item.box);
     if (km >= settings.radiusKm) continue;
 
@@ -173,19 +150,67 @@ export function computeAccumulatedImpact(
   let remaining = 1;
   for (const r of by.values()) {
     r.score = 100 * (1 - Math.exp(-r.points / discHa / SOURCE_DENSITY_SCALE[r.source]));
-    remaining *= 1 - r.score / 100;
+    // Noisy-or over pressures: any can raise the score, none can reach 100 alone.
+    if (r.source !== 'species') remaining *= 1 - r.score / 100;
   }
-  // Noisy-or: any source can raise the score, but none can reach 100 alone.
   const score = Math.round(100 * (1 - remaining));
   const totalPoints = [...by.values()].reduce((sum, r) => sum + r.points, 0);
 
   return {
     score,
-    level: impactLevel(score),
     totalPoints,
     bySource: [...by.values()],
     inRange: scored.sort((a, b) => b.points - a.points),
   };
+}
+
+/** Percentile of `score` within one sorted set of baseline breakpoints (P0, P10 … P100). */
+function percentileInDeciles(d: number[], score: number): number {
+  if (score < d[0]) return 0;
+  if (score > d[d.length - 1]) return 100;
+  const first = d.findIndex((v) => v >= score);
+  if (d[first] === score) {
+    // Tied with one or more breakpoints: take the middle of the tied range.
+    let last = first;
+    while (last + 1 < d.length && d[last + 1] === score) last += 1;
+    return ((first + last) / 2) * (100 / (d.length - 1));
+  }
+  const lo = d[first - 1];
+  const hi = d[first];
+  return (first - 1 + (score - lo) / (hi - lo)) * (100 / (d.length - 1));
+}
+
+/**
+ * Where this pressure score sits among sampled Estonian forest stands, 0–100, for the same
+ * radius and look-back window. Null when no baseline is available.
+ */
+export function pressurePercentile(score: number, settings: ImpactSettings): number | null {
+  const b = NATIONAL_BASELINE;
+  if (!b) return null;
+  const windows = b.windowsYears;
+  const w = windows.reduce((best, x) =>
+    Math.abs(x - settings.windowYears) < Math.abs(best - settings.windowYears) ? x : best,
+  );
+  const radii = b.radiiKm;
+  const r = Math.min(Math.max(settings.radiusKm, radii[0]), radii[radii.length - 1]);
+  const hiIdx = Math.max(1, radii.findIndex((x) => x >= r));
+  const lo = radii[hiIdx - 1];
+  const hi = radii[hiIdx];
+  const pLo = percentileInDeciles(b.deciles[`${lo}|${w}`], score);
+  const pHi = percentileInDeciles(b.deciles[`${hi}|${w}`], score);
+  const t = hi === lo ? 0 : (r - lo) / (hi - lo);
+  return Math.round(pLo + (pHi - pLo) * t);
+}
+
+function pressureTierFor(score: number, percentile: number | null): Tier {
+  if (percentile == null) {
+    return score >= FALLBACK_HIGH_SCORE ? 'high' : score >= FALLBACK_MEDIUM_SCORE ? 'medium' : 'low';
+  }
+  return percentile >= PRESSURE_HIGH_PERCENTILE
+    ? 'high'
+    : percentile >= PRESSURE_MEDIUM_PERCENTILE
+      ? 'medium'
+      : 'low';
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -198,6 +223,8 @@ export interface Fact {
 export interface Assessment {
   impact: AccumulatedImpact;
   pressure: Tier;
+  /** Share of sampled Estonian forest stands with less surrounding pressure; null without a baseline. */
+  pressurePercentile: number | null;
   /** 'none' means no public record — not "safe": the most protected species are hidden. */
   sensitivity: Tier | 'none';
   sensitivityReasons: string[];
@@ -217,16 +244,22 @@ export function assessImpact(
   const row = (id: PressureSource) => impact.bySource.find((r) => r.source === id)!;
   const inRange = (id: PressureSource) => impact.inRange.filter((r) => r.item.source === id);
   const scope = `within ${settings.radiusKm} km`;
-  const pressure = pressureTier(impact.score);
+  const percentile = pressurePercentile(impact.score, settings);
+  const pressure = pressureTierFor(impact.score, percentile);
 
   // --- facts (raw evidence, only sources with something to report)
   const facts: Fact[] = [];
   const nearest = (id: PressureSource) => `nearest ${row(id).nearestKm!.toFixed(1)} km`;
   if (row('permit').count) {
     const ha = inRange('permit').reduce((s, r) => s + r.item.areaHa, 0);
+    const circleHa = Math.PI * settings.radiusKm ** 2 * 100;
+    // Notices can overlap the same land and edge notices count whole, so this is an upper-end figure.
+    const share = Math.round((100 * ha) / circleHa);
     facts.push({
       source: 'permit',
-      text: `${plural(row('permit').count, 'other permit')} ${scope} (${Math.round(ha)} ha, ${nearest('permit')})`,
+      text:
+        `${plural(row('permit').count, 'forest notice')} since 2018 ${scope} ` +
+        `(${Math.round(ha)} ha, up to ${share}% of the circle, ${nearest('permit')})`,
     });
   }
   if (row('clearcut').count) {
@@ -278,16 +311,25 @@ export function assessImpact(
       `${plural(closeBirds.length, 'protected bird species', 'protected bird species')} recorded within ${BIRD_FLAG_KM * 1000} m, a typical eagle-zone distance`,
     );
   }
-  if (sensitivity === 'none' && species.length) {
-    sensitivity = 'medium';
-    reasons.push(`${plural(species.length, 'protected species', 'protected species')} recorded ${scope}`);
+  if (sensitivity === 'none') {
+    const nearBirds = birds.filter((r) => r.km <= SENSITIVITY_MEDIUM_BIRD_KM);
+    if (nearBirds.length) {
+      sensitivity = 'medium';
+      reasons.push(
+        `${plural(nearBirds.length, 'protected bird species', 'protected bird species')} recorded within ${SENSITIVITY_MEDIUM_BIRD_KM} km`,
+      );
+    } else if (species.length >= SENSITIVITY_MEDIUM_SPECIES) {
+      sensitivity = 'medium';
+      reasons.push(`${plural(species.length, 'protected species', 'protected species')} recorded ${scope}`);
+    }
   }
-  if (sensitivity === 'none') reasons.push('No protected habitat overlap or species record found');
+  if (sensitivity === 'none') reasons.push('No protected habitat overlap and few or no species records');
 
   // --- blind spots, always stated
   const gaps = [
     'Nest sites of the most protected species (eagles, black stork) are hidden from public data',
-    'Clearcuts after 2016, stand age and key habitats outside the checked layers are not covered',
+    'Notices show intent, not proof of felling; suspended or annulled notices are not in public data',
+    'Stand age and key habitats outside the checked layers are not covered',
     ...(load.failed.length ? [`Could not load: ${load.failed.join(', ')}`] : []),
     ...(load.truncated.length ? [`Only partly loaded: ${load.truncated.join(', ')}`] : []),
   ];
@@ -304,5 +346,15 @@ export function assessImpact(
             ? 'Worth a quick look at the notice.'
             : 'Nothing stands out in this screen.';
 
-  return { impact, pressure, sensitivity, sensitivityReasons: reasons, facts, gaps, action, daysLeftToDispute };
+  return {
+    impact,
+    pressure,
+    pressurePercentile: percentile,
+    sensitivity,
+    sensitivityReasons: reasons,
+    facts,
+    gaps,
+    action,
+    daysLeftToDispute,
+  };
 }

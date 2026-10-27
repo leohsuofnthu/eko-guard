@@ -2,7 +2,13 @@ import { area, bbox as turfBbox, centroid } from '@turf/turf';
 import type { Feature, Geometry } from 'geojson';
 import { useEffect, useState } from 'react';
 
-import { MAX_RADIUS_KM, type PressureSource } from '../config/accumulatedImpact';
+import {
+  FELLING_WEIGHT,
+  UNKNOWN_FELLING_WEIGHT,
+  FETCH_RADII_KM,
+  fetchRadiusFor,
+  type PressureSource,
+} from '../config/accumulatedImpact';
 import type { PermitFeature } from '../types';
 
 /** A nearby activity reduced to what scoring needs (no geometry kept). */
@@ -18,6 +24,8 @@ export interface PressureItem {
   /** Calendar year of the activity; null when the layer has no date. */
   year: number | null;
   isBird?: boolean;
+  /** Notice number, so a permit is never counted against itself. */
+  id?: string;
   /** Multiplier on magnitude (felling type for permits); 1 when absent. */
   weight?: number;
 }
@@ -39,6 +47,12 @@ interface LayerSpec {
   year: (p: Record<string, unknown>) => number | null;
   keep?: (p: Record<string, unknown>) => boolean;
   isBird?: (p: Record<string, unknown>) => boolean;
+  /** Restrict the download to these properties (notice layers are large). */
+  props?: string;
+  /** Area from an attribute, when the layer carries one. */
+  areaHa?: (p: Record<string, unknown>) => number | null;
+  id?: (p: Record<string, unknown>) => string;
+  weight?: (p: Record<string, unknown>) => number;
 }
 
 const str = (v: unknown): string => (v == null ? '' : String(v));
@@ -48,9 +62,28 @@ function yearFrom(v: unknown): number | null {
   return m ? Number(m[1]) : null;
 }
 
+const NOTICE_PROPS = 'shape,teatise_nr,pindala,too_kood,otsus_kinnitatud_kp';
+
+function noticeSpec(name: string, typeName: string, count: number): LayerSpec {
+  return {
+    name,
+    typeName,
+    source: 'permit',
+    count,
+    props: NOTICE_PROPS,
+    label: (p) => `Notice ${str(p.teatise_nr)} (${str(p.too_kood) || '?'}) ${str(p.otsus_kinnitatud_kp).slice(0, 4)}`,
+    year: (p) => yearFrom(p.otsus_kinnitatud_kp),
+    areaHa: (p) => (typeof p.pindala === 'number' ? p.pindala : null),
+    id: (p) => str(p.teatise_nr),
+    weight: (p) => FELLING_WEIGHT[str(p.too_kood)] ?? UNKNOWN_FELLING_WEIGHT,
+  };
+}
+
 const LAYERS: LayerSpec[] = [
+  noticeSpec('Valid notices', 'metsaregister:teatis', 4000),
+  noticeSpec('Archived notices', 'metsaregister:teatis_arhiiv', 6000),
   {
-    name: 'Past clearcuts',
+    name: 'Clearcuts 2011–2016',
     typeName: 'veeveeb:lageraiealad',
     source: 'clearcut',
     count: 1500,
@@ -93,9 +126,9 @@ const LAYERS: LayerSpec[] = [
   },
 ];
 
-function bboxParam(lon: number, lat: number): string {
-  const dLat = MAX_RADIUS_KM / 111;
-  const dLon = MAX_RADIUS_KM / (111 * Math.cos((lat * Math.PI) / 180));
+function bboxParam(lon: number, lat: number, boxKm: number): string {
+  const dLat = boxKm / 111;
+  const dLon = boxKm / (111 * Math.cos((lat * Math.PI) / 180));
   return [lon - dLon, lat - dLat, lon + dLon, lat + dLat].join(',') + ',EPSG:4326';
 }
 
@@ -115,9 +148,11 @@ function toItem(
     lon,
     lat,
     box: [minLon, minLat, maxLon, maxLat],
-    areaHa: poly ? area(f) / 10_000 : 0,
+    areaHa: spec.areaHa?.(props) ?? (poly ? area(f) / 10_000 : 0),
     year: spec.year(props),
     isBird: spec.isBird?.(props),
+    id: spec.id?.(props),
+    weight: spec.weight?.(props),
   };
 }
 
@@ -125,13 +160,15 @@ async function fetchLayer(
   spec: LayerSpec,
   lon: number,
   lat: number,
+  boxKm: number,
   signal: AbortSignal,
 ): Promise<{ items: PressureItem[]; truncated: boolean }> {
   const url =
     `/api/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature` +
     `&typeNames=${encodeURIComponent(spec.typeName)}` +
     `&outputFormat=application/json&srsName=EPSG:4326` +
-    `&count=${spec.count}&bbox=${bboxParam(lon, lat)}`;
+    `&count=${spec.count}&bbox=${bboxParam(lon, lat, boxKm)}` +
+    (spec.props ? `&propertyName=${spec.props}` : '');
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`${spec.name}: HTTP ${res.status}`);
   const json = (await res.json()) as {
@@ -145,20 +182,40 @@ async function fetchLayer(
   return { items, truncated: (json.numberMatched ?? 0) > features.length };
 }
 
+/** Cached per permit and box size. A larger cached box also serves smaller radii. */
 const cache = new Map<string, PressureData>();
+
+function cachedFor(id: string, boxKm: number): PressureData | undefined {
+  for (const r of FETCH_RADII_KM) {
+    if (r >= boxKm) {
+      const hit = cache.get(`${id}|${r}`);
+      if (hit) return hit;
+    }
+  }
+  return undefined;
+}
 
 export async function fetchPressureNear(
   lon: number,
   lat: number,
+  boxKm: number,
   signal: AbortSignal,
 ): Promise<PressureData> {
   const results = await Promise.allSettled(
-    LAYERS.map((spec) => fetchLayer(spec, lon, lat, signal)),
+    LAYERS.map((spec) => fetchLayer(spec, lon, lat, boxKm, signal)),
   );
   const data: PressureData = { items: [], failed: [], truncated: [] };
+  const seen = new Set<string>();
   results.forEach((r, i) => {
     if (r.status === 'fulfilled') {
-      data.items.push(...r.value.items);
+      for (const item of r.value.items) {
+        // A notice can sit in both the valid and archived layers; count it once.
+        if (item.id) {
+          if (seen.has(item.id)) continue;
+          seen.add(item.id);
+        }
+        data.items.push(item);
+      }
       if (r.value.truncated) data.truncated.push(LAYERS[i].name);
     } else {
       data.failed.push(LAYERS[i].name);
@@ -172,32 +229,34 @@ export type PressureState =
   | { status: 'loading' }
   | { status: 'ready'; data: PressureData };
 
-/** Loads pressure layers around the focused permit; results are cached per permit. */
-export function usePressureNearby(focus: PermitFeature | null): PressureState {
+/** Loads activity layers around the focused permit for the radius in use; cached per permit. */
+export function usePressureNearby(focus: PermitFeature | null, radiusKm: number): PressureState {
   const id = focus?.properties.id ?? null;
-  const [loaded, setLoaded] = useState<{ id: string; data: PressureData } | null>(null);
-  const cached = id ? cache.get(id) : undefined;
+  const boxKm = fetchRadiusFor(radiusKm);
+  const [loaded, setLoaded] = useState<{ key: string; data: PressureData } | null>(null);
+  const cached = id ? cachedFor(id, boxKm) : undefined;
+  const key = id ? `${id}|${boxKm}` : '';
 
   useEffect(() => {
-    if (!focus || !id || cache.has(id)) return;
+    if (!focus || !id || cachedFor(id, boxKm)) return;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 30_000);
+    const timer = setTimeout(() => ctrl.abort(), 45_000);
     const [lon, lat] = centroid(focus).geometry.coordinates;
-    fetchPressureNear(lon, lat, ctrl.signal)
+    fetchPressureNear(lon, lat, boxKm, ctrl.signal)
       .then((data) => {
         // A fully failed load is not cached so reopening the card retries.
-        if (data.failed.length < LAYERS.length) cache.set(id, data);
-        if (!ctrl.signal.aborted) setLoaded({ id, data });
+        if (data.failed.length < LAYERS.length) cache.set(`${id}|${boxKm}`, data);
+        if (!ctrl.signal.aborted) setLoaded({ key: `${id}|${boxKm}`, data });
       })
       .finally(() => clearTimeout(timer));
     return () => {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [focus, id]);
+  }, [focus, id, boxKm]);
 
   if (!id) return { status: 'idle' };
   if (cached) return { status: 'ready', data: cached };
-  if (loaded?.id === id) return { status: 'ready', data: loaded.data };
+  if (loaded?.key === key) return { status: 'ready', data: loaded.data };
   return { status: 'loading' };
 }

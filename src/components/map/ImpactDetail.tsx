@@ -29,11 +29,31 @@ const TIER_LABEL: Record<Tier | 'none', string> = {
 
 const COLOR = Object.fromEntries(PRESSURE_SOURCES.map((s) => [s.id, s.color]));
 
-function Chip({ label, tier }: { label: string; tier: Tier | 'none' }) {
+/** Pressure is relative to Estonian forest, so "low" would wrongly suggest little cutting. */
+const PRESSURE_LABEL: Record<Tier, string> = {
+  high: 'Highest',
+  medium: 'Above typical',
+  low: 'Typical',
+};
+
+function Chip({
+  label,
+  tier,
+  text,
+  style,
+  note,
+}: {
+  label: string;
+  tier: Tier | 'none';
+  text?: string;
+  style?: string;
+  note?: string;
+}) {
   return (
-    <div className={`flex-1 rounded-md border px-2 py-1.5 ${TIER_STYLE[tier]}`}>
+    <div className={`flex-1 rounded-md border px-2 py-1.5 ${style ?? TIER_STYLE[tier]}`}>
       <p className="text-[10px] font-medium uppercase tracking-wide opacity-70">{label}</p>
-      <p className="text-sm font-bold">{TIER_LABEL[tier]}</p>
+      <p className="text-sm font-bold">{text ?? TIER_LABEL[tier]}</p>
+      {note ? <p className="mt-0.5 text-[10px] leading-tight opacity-80">{note}</p> : null}
     </div>
   );
 }
@@ -101,7 +121,17 @@ export function ImpactDetail({ focus, assessment, settings, onSettingsChange }: 
       ) : (
         <>
           <div className="flex gap-2">
-            <Chip label="Pressure around" tier={assessment.pressure} />
+            <Chip
+              label="Pressure around"
+              tier={assessment.pressure}
+              text={PRESSURE_LABEL[assessment.pressure]}
+              style={assessment.pressure === 'low' ? TIER_STYLE.none : undefined}
+              note={
+                assessment.pressurePercentile != null
+                  ? `Busier than ${assessment.pressurePercentile}% of Estonian forest`
+                  : undefined
+              }
+            />
             <Chip label="Sensitivity" tier={assessment.sensitivity} />
           </div>
 

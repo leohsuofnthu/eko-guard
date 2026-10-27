@@ -175,7 +175,6 @@ export function MapView({
               <FocusImpactLayer
                 key={`${focusedFeature.properties.id}-${focusToken}`}
                 focus={focusedFeature}
-                permits={permitData}
                 settings={impactSettings}
                 onSettingsChange={onImpactSettingsChange}
               />
