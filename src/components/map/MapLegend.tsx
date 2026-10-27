@@ -42,11 +42,11 @@ export function MapLegend({ mode = 'detail' }: MapLegendProps) {
   }
 
   return (
-    <div className="absolute bottom-3 left-3 z-[400] max-h-[min(50vh,360px)] w-52 overflow-y-auto rounded-lg border border-gray-200 bg-white/95 px-2.5 py-2 shadow-md backdrop-blur-sm">
-      <h4 className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-gray-500">
+    <details className="absolute bottom-3 left-3 z-[400] max-h-[min(50vh,360px)] w-52 overflow-y-auto rounded-lg border border-gray-200 bg-white/95 px-2.5 py-2 shadow-md backdrop-blur-sm">
+      <summary className="cursor-pointer text-[10px] font-bold uppercase tracking-wide text-gray-500">
         Legend
-      </h4>
-      <div className="space-y-1 text-[10px] text-gray-600">
+      </summary>
+      <div className="mt-1.5 space-y-1 text-[10px] text-gray-600">
         <p className="pt-0.5 font-semibold text-gray-400">Habitats</p>
         {HABITAT_LAYERS.map((layer) => (
           <div key={layer.id} className="flex items-center gap-1.5">
@@ -96,6 +96,6 @@ export function MapLegend({ mode = 'detail' }: MapLegendProps) {
           Yellow = selected
         </div>
       </div>
-    </div>
+    </details>
   );
 }

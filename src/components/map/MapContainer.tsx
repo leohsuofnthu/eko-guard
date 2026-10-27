@@ -7,6 +7,7 @@ import {
   useMap,
 } from 'react-leaflet';
 
+import type { ImpactSettings } from '../../config/accumulatedImpact';
 import type { HeatCluster } from '../../services/heatClusters';
 import type { PermitCollection, ProtectedZoneCollection } from '../../types';
 import {
@@ -16,6 +17,7 @@ import {
   type RegionId,
 } from '../../config/regions';
 import { ClusterPermitPanel } from './ClusterPermitPanel';
+import { FocusImpactLayer } from './FocusImpactLayer';
 import { FocusPermitController } from './FocusPermitController';
 import { HeatOverviewLayer } from './HeatOverviewLayer';
 import { MapLegend } from './MapLegend';
@@ -61,6 +63,9 @@ interface MapViewProps {
   onSelectPermitFromCluster: (permitId: string) => void;
   focusPermitId: string | null;
   focusToken: number;
+  onSelectPermit: (permitId: string) => void;
+  impactSettings: ImpactSettings;
+  onImpactSettingsChange: (next: ImpactSettings) => void;
   onClearFocus: () => void;
   mapCenter: [number, number];
   mapZoom: number;
@@ -83,6 +88,9 @@ export function MapView({
   onSelectPermitFromCluster,
   focusPermitId,
   focusToken,
+  onSelectPermit,
+  impactSettings,
+  onImpactSettingsChange,
   onClearFocus,
   mapCenter,
   mapZoom,
@@ -106,15 +114,15 @@ export function MapView({
   const frameCenter = isOverview ? estonia.center : mapCenter;
   const frameZoom = isOverview ? estonia.zoom : mapZoom;
 
+  const focusedFeature = focusPermitId
+    ? (permitData.features.find((f) => f.properties.id === focusPermitId) ?? null)
+    : null;
+
   const clusterPermits = activeCluster
     ? permitData.features.filter((f) =>
         activeCluster.permitIds.includes(f.properties.id),
       )
     : [];
-
-  const focusedPermit = focusPermitId
-    ? permitData.features.find((f) => f.properties.id === focusPermitId)?.properties
-    : null;
 
   return (
     <div className="relative min-h-0 flex-1 bg-gray-100">
@@ -161,11 +169,22 @@ export function MapView({
               data={permitData}
               focusPermitId={focusPermitId}
               focusToken={focusToken}
+              onSelect={onSelectPermit}
             />
+            {focusedFeature ? (
+              <FocusImpactLayer
+                key={`${focusedFeature.properties.id}-${focusToken}`}
+                focus={focusedFeature}
+                permits={permitData}
+                settings={impactSettings}
+                onSettingsChange={onImpactSettingsChange}
+              />
+            ) : null}
             <FocusPermitController
               permitId={focusPermitId}
               focusToken={focusToken}
               permits={permitData}
+              radiusKm={impactSettings.radiusKm}
             />
           </>
         )}
@@ -247,12 +266,6 @@ export function MapView({
           <LocateFixed className="h-3 w-3" />
           Reset view
         </button>
-        {!isOverview && focusedPermit && (
-          <div className="rounded-md border border-yellow-400 bg-white/95 px-2 py-1 text-[11px] shadow-sm">
-            <span className="font-semibold text-gray-900">{focusedPermit.id}</span>
-            <span className="text-amber-700"> · yellow outline</span>
-          </div>
-        )}
       </div>
 
       {isOverview && activeCluster && (

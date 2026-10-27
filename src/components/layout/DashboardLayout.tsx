@@ -4,7 +4,6 @@ import type { WorkCodeFilterId } from '../../config/fellingTypes';
 import type { DateWindowId, RegionId } from '../../config/regions';
 import type { WatchSettings } from '../../hooks/useWatchAlerts';
 import type { ApiSourceStates, HabitatLayerId } from '../../types';
-import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 
 interface DashboardLayoutProps {
@@ -61,7 +60,6 @@ export function DashboardLayout({
         onRefresh={onRefresh}
       />
       <main className="relative flex h-full flex-1 flex-col">
-        <Header />
         {children}
       </main>
     </div>
