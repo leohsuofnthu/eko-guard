@@ -14,8 +14,13 @@ export interface ImpactSettings {
 
 export const DEFAULT_IMPACT_SETTINGS: ImpactSettings = { radiusKm: 3, windowYears: 10 };
 
-/** Pressure layers are fetched once at this radius; the slider filters locally. */
-export const MAX_RADIUS_KM = 10;
+/** The slider tops out here: accumulated impact is a local question, and the notice archive is dense. */
+export const MAX_RADIUS_KM = 5;
+/** Layers are fetched for the smallest of these boxes that covers the radius; the slider filters locally. */
+export const FETCH_RADII_KM = [1, 3, 5] as const;
+export function fetchRadiusFor(radiusKm: number): number {
+  return FETCH_RADII_KM.find((r) => r >= radiusKm) ?? MAX_RADIUS_KM;
+}
 export const WINDOW_YEAR_OPTIONS = [1, 3, 5, 10, 15] as const;
 
 export interface PressureSourceMeta {
@@ -31,14 +36,14 @@ export interface PressureSourceMeta {
 export const PRESSURE_SOURCES: PressureSourceMeta[] = [
   {
     id: 'permit',
-    label: 'Other logging permits',
+    label: 'Forest notices (2018 on)',
     halfLifeYears: 5,
     color: '#b45309',
-    provenance: 'Metsaregister notices in the loaded window. A notice is intent, not proof of felling.',
+    provenance: 'Valid and archived Metsaregister notices from 2018. A notice is intent, not proof of felling; suspended or annulled notices are not public.',
   },
   {
     id: 'clearcut',
-    label: 'Past clearcuts',
+    label: 'Clearcuts 2011–2016',
     halfLifeYears: 5,
     color: '#dc2626',
     provenance: 'Detected clearcuts 2011–2016 only; later cutting is not covered.',
@@ -80,24 +85,15 @@ export const BIRD_HA_EQ = 4;
  *   density = weighted hectare-equivalents / (π r² / 3 in ha)   (π r² / 3 = a fully covered disc after linear distance fade)
  *   sub-score = 100 * (1 - exp(-density / scale))
  * Normalising by area keeps the score stable when the radius changes. `scale` is the density at
- * which a source alone reaches ~63. Species are point records, so they use a looser scale.
+ * which a source alone reaches ~63. Chosen so the median Estonian stand scores near 50 for pressure.
  */
 export const SOURCE_DENSITY_SCALE: Record<PressureSource, number> = {
-  permit: 0.08,
-  clearcut: 0.08,
-  mining: 0.08,
-  peat: 0.08,
+  permit: 0.25,
+  clearcut: 0.25,
+  mining: 0.25,
+  peat: 0.25,
   species: 0.15,
 };
-
-export type ImpactLevel = 'critical' | 'high' | 'medium' | 'low';
-
-export function impactLevel(score: number): ImpactLevel {
-  if (score >= 75) return 'critical';
-  if (score >= 50) return 'high';
-  if (score >= 25) return 'medium';
-  return 'low';
-}
 
 /**
  * Felling-type weight on a permit's area. Final and regeneration felling count in full; thinning
@@ -118,8 +114,12 @@ export const BIRD_FLAG_KM = 0.2;
 
 export type Tier = 'high' | 'medium' | 'low';
 
-export function pressureTier(score: number): Tier {
-  if (score >= 50) return 'high';
-  if (score >= 25) return 'medium';
-  return 'low';
-}
+/** Pressure is rated against Estonian forest: High = busier than this share of sampled stands. */
+export const PRESSURE_HIGH_PERCENTILE = 90;
+export const PRESSURE_MEDIUM_PERCENTILE = 60;
+/** Fallback fixed cut-offs, used only when no national baseline is available. */
+export const FALLBACK_HIGH_SCORE = 50;
+export const FALLBACK_MEDIUM_SCORE = 25;
+/** Sensitivity "medium" needs more than one stray record: this many distinct species, or a bird this close. */
+export const SENSITIVITY_MEDIUM_SPECIES = 5;
+export const SENSITIVITY_MEDIUM_BIRD_KM = 1;

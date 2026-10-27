@@ -17,7 +17,7 @@ Left = area and filters · Centre = map · Right = alert list.
 
 | Part | Meaning |
 | --- | --- |
-| **Pressure around** (Low / Medium / High) | How much cutting and extraction already surrounds the permit |
+| **Pressure around** (Typical / Above typical / Highest) | How much cutting and extraction surrounds the permit compared with Estonian forest |
 | **Sensitivity** (High / Medium / None on record) | What could be harmed: habitat overlap and protected species nearby |
 | **Suggested next step** | e.g. "Read the notice and the Board's reason, then check the site" |
 | **Evidence** | Raw facts with counts and nearest distance; hover a line for its source and limits |
@@ -29,40 +29,43 @@ The two tiers are never added together: a quiet landscape with a nest next to it
 ### Sensitivity rules (not a score)
 
 - **High** if the permit overlaps a protected habitat layer, **or** a protected bird record lies within 200 m (a typical eagle-zone distance).
-- **Medium** if any protected species is recorded within the radius.
+- **Medium** if a protected bird is recorded within 1 km, or five or more protected species within the radius.
 - **None on record** otherwise. This is *not* "safe": exact sites of the most protected species (categories I–II) are hidden from public data.
 
-### Pressure tier
+### Pressure tier (relative to Estonian forest)
 
-Pressure comes from five sources, each scored by density and combined so no single source dominates:
+Pressure counts cutting, mining and peat. **Species are never part of pressure**: they are what could be harmed, so they only feed sensitivity.
 
 | Source | Layer |
 | --- | --- |
-| Other logging permits | Metsaregister `teatis` (loaded window only; a notice is intent, not proof of felling) |
-| Past clearcuts | `veeveeb:lageraiealad` (2011–2016 only) |
+| Forest notices (2018 on) | Metsaregister `teatis` (valid) and `teatis_arhiiv` (archived, 800,000+ notices). A notice is intent, not proof of felling |
+| Clearcuts 2011–2016 | `veeveeb:lageraiealad` |
 | Mining | `kpo_avalik_ressurss_251`, `katri:usage_give_mining_action` |
 | Peat extraction | `etak:e_307_turbavali_a` |
-| Protected species (each counted once) | `eelis:liigi_alamkirjed_avalik` |
 
 ```
 filter:   ignore items beyond the radius or older than the look-back window
 weight:   points = magnitude × distance weight × age weight × felling weight
-          magnitude        = area in ha (cap 50) · 2 per species, 4 per bird
+          magnitude        = area in ha (cap 50)
           distance weight  = 1 − distance / radius
-          age weight       = 0.5 ^ (age / half-life)   (5 y permits and clearcuts, 10 y species)
+          age weight       = 0.5 ^ (age / 5 years)     (mining and peat are undated)
           felling weight   = 1 for clear-cutting / regeneration felling, 0.4 for thinning and sanitary felling
-density:  Σ points / (100 × π × radius² / 3)           (so widening the radius does not inflate it)
-per source: 100 × (1 − exp(−density / scale))          (scale 0.08, species 0.15)
-combined: 100 × (1 − Π (1 − per source / 100))         → High ≥ 50 · Medium ≥ 25 · Low
+density:  Σ points / (100 × π × radius² / 3)           (so a wider radius does not inflate it)
+per source: 100 × (1 − exp(−density / 0.25))
+pressure score = 100 × (1 − Π (1 − per source / 100))
 ```
 
-The radius (0.5–10 km) and look-back (1–15 years) are adjustable in the popup and recalculate instantly.
+The score is then placed against a **national baseline**: the same score computed for random forest stands across Estonia (`src/config/nationalBaseline.ts`). The tier is **Highest** if busier than 90% of sampled stands, **Above typical** above 60%, otherwise **Typical**. "Typical" is not "little": most Estonian forest has a lot of cutting nearby, and the evidence line shows the notice area as a share of the circle (an upper-end figure, since notices can overlap). The popup shows the percentile ("busier than 82% of Estonian forest"). Without a baseline it falls back to fixed cut-offs.
+
+The radius (0.5–5 km) and look-back (1–15 years) are adjustable in the popup and recalculate instantly; a larger radius may fetch more data first.
+
+To regenerate the baseline after changing the scoring or layers, sample random stands and score them with `computeAccumulatedImpact` at radii 1, 3 and 5 km and windows 1, 3, 5, 10 and 15 years, then store the deciles.
 
 ### Caveats
 
 - **A screening aid, not a legal finding.** Scales, half-lives, felling weights and tier cut-offs are uncalibrated heuristics (`src/config/accumulatedImpact.ts`). Only the 200 m bird distance has a source, and it is an approximation.
 - Registered mineral deposits are not the same as active extraction.
-- Other permits come only from the loaded date window; layers are capped per request (the popup says when partial); clearcut data stops at 2016; stand age and key habitats beyond the checked layers are not yet covered.
+- Notice layers are capped per request (the popup says when partial). Suspended or annulled notices are not in public data. Stand age and key habitats beyond the checked layers are not yet covered.
 - No published validation exists for scores like this. The sensible next step is to back-test against cases your team knows were contested.
 
 Code: scoring and tiers in `src/services/accumulatedImpact.ts`, layer fetching in `src/services/pressureLayers.ts`, popup in `src/components/map/ImpactDetail.tsx` and `FocusImpactLayer.tsx`.
