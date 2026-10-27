@@ -8,7 +8,6 @@ interface AlertPanelProps {
   loading: boolean;
   focusedPermitId: string | null;
   onFocusAlert: (permitId: string) => void;
-  onReviewDraft: (permitId: string) => void;
 }
 
 export function AlertPanel({
@@ -16,7 +15,6 @@ export function AlertPanel({
   loading,
   focusedPermitId,
   onFocusAlert,
-  onReviewDraft,
 }: AlertPanelProps) {
   return (
     <div className="z-10 flex h-full w-[300px] shrink-0 flex-col border-l border-gray-200 bg-white">
@@ -30,7 +28,6 @@ export function AlertPanel({
             </span>
           ) : null}
         </h3>
-        <span className="text-[10px] font-medium text-gray-500">Recent</span>
       </div>
 
       <div className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-2.5">
@@ -48,7 +45,6 @@ export function AlertPanel({
               alert={alert}
               selected={focusedPermitId === alert.id}
               onFocus={onFocusAlert}
-              onReviewDraft={onReviewDraft}
             />
           ))
         )}

@@ -6,6 +6,9 @@ services:
     staticPublishPath: dist
     routes:
       - type: rewrite
+        source: /api/geoserver/*
+        destination: https://gsavalik.envir.ee/geoserver/*
+      - type: rewrite
         source: /api/eelis/*
         destination: https://gsavalik.envir.ee/geoserver/eelis/*
       - type: rewrite

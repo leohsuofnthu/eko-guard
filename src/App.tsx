@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertPanel } from './components/alerts/AlertPanel';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { MapView, type MapMode } from './components/map/MapContainer';
-import { DraftInjunctionModal } from './components/modal/DraftInjunctionModal';
 import {
   DEFAULT_SELECTED_WORK_CODES,
   type WorkCodeFilterId,
@@ -27,6 +26,7 @@ import {
 import { applyHabitatLayerFilter, applyWorkCodeFilter } from './services/spatialEngine';
 import { HABITAT_LAYER_IDS } from './config/habitatLayers';
 import type { HabitatLayerId } from './types';
+import { DEFAULT_IMPACT_SETTINGS, type ImpactSettings } from './config/accumulatedImpact';
 
 const DEFAULT_LAYERS: HabitatLayerId[] = [...HABITAT_LAYER_IDS];
 const EMPTY_RISK = new Map<string, { score: number; level: string }>();
@@ -38,7 +38,7 @@ export default function App() {
   const [selectedWorkCodes, setSelectedWorkCodes] = useState<WorkCodeFilterId[]>(
     () => [...DEFAULT_SELECTED_WORK_CODES],
   );
-  const [draftPermitId, setDraftPermitId] = useState<string | null>(null);
+  const [impactSettings, setImpactSettings] = useState<ImpactSettings>(DEFAULT_IMPACT_SETTINGS);
   const [focusPermitId, setFocusPermitId] = useState<string | null>(null);
   const [focusToken, setFocusToken] = useState(0);
   const [mapMode, setMapMode] = useState<MapMode>('overview');
@@ -102,12 +102,6 @@ export default function App() {
   useWatchAlerts(criticalAlerts, watch);
 
   const region = REGION_PRESETS[query.regionId];
-
-  const draftPermit =
-    draftPermitId && filtered
-      ? (filtered.permits.features.find((f) => f.properties.id === draftPermitId)
-          ?.properties ?? null)
-      : null;
 
   const enterDetailOnPermit = (permitId: string) => {
     setActiveCluster(null);
@@ -187,6 +181,9 @@ export default function App() {
             onSelectPermitFromCluster={enterDetailOnPermit}
             focusPermitId={focusPermitId}
             focusToken={focusToken}
+            onSelectPermit={handleFocusAlert}
+            impactSettings={impactSettings}
+            onImpactSettingsChange={setImpactSettings}
             onClearFocus={() => setFocusPermitId(null)}
             mapCenter={region.center}
             mapZoom={region.zoom}
@@ -203,15 +200,8 @@ export default function App() {
           loading={loading}
           focusedPermitId={focusPermitId}
           onFocusAlert={handleFocusAlert}
-          onReviewDraft={setDraftPermitId}
         />
       </div>
-
-      <DraftInjunctionModal
-        permit={draftPermit}
-        permits={filtered?.permits ?? null}
-        onClose={() => setDraftPermitId(null)}
-      />
     </DashboardLayout>
   );
 }

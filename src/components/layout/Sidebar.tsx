@@ -193,6 +193,16 @@ export function Sidebar({
   lastSyncedAt,
   onRefresh,
 }: SidebarProps) {
+  const states = [sources.metsaregister, sources.eelis];
+  const overallStatus: ApiSourceStatus = states.includes('error')
+    ? 'error'
+    : states.includes('fallback')
+      ? 'fallback'
+      : states.includes('loading')
+        ? 'loading'
+        : states.every((x) => x === 'live')
+          ? 'live'
+          : 'idle';
   return (
     <aside className="relative z-20 flex h-full w-56 shrink-0 flex-col bg-brand-900 text-white">
       <div className="flex items-center gap-2 border-b border-brand-700 px-3 py-2.5">
@@ -238,6 +248,14 @@ export function Sidebar({
           </div>
         </div>
 
+        <details className="group">
+          <summary className="cursor-pointer list-none text-[10px] font-semibold uppercase tracking-wider text-brand-100 hover:text-white">
+            <span className="inline-flex items-center gap-1">
+              <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" />
+              Filters &amp; alerts
+            </span>
+          </summary>
+          <div className="mt-3 space-y-3">
         <div>
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
             Habitats
@@ -369,21 +387,13 @@ export function Sidebar({
               : ''}
           </button>
         </div>
+          </div>
+        </details>
       </div>
 
-      <div className="border-t border-brand-700 px-3 py-2">
-        <ul className="space-y-1 text-[10px] text-brand-100">
-          <li className="flex items-center gap-1.5" title={statusLabel(sources.metsaregister)}>
-            <StatusIcon status={sources.metsaregister} />
-            <span className="flex-1 truncate">Metsaregister</span>
-            <span>{statusLabel(sources.metsaregister)}</span>
-          </li>
-          <li className="flex items-center gap-1.5" title={statusLabel(sources.eelis)}>
-            <StatusIcon status={sources.eelis} />
-            <span className="flex-1 truncate">EELIS</span>
-            <span>{statusLabel(sources.eelis)}</span>
-          </li>
-        </ul>
+      <div className="flex items-center gap-1.5 border-t border-brand-700 px-3 py-2 text-[10px] text-brand-100">
+        <StatusIcon status={overallStatus} />
+        <span>{statusLabel(overallStatus)}</span>
       </div>
     </aside>
   );

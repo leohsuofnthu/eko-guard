@@ -1,72 +1,76 @@
 # EKO-Guard
 
-**Spot logging permits that may clash with protected nature — then draft a letter.**
+**Spot logging permits near protected nature, then see what else is happening around them.**
 
 [Live demo](https://eko-guard-live.vercel.app) · [GitHub](https://github.com/leohsuofnthu/eko-guard)
 
-## Website flow
+## What you do
 
-```mermaid
-flowchart LR
-  A["1 Open site\nEstonia loads"] --> B["2 Scan map\n& alert list"]
-  B --> C["3 Tap alert\nMap focuses yellow"]
-  C --> D["4 Read why\nWhat / Why / Next"]
-  D --> E["5 Write letter\nEdit · send yourself"]
+1. Open the site — Estonia loads live permits and nature layers.
+2. Pick an area and a time window in the left bar.
+3. Tap an alert or a permit polygon — the map frames the surroundings and a **popup opens on the polygon**.
+4. Read the popup: two separate tiers, a suggested next step, the evidence, and what the screen cannot see. The dashed ring is the radius; dots are nearby clearcuts (red), mining (grey), peat (purple) and protected species (green).
 
-  style A fill:#e8f5e9,stroke:#2e7d32
-  style B fill:#fff8e1,stroke:#f9a825
-  style C fill:#e3f2fd,stroke:#1565c0
-  style D fill:#f3e5f5,stroke:#7b1fa2
-  style E fill:#fce4ec,stroke:#c62828
-```
+Left = area and filters · Centre = map · Right = alert list.
 
-| | Do | See |
-| ---: | --- | --- |
-| **1** | Open the live site | All Estonia loads (permits + nature maps) |
-| **2** | Optionally filter region / days / layers | Heat hotspots + conflict alerts |
-| **3** | Tap a hotspot or **Possible nature conflict** | Map flies there · yellow outline |
-| **4** | Read the short story | What we found · Why it matters · What you can do |
-| **5** | **Write a letter** | Editable draft (not legal advice) |
-| **+** | Watch / Reset view | Notifications for new alerts · clear focus |
+## What the popup tells you
 
-Left = filters · Center = map · Right = alerts → letter popup.
-
-## How it works (tech + legal)
-
-```mermaid
-flowchart LR
-  WFS["Government WFS\npermits + habitats"] --> Map["Browser\nTurf overlap"]
-  Map --> Alert["Conflict alert"]
-  Alert --> Legal["legalAgent\ntag-gated corpus"]
-  Legal --> UI["Citizen text\n+ §§ + letter"]
-  UI -.->|lab only| LLM["Optional LLM\nsame chunks only"]
-
-  style WFS fill:#e8f5e9,stroke:#2e7d32
-  style Map fill:#fff8e1,stroke:#f9a825
-  style Alert fill:#ffebee,stroke:#c62828
-  style Legal fill:#e3f2fd,stroke:#1565c0
-  style UI fill:#f3e5f5,stroke:#7b1fa2
-  style LLM fill:#fff3e0,stroke:#ef6c00,stroke-dasharray: 4 3
-```
-
-**Map side** — Vite/React app in the browser. `/api/metsaregister` and `/api/eelis` proxy Estonian GeoServer (CORS). Turf intersects permit polygons with habitat layers (birds, peat, VEP, Natura, …). Hits become alerts; heat clusters summarize pressure.
-
-**Legal side** — No cloud lawyer. A curated corpus (`law` · `explainer` · `procedure`) is retrieved **in the browser** from the alert’s habitat tags:
-
-| Piece | Role |
+| Part | Meaning |
 | --- | --- |
-| **Tag gate** | Peat conflicts can’t pull bird-only §§ (and the reverse). Multi-habitat alerts diversify top cites. |
-| **Confidence** | `high` = map match + Board reason · `medium` = map only · `blocked` = don’t auto-draft |
-| **UI** | Templates fill What / Why / Next; letter cites retrieved chunk ids |
-| **LLM (optional, local)** | Re-ranks gated law candidates + rewrites wording — still can’t invent statutes or bypass the gate |
+| **Pressure around** (Low / Medium / High) | How much cutting and extraction already surrounds the permit |
+| **Sensitivity** (High / Medium / None on record) | What could be harmed: habitat overlap and protected species nearby |
+| **Suggested next step** | e.g. "Read the notice and the Board's reason, then check the site" |
+| **Evidence** | Raw facts with counts and nearest distance; hover a line for its source and limits |
+| **What this screen cannot see** | Known blind spots, always shown |
+| **Days left to challenge** | From the approval date |
 
-Golden checks: `npm run test:retrieval`. Public Vercel = templates only; AI polish needs lab `.env` (`EXPLAIN_PROVIDER=ollama` \| `openai`).
+The two tiers are never added together: a quiet landscape with a nest next to it and a heavily cut landscape with nothing recorded are different situations.
+
+### Sensitivity rules (not a score)
+
+- **High** if the permit overlaps a protected habitat layer, **or** a protected bird record lies within 200 m (a typical eagle-zone distance).
+- **Medium** if any protected species is recorded within the radius.
+- **None on record** otherwise. This is *not* "safe": exact sites of the most protected species (categories I–II) are hidden from public data.
+
+### Pressure tier
+
+Pressure comes from five sources, each scored by density and combined so no single source dominates:
+
+| Source | Layer |
+| --- | --- |
+| Other logging permits | Metsaregister `teatis` (loaded window only; a notice is intent, not proof of felling) |
+| Past clearcuts | `veeveeb:lageraiealad` (2011–2016 only) |
+| Mining | `kpo_avalik_ressurss_251`, `katri:usage_give_mining_action` |
+| Peat extraction | `etak:e_307_turbavali_a` |
+| Protected species (each counted once) | `eelis:liigi_alamkirjed_avalik` |
+
+```
+filter:   ignore items beyond the radius or older than the look-back window
+weight:   points = magnitude × distance weight × age weight × felling weight
+          magnitude        = area in ha (cap 50) · 2 per species, 4 per bird
+          distance weight  = 1 − distance / radius
+          age weight       = 0.5 ^ (age / half-life)   (5 y permits and clearcuts, 10 y species)
+          felling weight   = 1 for clear-cutting / regeneration felling, 0.4 for thinning and sanitary felling
+density:  Σ points / (100 × π × radius² / 3)           (so widening the radius does not inflate it)
+per source: 100 × (1 − exp(−density / scale))          (scale 0.08, species 0.15)
+combined: 100 × (1 − Π (1 − per source / 100))         → High ≥ 50 · Medium ≥ 25 · Low
+```
+
+The radius (0.5–10 km) and look-back (1–15 years) are adjustable in the popup and recalculate instantly.
+
+### Caveats
+
+- **A screening aid, not a legal finding.** Scales, half-lives, felling weights and tier cut-offs are uncalibrated heuristics (`src/config/accumulatedImpact.ts`). Only the 200 m bird distance has a source, and it is an approximation.
+- Registered mineral deposits are not the same as active extraction.
+- Other permits come only from the loaded date window; layers are capped per request (the popup says when partial); clearcut data stops at 2016; stand age and key habitats beyond the checked layers are not yet covered.
+- No published validation exists for scores like this. The sensible next step is to back-test against cases your team knows were contested.
+
+Code: scoring and tiers in `src/services/accumulatedImpact.ts`, layer fetching in `src/services/pressureLayers.ts`, popup in `src/components/map/ImpactDetail.tsx` and `FocusImpactLayer.tsx`.
 
 ## Deploy your copy
 
-1. [vercel.com/new](https://vercel.com/new) → import `leohsuofnthu/eko-guard`  
-2. Deploy (no keys) · rewrites already in `vercel.json`  
-3. Check: map · alerts · **Write a letter**  
+1. [vercel.com/new](https://vercel.com/new) → import `leohsuofnthu/eko-guard`
+2. Deploy (no keys) · rewrites already in `vercel.json`
 
 Also: Render via `render.yaml`.
 
@@ -77,6 +81,5 @@ Also: Render via `render.yaml`.
 npm install && npm run dev   # http://127.0.0.1:5173
 ```
 
-Vite · React · TS · Tailwind · Leaflet · Turf · static `dist/`.  
-Lab AI: `.env.example` → `VITE_EXPLAIN_API=1` + provider vars.
+Vite · React · TS · Tailwind · Leaflet · Turf · static `dist/`. `/api/*` proxies the Estonian GeoServer (CORS).
 </details>

@@ -1,3 +1,4 @@
+/api/geoserver/*  https://gsavalik.envir.ee/geoserver/:splat  200
 /api/eelis/*  https://gsavalik.envir.ee/geoserver/eelis/:splat  200
 /api/metsaregister/*  https://gsavalik.envir.ee/geoserver/metsaregister/:splat  200
 /*  /index.html  200

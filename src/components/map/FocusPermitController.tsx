@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 
@@ -9,14 +9,19 @@ interface FocusPermitControllerProps {
   /** Incremented on each click so re-selecting the same alert still flies */
   focusToken: number;
   permits: PermitCollection;
+  /** Frame this much surrounding area so nearby activity is visible; read once per focus. */
+  radiusKm?: number;
 }
 
 export function FocusPermitController({
   permitId,
   focusToken,
   permits,
+  radiusKm,
 }: FocusPermitControllerProps) {
   const map = useMap();
+  const radiusRef = useRef(radiusKm);
+  radiusRef.current = radiusKm;
 
   useEffect(() => {
     if (!permitId) return;
@@ -27,6 +32,15 @@ export function FocusPermitController({
     const layer = L.geoJSON(feature);
     const bounds = layer.getBounds();
     if (!bounds.isValid()) return;
+    if (radiusRef.current) {
+      const { lat, lng } = bounds.getCenter();
+      const dLat = radiusRef.current / 111;
+      const dLng = radiusRef.current / (111 * Math.cos((lat * Math.PI) / 180));
+      bounds.extend([
+        [lat - dLat, lng - dLng],
+        [lat + dLat, lng + dLng],
+      ]);
+    }
 
     map.flyToBounds(bounds, {
       padding: [48, 48],

@@ -30,7 +30,6 @@ import type {
   ProtectedZoneProperties,
   SpatialAuditResult,
 } from '../types';
-import { loggingPermitsGeoJSON, protectedZoneGeoJSON } from './mockData';
 import { quickHarmScore } from './heatClusters';
 import { buildTimeline, inferOwnership } from './riskScorecard';
 
@@ -60,7 +59,8 @@ function isPolygonLike(geometry: Geometry | null | undefined): boolean {
   return geometry?.type === 'Polygon' || geometry?.type === 'MultiPolygon';
 }
 
-const FETCH_TIMEOUT_MS = 12_000;
+/** The national permit query sorts ~150k notices server-side and can take 10+ s. */
+const FETCH_TIMEOUT_MS = 45_000;
 
 async function fetchGeoJSON(url: string): Promise<FeatureCollection> {
   const controller = new AbortController();
@@ -225,33 +225,9 @@ async function fetchEelisLayer(
   try {
     const raw = await fetchGeoJSON(eelisUrl(regionId, def.typeName));
     const data = normalizeProtectedZones(raw, layerId);
-    if (data.features.length === 0 && (layerId === 'birds' || layerId === 'peatlands')) {
-      console.warn(`EELIS ${layerId} returned 0 features — using mock fallback`);
-      return {
-        data: {
-          type: 'FeatureCollection',
-          features: structuredClone(protectedZoneGeoJSON).features.filter(
-            (f) => f.properties.layerId === layerId,
-          ),
-        },
-        status: 'fallback',
-      };
-    }
     console.log(`EELIS live: ${data.features.length} ${layerId} (${def.typeName})`);
     return { data, status: 'live' };
   } catch (error) {
-    if (layerId === 'birds' || layerId === 'peatlands') {
-      console.warn(`EELIS ${layerId} fetch failed — mock fallback`, error);
-      return {
-        data: {
-          type: 'FeatureCollection',
-          features: structuredClone(protectedZoneGeoJSON).features.filter(
-            (f) => f.properties.layerId === layerId,
-          ),
-        },
-        status: 'fallback',
-      };
-    }
     console.warn(`EELIS ${layerId} fetch failed — empty layer`, error);
     return {
       data: { type: 'FeatureCollection', features: [] },
@@ -315,25 +291,22 @@ export async function fetchLoggingPermits(regionId: RegionId): Promise<{
   data: PermitCollection;
   status: ApiSourceStatus;
 }> {
-  try {
-    const raw = await fetchGeoJSON(metsUrl(regionId));
-    const data = normalizePermits(raw);
-    if (data.features.length === 0) {
-      console.warn('Metsaregister returned 0 permits in bbox — using mock fallback');
-      return {
-        data: withMockApprovalMs(structuredClone(loggingPermitsGeoJSON)),
-        status: 'fallback',
-      };
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const data = normalizePermits(await fetchGeoJSON(metsUrl(regionId)));
+      console.log(`Metsaregister live: ${data.features.length} permits (newest first)`);
+      return { data, status: 'live' };
+    } catch (error) {
+      lastError = error;
+      console.warn(`Metsaregister attempt ${attempt} failed`, error);
     }
-    console.log(`Metsaregister live: ${data.features.length} permits (newest first)`);
-    return { data, status: 'live' };
-  } catch (error) {
-    console.warn('Metsaregister fetch failed — mock fallback', error);
-    return {
-      data: withMockApprovalMs(structuredClone(loggingPermitsGeoJSON)),
-      status: 'fallback',
-    };
   }
+  throw new Error(
+    `Metsaregister (live permits) is not responding: ${
+      lastError instanceof Error ? lastError.message : String(lastError)
+    }`,
+  );
 }
 
 /** Lazy-load decision reason text (excluded from lean list fetch). */
@@ -361,25 +334,6 @@ export async function fetchPermitDecisionReason(
 }
 
 /** Ensure demo permits have approvedAtMs for date filtering. */
-function withMockApprovalMs(data: PermitCollection): PermitCollection {
-  return {
-    type: 'FeatureCollection',
-    features: data.features.map((f) => {
-      if (f.properties.approvedAtMs) return f;
-      const parsed = f.properties.approvedAt
-        ? new Date(f.properties.approvedAt).getTime()
-        : Date.now();
-      return {
-        ...f,
-        properties: {
-          ...f.properties,
-          approvedAtMs: Number.isNaN(parsed) ? Date.now() : parsed,
-        },
-      };
-    }),
-  };
-}
-
 function featureBBox(feature: Feature): [number, number, number, number] | null {
   const g = feature.geometry;
   if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) return null;
