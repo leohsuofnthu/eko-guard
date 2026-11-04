@@ -85,6 +85,22 @@ python pipeline/predict_circle.py --id demo --lon 27.138 --lat 57.697   # or run
 python pipeline/train.py --cache DIR/cache --ref DIR/ref --area haanja  # retrain (needs cached scenes + nDSM PNGs)
 ```
 
+**How it changes the tiers (once the satellite baselines below are filled in).**
+- *Pressure* = the average of two percentiles against sampled Estonian forest: what has been approved around the permit (notices, clearcuts, mining, peat) and how much of the forest is open now. Without a satellite check it stays notices-only and says so.
+- Old final-felling notices (LR, AR, VR, TR; older than 18 months at the image date) count for 30–100 % depending on how much of their polygon is open on the image: still under trees means regrown or never cut. Fresh notices and thinning notices (HR, RR) are not adjusted, because a fresh notice is about to be cut. On Haanja, final-felling notices from 2018–2023 are about 40 % open now and thinning notices about 5–10 %, so the signal is real but only half of old notices can be told apart (the model cannot see young regrowth).
+- *Sensitivity* goes up one level when little mature forest is left in the circle (fewer than the 10th percentile of sampled circles).
+- The popup lists "pending" area: valid final-felling notices whose land still has trees, with the part approved after the image date (cannot be cut yet) and the potential total (open now + pending).
+- Mining and peat keep their own sub-scores and are listed with their share of the circle. Their weights are unchanged; changing them means rebuilding the 167-stand notice baseline.
+
+**Rebuilding the baselines** (after changing the model, the weights or the imagery year; about 1.5 h for 90 circles):
+
+```bash
+python pipeline/baseline.py --n 90 --workers 3 --work /tmp/base --out baseline_observed.json
+npx tsx scripts/buildWeightedBaseline.ts /tmp/base weighted_baseline.json
+```
+
+Paste `open` and `matureOfCircle` from `baseline_observed.json` into `OBSERVED_BASELINE` and `deciles` from `weighted_baseline.json` into `WEIGHTED_BASELINE` (`src/config/nationalBaseline.ts`). While those are `null` the popup falls back to notices-only tiers.
+
 **Cheap deployment.** The front end stays on Vercel. The job server runs from `pipeline/Dockerfile` on Fly.io (`fly.toml`: 2 GB machine that stops when idle, results on a small volume; roughly $0–5 a month). The queue is capped and each visitor gets 6 new analyses an hour (`MAX_QUEUE`, `MAX_JOBS_PER_IP_HOUR`). Then set `VITE_TREECOVER_API` to the Fly URL in Vercel. Without that variable the button is hidden in production. Not yet build-tested in Docker.
 
 ```bash

@@ -17,7 +17,7 @@ export function AlertPanel({
   onFocusAlert,
 }: AlertPanelProps) {
   return (
-    <div className="z-10 flex h-full w-[300px] shrink-0 flex-col border-l border-gray-200 bg-white">
+    <div className="z-10 flex h-full w-[340px] shrink-0 flex-col border-l border-gray-200 bg-white">
       <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-3 py-2.5">
         <h3 className="flex items-center gap-1.5 text-sm font-bold text-gray-800">
           <Shield className="h-4 w-4 text-brand-600" />

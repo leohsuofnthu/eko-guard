@@ -16,6 +16,13 @@ export interface TreeShares {
   open: number;
   young: number;
   mature: number;
+  /** Share of the whole circle that is mature forest / open forest land; absent in results made before v3.1. */
+  matureOfCircle?: number;
+  openOfCircle?: number;
+  /** Valid notices not yet cut (trees still standing), counted once where they overlap; absent in older results. */
+  pendingFinalHa?: number;
+  pendingFinalAfterImageHa?: number;
+  pendingThinHa?: number;
 }
 
 export interface TreeCoverMeta {
@@ -36,8 +43,20 @@ export type TreeCoverState =
   | { status: 'checking' }
   | { status: 'missing' }
   | { status: 'running'; percent: number; label: string }
-  | { status: 'ready'; meta: TreeCoverMeta }
+  | { status: 'ready'; meta: TreeCoverMeta; notices: NoticeOpen }
   | { status: 'error'; message: string };
+
+/** Per notice number: share of its polygon that is open land on the image date (only notices with enough clear pixels). */
+export type NoticeOpen = Record<string, { open: number; px: number }>;
+
+async function getNotices(sid: string): Promise<NoticeOpen> {
+  try {
+    const res = await fetch(`${API}/tree-cover/${sid}/notices.json`);
+    return res.ok ? ((await res.json()) as NoticeOpen) : {};
+  } catch {
+    return {}; // the map and shares still work without per-notice figures
+  }
+}
 
 export const overlayUrl = (meta: TreeCoverMeta) =>
   `${API}/tree-cover/${safeId(meta.id)}/overlay.png?v=${encodeURIComponent(meta.generated)}`;
@@ -52,24 +71,26 @@ async function getMeta(sid: string): Promise<TreeCoverMeta | null> {
   }
 }
 
-export function useTreeCover(id: string, lon: number, lat: number) {
-  const sid = safeId(id);
+export function useTreeCover(id: string | null, lon: number, lat: number) {
+  const sid = id ? safeId(id) : '';
   const [state, setState] = useState<TreeCoverState>(TREECOVER_ENABLED ? { status: 'checking' } : { status: 'unavailable' });
   const alive = useRef(true);
 
   useEffect(() => {
     alive.current = true;
-    if (!TREECOVER_ENABLED) return;
+    if (!TREECOVER_ENABLED || !id) return;
     setState({ status: 'checking' });
-    getMeta(sid).then((meta) => {
-      if (alive.current) setState(meta ? { status: 'ready', meta } : { status: 'missing' });
+    getMeta(sid).then(async (meta) => {
+      const notices = meta ? await getNotices(sid) : {};
+      if (alive.current) setState(meta ? { status: 'ready', meta, notices } : { status: 'missing' });
     });
     return () => {
       alive.current = false;
     };
-  }, [sid]);
+  }, [id, sid]);
 
   const analyze = useCallback(async () => {
+    if (!id) return;
     setState({ status: 'running', percent: 1, label: 'Starting' });
     try {
       const res = await fetch(`${API}/api/tree/jobs`, {
@@ -91,7 +112,8 @@ export function useTreeCover(id: string, lon: number, lat: number) {
       }
       const meta = await getMeta(sid);
       if (!meta) throw new Error('Result not found');
-      if (alive.current) setState({ status: 'ready', meta });
+      const notices = await getNotices(sid);
+      if (alive.current) setState({ status: 'ready', meta, notices });
     } catch (e) {
       if (alive.current) setState({ status: 'error', message: e instanceof Error ? e.message : 'Analysis failed' });
     }

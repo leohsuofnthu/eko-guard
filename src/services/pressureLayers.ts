@@ -28,6 +28,9 @@ export interface PressureItem {
   id?: string;
   /** Multiplier on magnitude (felling type for permits); 1 when absent. */
   weight?: number;
+  /** Notices only: approval date (YYYY-MM-DD) and felling code (LR, AR, HR …). */
+  date?: string | null;
+  code?: string;
 }
 
 export interface PressureData {
@@ -53,6 +56,8 @@ interface LayerSpec {
   areaHa?: (p: Record<string, unknown>) => number | null;
   id?: (p: Record<string, unknown>) => string;
   weight?: (p: Record<string, unknown>) => number;
+  date?: (p: Record<string, unknown>) => string | null;
+  code?: (p: Record<string, unknown>) => string;
 }
 
 const str = (v: unknown): string => (v == null ? '' : String(v));
@@ -76,6 +81,8 @@ function noticeSpec(name: string, typeName: string, count: number): LayerSpec {
     areaHa: (p) => (typeof p.pindala === 'number' ? p.pindala : null),
     id: (p) => str(p.teatise_nr),
     weight: (p) => FELLING_WEIGHT[str(p.too_kood)] ?? UNKNOWN_FELLING_WEIGHT,
+    date: (p) => str(p.otsus_kinnitatud_kp).slice(0, 10) || null,
+    code: (p) => str(p.too_kood),
   };
 }
 
@@ -153,6 +160,8 @@ function toItem(
     isBird: spec.isBird?.(props),
     id: spec.id?.(props),
     weight: spec.weight?.(props),
+    date: spec.date?.(props),
+    code: spec.code?.(props),
   };
 }
 

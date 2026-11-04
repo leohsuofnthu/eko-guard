@@ -8,6 +8,7 @@ import {
 } from 'react-leaflet';
 
 import type { ImpactSettings } from '../../config/accumulatedImpact';
+import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import type { HeatCluster } from '../../services/heatClusters';
 import type { PermitCollection, ProtectedZoneCollection } from '../../types';
 import {
@@ -65,7 +66,7 @@ interface MapViewProps {
   focusToken: number;
   onSelectPermit: (permitId: string) => void;
   impactSettings: ImpactSettings;
-  onImpactSettingsChange: (next: ImpactSettings) => void;
+  analysis: FocusAnalysis;
   onClearFocus: () => void;
   mapCenter: [number, number];
   mapZoom: number;
@@ -90,7 +91,7 @@ export function MapView({
   focusToken,
   onSelectPermit,
   impactSettings,
-  onImpactSettingsChange,
+  analysis,
   onClearFocus,
   mapCenter,
   mapZoom,
@@ -172,12 +173,7 @@ export function MapView({
               onSelect={onSelectPermit}
             />
             {focusedFeature ? (
-              <FocusImpactLayer
-                key={`${focusedFeature.properties.id}-${focusToken}`}
-                focus={focusedFeature}
-                settings={impactSettings}
-                onSettingsChange={onImpactSettingsChange}
-              />
+              <FocusImpactLayer analysis={analysis} settings={impactSettings} />
             ) : null}
             <FocusPermitController
               permitId={focusPermitId}

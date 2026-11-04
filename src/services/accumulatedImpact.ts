@@ -5,12 +5,18 @@ import {
   BIRD_HA_EQ,
   FALLBACK_HIGH_SCORE,
   FALLBACK_MEDIUM_SCORE,
+  FINAL_FELLING_CODES,
+  FRESH_NOTICE_MONTHS,
+  LOW_MATURE_FOREST_PERCENTILE,
   MAX_ITEM_HA,
+  MIN_TREE_WEIGHT,
+  OPEN_FOR_FULL_WEIGHT,
   PRESSURE_HIGH_PERCENTILE,
   PRESSURE_MEDIUM_PERCENTILE,
   PRESSURE_SOURCE_BY_ID,
   PRESSURE_SOURCES,
   SENSITIVITY_MEDIUM_BIRD_KM,
+  SATELLITE_WEIGHT,
   SENSITIVITY_MEDIUM_SPECIES,
   SOURCE_DENSITY_SCALE,
   SPECIES_HA_EQ,
@@ -19,10 +25,16 @@ import {
   type Tier,
 } from '../config/accumulatedImpact';
 import { HABITAT_LAYER_BY_ID } from '../config/habitatLayers';
-import { NATIONAL_BASELINE } from '../config/nationalBaseline';
+import {
+  NATIONAL_BASELINE,
+  OBSERVED_BASELINE,
+  WEIGHTED_BASELINE,
+  type NationalBaseline,
+} from '../config/nationalBaseline';
 import type { PermitFeature } from '../types';
 import { buildTimeline } from './riskScorecard';
 import type { PressureItem } from './pressureLayers';
+import type { NoticeOpen, TreeCoverMeta } from './treeCover';
 
 export interface SourceBreakdown {
   source: PressureSource;
@@ -184,8 +196,11 @@ function percentileInDeciles(d: number[], score: number): number {
  * Where this pressure score sits among sampled Estonian forest stands, 0–100, for the same
  * radius and look-back window. Null when no baseline is available.
  */
-export function pressurePercentile(score: number, settings: ImpactSettings): number | null {
-  const b = NATIONAL_BASELINE;
+export function pressurePercentile(
+  score: number,
+  settings: ImpactSettings,
+  b: NationalBaseline | null = NATIONAL_BASELINE,
+): number | null {
   if (!b) return null;
   const windows = b.windowsYears;
   const w = windows.reduce((best, x) =>
@@ -213,6 +228,73 @@ function pressureTierFor(score: number, percentile: number | null): Tier {
       : 'low';
 }
 
+/**
+ * Re-weights old final-felling notices by what the satellite sees inside their polygon: a notice whose land is still
+ * under trees counts for less (regrown, or never cut). Fresh notices, thinning notices, notices without enough clear
+ * pixels and every other source are returned unchanged.
+ */
+export function applyNoticeTreeWeights(items: PressureItem[], notices: NoticeOpen, imageDate: string): PressureItem[] {
+  const cutoff = new Date(imageDate);
+  cutoff.setMonth(cutoff.getMonth() - FRESH_NOTICE_MONTHS);
+  const cutoffIso = cutoff.toISOString().slice(0, 10);
+  return items.map((it) => {
+    if (it.source !== 'permit' || !it.id || !it.date || !it.code || !FINAL_FELLING_CODES.includes(it.code)) return it;
+    if (it.date > cutoffIso) return it;
+    const stat = notices[it.id];
+    if (!stat) return it;
+    const w = MIN_TREE_WEIGHT + (1 - MIN_TREE_WEIGHT) * Math.min(1, stat.open / OPEN_FOR_FULL_WEIGHT);
+    return { ...it, weight: (it.weight ?? 1) * w };
+  });
+}
+
+function tierForPercentile(p: number): Tier {
+  return p >= PRESSURE_HIGH_PERCENTILE ? 'high' : p >= PRESSURE_MEDIUM_PERCENTILE ? 'medium' : 'low';
+}
+
+/** Percentile of `value` in deciles stored per radius ("1", "3", "5"), interpolated between radii. */
+function percentileAtRadius(table: Record<string, number[]>, radii: number[], value: number, radiusKm: number): number {
+  const r = Math.min(Math.max(radiusKm, radii[0]), radii[radii.length - 1]);
+  const hiIdx = Math.max(1, radii.findIndex((x) => x >= r));
+  const lo = radii[hiIdx - 1];
+  const hi = radii[hiIdx];
+  const pLo = percentileInDeciles(table[String(lo)], value);
+  const pHi = percentileInDeciles(table[String(hi)], value);
+  return Math.round(pLo + (pHi - pLo) * (hi === lo ? 0 : (r - lo) / (hi - lo)));
+}
+
+/** What the satellite check says about the circle, rated against Estonian forest when a baseline exists. */
+export interface SatelliteReading {
+  imageDate: string;
+  /** Share of the forest (as of the 2020–23 height survey) that is open land now. */
+  openShare: number;
+  /** Share of the whole circle that is mature forest now. */
+  matureOfCircle: number;
+  forestHa: number;
+  /** Valid final-felling notices (approved, not yet cut: trees still standing), in ha; null for results made before this existed. */
+  pendingFinalHa: number | null;
+  /** Of those, ha approved after the image date, which cannot have been cut yet. */
+  pendingAfterImageHa: number | null;
+  /** Where each sits among sampled Estonian forest circles; null until `pipeline/baseline.py` has been run. */
+  openPercentile: number | null;
+  maturePercentile: number | null;
+}
+
+function readSatellite(tree: TreeCoverMeta, radiusKm: number): SatelliteReading | null {
+  const s = tree.sharesByRadiusKm[String(radiusKm)] ?? tree.sharesByRadiusKm['5'];
+  if (!s || s.matureOfCircle == null) return null; // results from before this field existed
+  const b = OBSERVED_BASELINE;
+  return {
+    imageDate: tree.scene.date,
+    openShare: s.open,
+    matureOfCircle: s.matureOfCircle,
+    forestHa: s.forestHa,
+    pendingFinalHa: s.pendingFinalHa ?? null,
+    pendingAfterImageHa: s.pendingFinalAfterImageHa ?? null,
+    openPercentile: b ? percentileAtRadius(b.open, b.radiiKm, s.open, radiusKm) : null,
+    maturePercentile: b ? percentileAtRadius(b.matureOfCircle, b.radiiKm, s.matureOfCircle, radiusKm) : null,
+  };
+}
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export interface Fact {
@@ -225,6 +307,11 @@ export interface Assessment {
   pressure: Tier;
   /** Share of sampled Estonian forest stands with less surrounding pressure; null without a baseline. */
   pressurePercentile: number | null;
+  /** 'notices' = approvals and records only; 'notices+satellite' = averaged with how much forest is open now. */
+  pressureBasis: 'notices' | 'notices+satellite';
+  /** The notices-only percentile, kept so the popup can show both parts. */
+  noticePercentile: number | null;
+  satellite: SatelliteReading | null;
   /** 'none' means no public record — not "safe": the most protected species are hidden. */
   sensitivity: Tier | 'none';
   sensitivityReasons: string[];
@@ -240,12 +327,29 @@ export function assessImpact(
   impact: AccumulatedImpact,
   settings: ImpactSettings,
   load: { failed: string[]; truncated: string[] },
+  tree: TreeCoverMeta | null = null,
+  /** True when the notice items were re-weighted by applyNoticeTreeWeights, so the matching baseline is used. */
+  weighted = false,
 ): Assessment {
   const row = (id: PressureSource) => impact.bySource.find((r) => r.source === id)!;
   const inRange = (id: PressureSource) => impact.inRange.filter((r) => r.item.source === id);
   const scope = `within ${settings.radiusKm} km`;
-  const percentile = pressurePercentile(impact.score, settings);
-  const pressure = pressureTierFor(impact.score, percentile);
+  const noticePercentile = pressurePercentile(impact.score, settings, weighted ? WEIGHTED_BASELINE : NATIONAL_BASELINE);
+  const satellite = tree ? readSatellite(tree, settings.radiusKm) : null;
+  let percentile = noticePercentile;
+  let pressure = pressureTierFor(impact.score, noticePercentile);
+  let pressureBasis: Assessment['pressureBasis'] = 'notices';
+  // "Now" beats "approved": many notices with the trees still standing lowers the tier, open land raises it.
+  if (satellite?.openPercentile != null && noticePercentile != null) {
+    percentile = Math.round(noticePercentile * (1 - SATELLITE_WEIGHT) + satellite.openPercentile * SATELLITE_WEIGHT);
+    pressure = tierForPercentile(percentile);
+    pressureBasis = 'notices+satellite';
+  }
+  const circleHa = Math.PI * settings.radiusKm ** 2 * 100;
+  const footprint = (id: PressureSource) => {
+    const ha = inRange(id).reduce((s, r) => s + r.item.areaHa, 0);
+    return ` (${Math.round(ha)} ha, up to ${Math.min(100, Math.round((100 * ha) / circleHa))}% of the circle)`;
+  };
 
   // --- facts (raw evidence, only sources with something to report)
   const facts: Fact[] = [];
@@ -262,6 +366,18 @@ export function assessImpact(
         `(${Math.round(ha)} ha, up to ${share}% of the circle, ${nearest('permit')})`,
     });
   }
+  if (satellite?.pendingFinalHa != null && satellite.forestHa > 0) {
+    const pending = satellite.pendingFinalHa;
+    const after = satellite.pendingAfterImageHa ?? 0;
+    const potential = satellite.openShare + pending / satellite.forestHa;
+    facts.push({
+      source: 'permit',
+      text:
+        `${Math.round(pending)} ha under valid final-felling notices still has trees` +
+        `${after > 0 ? ` (${Math.round(after)} ha of it approved after the image, so not cuttable yet)` : ''}. ` +
+        `Open now ${Math.round(satellite.openShare * 100)}% plus this = ${Math.round(potential * 100)}% of the forest potentially open`,
+    });
+  }
   if (row('clearcut').count) {
     facts.push({
       source: 'clearcut',
@@ -271,13 +387,13 @@ export function assessImpact(
   if (row('mining').count) {
     facts.push({
       source: 'mining',
-      text: `${plural(row('mining').count, 'mining deposit or lease', 'mining deposits or leases')} ${scope} (${nearest('mining')})`,
+      text: `${plural(row('mining').count, 'mining deposit or lease', 'mining deposits or leases')} ${scope}${footprint('mining')}, ${nearest('mining')}`,
     });
   }
   if (row('peat').count) {
     facts.push({
       source: 'peat',
-      text: `${plural(row('peat').count, 'peat extraction field')} ${scope} (${nearest('peat')})`,
+      text: `${plural(row('peat').count, 'peat extraction field')} ${scope}${footprint('peat')}, ${nearest('peat')}`,
     });
   }
   const species = inRange('species');
@@ -323,6 +439,13 @@ export function assessImpact(
       reasons.push(`${plural(species.length, 'protected species', 'protected species')} recorded ${scope}`);
     }
   }
+  // Little mature forest left around the permit makes the same cut matter more.
+  if (satellite?.maturePercentile != null && satellite.maturePercentile <= LOW_MATURE_FOREST_PERCENTILE) {
+    sensitivity = sensitivity === 'none' ? 'medium' : 'high';
+    reasons.push(
+      `Only ${Math.round(satellite.matureOfCircle * 100)}% of the circle is mature forest now, less than in ${100 - satellite.maturePercentile}% of sampled Estonian forest`,
+    );
+  }
   if (sensitivity === 'none') reasons.push('No protected habitat overlap and few or no species records');
 
   // --- blind spots, always stated
@@ -350,6 +473,9 @@ export function assessImpact(
     impact,
     pressure,
     pressurePercentile: percentile,
+    pressureBasis,
+    noticePercentile,
+    satellite,
     sensitivity,
     sensitivityReasons: reasons,
     facts,

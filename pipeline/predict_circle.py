@@ -18,13 +18,14 @@ import joblib
 import numpy as np
 import rasterio
 from rasterio.transform import from_bounds as tf_from_bounds
-from rasterio.warp import Resampling, calculate_default_transform, reproject, transform as rtransform
+from rasterio.warp import Resampling, calculate_default_transform, reproject, transform as rtransform, transform_geom
 
 import treecover as tc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLORS = {0: (255, 60, 40, 205), 1: (190, 205, 60, 150), 2: (20, 150, 50, 110)}  # open, young, mature
 MIN_ANCHOR_PX = 200
+MIN_NOTICE_PX = 30  # under 0.3 ha of usable pixels a notice's open share is too noisy to use
 
 
 def safe_id(pid: str) -> str:
@@ -126,8 +127,39 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
     valid = in_circle & ok & (forest if forest is not None else True)
     cls = np.where(valid, pred, 255).astype(np.uint8)
 
+    # Per notice: how much of its polygon is open now, and where valid final-felling notices still stand under trees.
+    report(88, "Checking forest notices against the image")
+    image_date = item["properties"]["datetime"][:10]
+    notice_stats: dict[str, dict] = {}
+    pend = {k: np.zeros((wd.h, wd.w), bool) for k in ("final", "final_after", "thin")}
+    try:
+        for kind, f in tc.fetch_notices(lon, lat, half_km):
+            p = f["properties"]
+            try:
+                pw = tc.polygon_window(transform_geom("EPSG:4326", wd.crs, f["geometry"]), wd)
+            except Exception:
+                continue
+            if pw is None:
+                continue
+            rs, cs, pm = pw
+            usable = pm & ok[rs, cs]
+            if int(usable.sum()) >= MIN_NOTICE_PX:
+                notice_stats[str(p.get("teatise_nr"))] = {"open": round(float((pred[rs, cs][usable] == 0).mean()), 3), "px": int(usable.sum())}
+            if kind == "valid":
+                treed = usable & (pred[rs, cs] >= 1)
+                code, date = p.get("too_kood"), str(p.get("otsus_kinnitatud_kp") or "")[:10]
+                if code in tc.FINAL_FELLING:
+                    pend["final"][rs, cs] |= treed
+                    if date > image_date:
+                        pend["final_after"][rs, cs] |= treed
+                elif code in ("HR", "RR"):
+                    pend["thin"][rs, cs] |= treed
+    except Exception as e:  # WFS down: the map still works, only the notice figures are missing
+        print("notices unavailable:", e)
+
     report(92, "Drawing the map")
     bounds = write_overlay(os.path.join(out_dir, pid, "overlay.png"), cls, wd)
+    json.dump(notice_stats, open(os.path.join(out_dir, pid, "notices.json"), "w"))
     n = max(int(valid.sum()), 1)
     # Shares for every radius the UI slider offers, so the popup can follow the slider without recomputing.
     d2 = (xs - cx) ** 2 + (ys - cy) ** 2
@@ -135,7 +167,19 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
     for r in np.arange(0.5, radius_km + 1e-6, 0.5):
         m = valid & (d2 <= (r * 1000) ** 2)
         k = max(int(m.sum()), 1)
-        by_radius[f"{r:g}"] = {"forestHa": round(int(m.sum()) / 100, 1), **{tc.CLASS_NAMES[c]: round(float((cls[m] == c).sum()) / k, 4) for c in range(3)}}
+        circle_px = max(int((in_circle & (d2 <= (r * 1000) ** 2)).sum()), 1)
+        by_radius[f"{r:g}"] = {
+            "forestHa": round(int(m.sum()) / 100, 1),
+            **{tc.CLASS_NAMES[c]: round(float((cls[m] == c).sum()) / k, 4) for c in range(3)},
+            # share of the whole circle (not just forest) that is mature forest / forest that is now open
+            "matureOfCircle": round(float((cls[m] == 2).sum()) / circle_px, 4),
+            "openOfCircle": round(float((cls[m] == 0).sum()) / circle_px, 4),
+            # Valid notices that have not been cut yet (trees still standing), counted once where they overlap.
+            # "AfterImage" = approved after the image date, so it cannot be cut yet.
+            "pendingFinalHa": round(float((pend["final"] & m).sum()) / 100, 1),
+            "pendingFinalAfterImageHa": round(float((pend["final_after"] & m).sum()) / 100, 1),
+            "pendingThinHa": round(float((pend["thin"] & ~pend["final"] & m).sum()) / 100, 1),
+        }
     props = item["properties"]
     meta = {
         "id": pid, "lon": lon, "lat": lat, "radiusKm": radius_km, "bounds": bounds,

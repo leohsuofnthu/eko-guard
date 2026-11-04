@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { AlertPanel } from './components/alerts/AlertPanel';
+import { PermitPanel } from './components/alerts/PermitPanel';
+import { useFocusAnalysis } from './hooks/useFocusAnalysis';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { MapView, type MapMode } from './components/map/MapContainer';
 import {
@@ -103,6 +105,14 @@ export default function App() {
 
   const region = REGION_PRESETS[query.regionId];
 
+  // One analysis for the selected permit, shared by the map (ring, overlay, dots) and the side panel.
+  const focusedFeature = useMemo(
+    () => (focusPermitId ? (filtered?.permits.features.find((f) => f.properties.id === focusPermitId) ?? null) : null),
+    [filtered, focusPermitId],
+  );
+  const analysis = useFocusAnalysis(focusedFeature, impactSettings);
+  const showPermitPanel = mapMode === 'detail' && focusedFeature != null;
+
   const enterDetailOnPermit = (permitId: string) => {
     setActiveCluster(null);
     setMapMode('detail');
@@ -183,7 +193,7 @@ export default function App() {
             focusToken={focusToken}
             onSelectPermit={handleFocusAlert}
             impactSettings={impactSettings}
-            onImpactSettingsChange={setImpactSettings}
+            analysis={analysis}
             onClearFocus={() => setFocusPermitId(null)}
             mapCenter={region.center}
             mapZoom={region.zoom}
@@ -195,12 +205,21 @@ export default function App() {
           />
         )}
 
-        <AlertPanel
-          alerts={filtered?.alerts ?? []}
-          loading={loading}
-          focusedPermitId={focusPermitId}
-          onFocusAlert={handleFocusAlert}
-        />
+        {showPermitPanel ? (
+          <PermitPanel
+            analysis={analysis}
+            settings={impactSettings}
+            onSettingsChange={setImpactSettings}
+            onBack={() => setFocusPermitId(null)}
+          />
+        ) : (
+          <AlertPanel
+            alerts={filtered?.alerts ?? []}
+            loading={loading}
+            focusedPermitId={focusPermitId}
+            onFocusAlert={handleFocusAlert}
+          />
+        )}
       </div>
     </DashboardLayout>
   );

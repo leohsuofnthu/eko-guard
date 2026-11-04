@@ -161,3 +161,45 @@ def features(stack: np.ndarray) -> np.ndarray:
         extra += [m, s]
     extra += [u(ndvi, 11), u(b(7), 11)]
     return np.concatenate([base, np.stack(extra, -1).astype(np.float32)], -1)
+
+
+# ---------------------------------------------------------------- forest notices
+WFS_URL = "https://gsavalik.envir.ee/geoserver/ows"
+FINAL_FELLING = ("LR", "AR", "VR", "TR")  # final / regeneration fellings; HR, RR (thinning, sanitary) are lighter
+
+
+def fetch_notices(lon: float, lat: float, half_km: float) -> list[tuple[str, dict]]:
+    """Metsaregister notices (valid first, then archived) whose box meets the square around the point.
+    A notice in both layers is returned once, as valid."""
+    import math
+
+    dlat = half_km / 111
+    dlon = half_km / (111 * math.cos(math.radians(lat)))
+    bbox = f"{lon - dlon},{lat - dlat},{lon + dlon},{lat + dlat},EPSG:4326"
+    out, seen = [], set()
+    for kind, layer, count in (("valid", "metsaregister:teatis", 4000), ("archive", "metsaregister:teatis_arhiiv", 8000)):
+        q = {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": layer, "outputFormat": "application/json",
+             "srsName": "EPSG:4326", "count": count, "bbox": bbox, "propertyName": "shape,teatise_nr,pindala,too_kood,otsus_kinnitatud_kp"}
+        data = json.load(urllib.request.urlopen(f"{WFS_URL}?{urllib.parse.urlencode(q)}", timeout=120))
+        for f in data.get("features", []):
+            nr = str((f.get("properties") or {}).get("teatise_nr"))
+            if f.get("geometry") and nr not in seen:
+                seen.add(nr)
+                out.append((kind, f))
+    return out
+
+
+def polygon_window(geom: dict, wd: Window2D):
+    """Rasterise one polygon (already in the scene CRS) into its own small window.
+    Returns (row slice, col slice, bool mask) or None when it misses the scene."""
+    import math
+
+    from rasterio.features import bounds as geom_bounds, rasterize
+
+    win = from_bounds(*geom_bounds(geom), transform=wd.transform)
+    r0, c0 = max(int(math.floor(win.row_off)), 0), max(int(math.floor(win.col_off)), 0)
+    r1, c1 = min(int(math.ceil(win.row_off + win.height)), wd.h), min(int(math.ceil(win.col_off + win.width)), wd.w)
+    if r1 <= r0 or c1 <= c0:
+        return None
+    m = rasterize([(geom, 1)], out_shape=(r1 - r0, c1 - c0), transform=wd.transform * Affine.translation(c0, r0), fill=0, dtype="uint8").astype(bool)
+    return slice(r0, r1), slice(c0, c1), m
