@@ -33,7 +33,7 @@ export function TreeCoverPanel({ state, onAnalyze, radiusKm }: Props) {
             <button
               type="button"
               onClick={onAnalyze}
-              className="group relative w-full overflow-hidden rounded-lg bg-brand-700 px-3 py-2.5 text-[13px] font-semibold text-white shadow-sm transition duration-300 hover:-translate-y-px hover:bg-brand-600 hover:shadow-md active:translate-y-0"
+              className="wood-surface group relative w-full overflow-hidden rounded-lg border border-wood-700 px-3 py-2.5 text-[13px] font-semibold hover:-translate-y-px active:translate-y-0"
             >
               {state.status === 'error' ? 'Try again' : 'Analyze tree cover'}
             </button>

@@ -37,7 +37,7 @@ export function AlertCard({ alert, selected = false, onFocus }: AlertCardProps) 
       ) : (
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-sage" />
       )}
-      <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-fog-800">
+      <span className="line-clamp-2 min-w-0 flex-1 text-[12.5px] font-semibold leading-tight text-fog-800">
         {isCritical ? `Near ${place}` : 'No habitat overlap'}
       </span>
       {isCritical && alert.daysLeftToDispute != null ? (

@@ -38,6 +38,15 @@
   --color-sun: #e8a33d;
   --color-sage: #6e9a84;
 
+  /* Wood: used for display type, primary buttons and selected states (cream text on 600 and darker is above 7:1) */
+  --color-wood-300: #c4a57a;
+  --color-wood-400: #a68055;
+  --color-wood-500: #8a6340;
+  --color-wood-600: #6f4a2c;
+  --color-wood-700: #563720;
+  --color-wood-800: #3e2716;
+  --color-cream: #f7ecd9;
+
   --shadow-card: 0 1px 2px rgb(10 51 41 / 0.06), 0 10px 28px -14px rgb(10 51 41 / 0.2);
   --shadow-float: 0 2px 6px rgb(10 51 41 / 0.1), 0 20px 44px -18px rgb(10 51 41 / 0.4);
 
@@ -211,6 +220,41 @@ body {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------------------------------------------------------------- wood */
+/* Grain: horizontally stretched fractal noise tinted brown, laid over a warm gradient with faint growth rings. */
+.wood-surface {
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='140'><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.5' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 0.22  0 0 0 0 0.12  0 0 0 0 0.05  0 0 0 0.6 -0.18'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
+  background-color: #6f4a2c;
+  background-image:
+    var(--grain),
+    repeating-linear-gradient(91deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, #92673f 0%, #6f4a2c 58%, #5b3b22 100%);
+  background-size: 320px 140px, auto, auto;
+  color: var(--color-cream);
+  text-shadow: 0 1px 0 rgb(30 16 6 / 0.45);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -2px 0 rgb(0 0 0 / 0.28),
+    0 8px 16px -10px rgb(40 24 10 / 0.8);
+  transition: filter 0.2s, transform 0.2s;
+}
+
+.wood-surface:hover:not(:disabled) {
+  filter: brightness(1.1) saturate(1.05);
+}
+
+/* Wood-grained lettering for large display type; falls back to a flat brown. */
+.wood-text {
+  color: var(--color-wood-600);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='140'><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.5' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 0.16  0 0 0 0 0.08  0 0 0 0 0.03  0 0 0 0.7 -0.2'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>"),
+    linear-gradient(180deg, #9a6d43 0%, #5c3b22 100%);
+  background-size: 320px 140px, auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 /* ---------------------------------------------------------------- map chrome */

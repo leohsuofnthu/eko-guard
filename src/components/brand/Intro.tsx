@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { CumulusMark } from './CumulusMark';
+import { NordicForest } from './NordicForest';
 
 const STORAGE_KEY = 'cumulus-intro-seen';
 
@@ -69,6 +70,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
           className="cloud-a absolute bottom-[-18%] left-[22%] h-[58vh] w-[52vw] rounded-full blur-3xl"
           style={{ background: 'radial-gradient(closest-side, rgb(94 170 141 / 0.28), transparent)' }}
         />
+        <NordicForest tone="dark" className="absolute inset-x-0 bottom-0 h-[46%] w-full" />
         {/* the 10 m pixels a satellite sees, fading out from the centre */}
         <div
           className="absolute inset-0 opacity-70"
@@ -86,7 +88,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
         <div className="rise" style={{ '--i': 0 } as React.CSSProperties}>
           <CumulusMark size={64} className="drop-shadow-[0_12px_28px_rgb(0_0_0/0.35)]" />
         </div>
-        <h1 className="rise mt-6 font-display text-6xl font-medium tracking-tight sm:text-7xl" style={{ '--i': 1 } as React.CSSProperties}>
+        <h1 className="rise mt-6 font-display text-6xl font-medium tracking-tight text-cream sm:text-7xl" style={{ '--i': 1 } as React.CSSProperties}>
           Cumulus
         </h1>
         <p className="rise mt-5 max-w-lg text-lg leading-relaxed text-brand-100" style={{ '--i': 2 } as React.CSSProperties}>
@@ -103,7 +105,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
           ref={button}
           type="button"
           onClick={enter}
-          className="rise group mt-10 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-900 shadow-[0_14px_40px_-12px_rgb(0_0_0/0.5)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-50 hover:shadow-[0_18px_44px_-12px_rgb(0_0_0/0.55)]"
+          className="wood-surface rise group mt-10 inline-flex items-center gap-2 rounded-full border border-wood-700 px-7 py-3 text-sm font-semibold hover:-translate-y-0.5"
           style={{ '--i': 4 } as React.CSSProperties}
         >
           Open the map
