@@ -2,19 +2,32 @@
 
 **What gathers around every forest felling permit in Estonia: nearby cutting, mining, peat, protected species and what the satellite sees now.**
 
-*Formerly EKO-Guard. The live demo and GitHub addresses below still use the old name until they are moved.*
+Cumulus is a screening aid for people who watch forest felling notices (for example staff of an environmental NGO). Pick a notice and it shows what else surrounds it, how that compares with other notices, what could be harmed, and, on request, how much of the forest around it is already open land on a recent satellite image. It is built to answer "where should we look first?", not "is this legal?".
 
+*Formerly EKO-Guard. The live demo and GitHub addresses below still carry the old name until they are moved.*
 [Live demo](https://eko-guard-live.vercel.app) · [GitHub](https://github.com/leohsuofnthu/eko-guard)
 
-Design: "Spruce & Fog" palette and tokens in `src/index.css`, brand pieces in `src/components/brand/` (mark, animated intro), motion switches off for visitors who prefer reduced motion. Saved settings keep their old browser-storage keys (`eko-guard-*`) so nobody loses them.
+> **A screening aid, not a legal finding.** The scores use heuristic weights that have not been validated against contested cases. Read the notice and the Board's reason, and check the site, before acting on any tier.
 
-## What you do
+## Status
+
+| Area | State |
+| --- | --- |
+| Live permits, habitat overlap, queue, permit panel, layers, basemaps, responsive layout | Working |
+| Pressure and Sensitivity tiers from records (notices, clearcuts, mining, peat, species) | Working, compared with an older baseline of 167 random forest stands (see below) |
+| Satellite check (on request) | Working. Backend deployed on Fly (`cumulus-tree.fly.dev`, tested end to end); the front end only shows the button when `VITE_TREECOVER_API` is set |
+| Satellite-aware tiers, per-notice weighting, pending-area facts | Code is in, **switched off** until the baselines in `src/config/nationalBaseline.ts` are filled (`OBSERVED_BASELINE`, `WEIGHTED_BASELINE` are `null`) |
+| Baseline of other felling notices | Sampler and builder written; a run is in progress, nothing committed yet. `NATIONAL_BASELINE` is still random forest stands, which makes every notice look busy |
+| Validation | Satellite model: 20 hand-inspected patches in one region. Tiers: none against contested notices |
+| Production deploy of this version | Not done. The live demo still runs the old build |
+
+## Using it
 
 1. Open the site: a short intro, then Estonia loads live permits and nature layers.
 2. Pick an area and a time window in the left bar (behind the menu button on a narrow screen).
-3. The right panel is a **queue**: permits on protected habitat grouped as closing soon (7 days or fewer), open to challenge, window closed, with the soonest deadline first. Tap one, or tap a permit polygon on the map.
-4. The map frames the whole radius and the panel shows two separate tiers, a suggested next step, the evidence, the Board's reason and what the screen cannot see. Radius and look-back are pinned at the top of the panel. The dashed ring is the radius; dots are nearby clearcuts (red), mining (grey), peat (purple) and protected species (green).
-5. Optional: run the satellite check. The Layers box (bottom right of the map) switches the imagery (Satellite or Estonian aerial) and the layers: trees now, open land inside a notice, open land with no notice, notice outlines, activity dots. Every layer is cut to the radius.
+3. The right panel is a **queue**: permits on protected habitat in three groups, soonest challenge deadline first. *Closing soon* is 7 days or fewer left, *Open to challenge* is the rest of the window, *Window closed* is folded away, as is a small sample of permits with no habitat overlap. The deadline assumes a 30-day challenge period from approval (`DISPUTE_DAYS` in `src/services/riskScorecard.ts`); check the law before relying on it.
+4. Tap a permit in the queue, or its polygon on the map. The map frames the whole radius and the panel shows the two tiers, a suggested next step, the evidence, the Board's reason and what the screen cannot see. **Radius and look-back are pinned at the top of the panel.**
+5. Optional: **Analyze tree cover**. The Layers box (bottom right of the map) switches the imagery (Satellite or Estonian aerial) and the layers: trees now, open land inside a notice, open land with no notice, notice outlines, nearby activity dots. Every layer is cut to the radius.
 
 Left = area and filters · Centre = map · Right = queue and permit panel (below the map on a narrow screen).
 
@@ -24,110 +37,198 @@ Left = area and filters · Centre = map · Right = queue and permit panel (below
 | --- | --- |
 | **Pressure around** (Typical / Above typical / Highest) | How much cutting and extraction surrounds the permit compared with other felling notices |
 | **Sensitivity** (High / Medium / None on record) | What could be harmed: habitat overlap and protected species nearby |
-| **Suggested next step** | e.g. "Read the notice and the Board's reason, then check the site" |
+| **Suggested next step** | For example "Read the notice and the Board's reason, then check the site" |
+| **Satellite check** | Share of the surrounding forest that has no trees on the image date, with the image date |
 | **Evidence** | Raw facts with counts and nearest distance; hover a line for its source and limits |
+| **Why the Board approved it** | The reason published with the notice, loaded when opened |
 | **What this screen cannot see** | Known blind spots, always shown |
-| **Days left to challenge** | From the approval date |
 
 The two tiers are never added together: a quiet landscape with a nest next to it and a heavily cut landscape with nothing recorded are different situations.
 
 ### Sensitivity rules (not a score)
 
-- **High** if the permit overlaps a protected habitat layer, **or** a protected bird record lies within 200 m (a typical eagle-zone distance).
+- **High** if the permit overlaps a protected habitat layer, **or** a protected bird record lies within 200 m (a typical eagle-zone distance, an approximation).
 - **Medium** if a protected bird is recorded within 1 km, or five or more protected species within the radius.
 - **None on record** otherwise. This is *not* "safe": exact sites of the most protected species (categories I–II) are hidden from public data.
+- With a satellite result and a baseline, one level up when little mature forest is left in the circle (below the 10th percentile of sampled circles).
 
-### Pressure tier (relative to Estonian forest)
+### Pressure tier
 
 Pressure counts cutting, mining and peat. **Species are never part of pressure**: they are what could be harmed, so they only feed sensitivity.
 
 | Source | Layer |
 | --- | --- |
-| Forest notices (2018 on) | Metsaregister `teatis` (valid) and `teatis_arhiiv` (archived, 800,000+ notices). A notice is intent, not proof of felling |
+| Forest notices (2018 on) | Metsaregister `teatis` (valid) and `teatis_arhiiv` (archived, 800,000+). A notice is intent, not proof of felling |
 | Clearcuts 2011–2016 | `veeveeb:lageraiealad` |
-| Mining | `kpo_avalik_ressurss_251`, `katri:usage_give_mining_action` |
+| Mining | `kpo_avalik_ressurss_251` (deposits), `katri:usage_give_mining_action` (state leases) |
 | Peat extraction | `etak:e_307_turbavali_a` |
 
 ```
-filter:   ignore items beyond the radius or older than the look-back window
-weight:   points = magnitude × distance weight × age weight × felling weight
-          magnitude        = area in ha (cap 50)
-          distance weight  = 1 − distance / radius
-          age weight       = 0.5 ^ (age / 5 years)     (mining and peat are undated)
-          felling weight   = 1 for clear-cutting / regeneration felling, 0.4 for thinning and sanitary felling
-density:  Σ points / (100 × π × radius² / 3)           (so a wider radius does not inflate it)
+filter:     ignore items beyond the radius or older than the look-back window
+weight:     points = magnitude × distance weight × age weight × felling weight
+            magnitude        = area in ha (cap 50)
+            distance weight  = 1 − distance / radius
+            age weight       = 0.5 ^ (age / 5 years)     (mining and peat are undated)
+            felling weight   = 1 for clear-cutting / regeneration felling, 0.4 for thinning and sanitary felling
+            mining           = deposits × 0.3, leases × 0.7 (a registered resource is not an extraction); peat × 1
+density:    Σ points / (100 × π × radius² / 3)           (so a wider radius does not inflate it)
 per source: 100 × (1 − exp(−density / 0.25))
-pressure score = 100 × (1 − Π (1 − per source / 100))
+pressure score = 100 × (1 − Π (1 − per source / 100))   (noisy-or: any source can raise it, none reaches 100 alone)
 ```
 
-The score is then placed against a **baseline of other felling notices**: the same score computed for randomly chosen valid notices across Estonia (`src/config/nationalBaseline.ts`; each sample's own notice is left out). Comparing with random forest would make every notice look busy, because notices sit where cutting is approved. The tier is **Highest** if busier than 90 % of sampled notices, **Above typical** if busier than 60 %, otherwise **Typical**. With no baseline it falls back to fixed cut-offs of 25 and 50.
+The score is placed against a **baseline** and turned into a tier: **Highest** if busier than 90 % of the baseline, **Above typical** if busier than 60 %, otherwise **Typical**. With no baseline it falls back to fixed cut-offs of 25 and 50.
 
-The radius (0.5–5 km) and look-back (1–15 years) are adjustable at the top of the panel and recalculate instantly; a larger radius may fetch more data first. Notice data starts in 2018, so a 10- or 15-year look-back sees at most about eight years of notices.
+- **Today** the baseline is `NATIONAL_BASELINE`: 167 random forest stands (sampled 2026-10-28). Notices sit where cutting is approved, so this makes most notices look busier than "typical forest".
+- **The intended baseline** is other valid felling notices (random, 3 km apart, each leaving itself out), built by the scripts below. Until it is filled in, read the tier as "busy compared with forest in general", not "busy compared with other permits".
+- The radius (0.5–5 km) and look-back (1–15 years) recalculate instantly; a larger radius may fetch more data first. Notice data starts in 2018, so a 10- or 15-year look-back sees at most about eight years of notices. Clearcuts end in 2016.
 
-To regenerate the baseline after changing the scoring or layers, see "Rebuilding the baselines" under Tree cover.
+### Satellite-aware tiers (off until baselines exist)
 
-### Caveats
+- **Pressure** becomes the average of two percentiles: records (above) and the share of forest that is open now. Without a satellite result it stays records-only and the panel says so.
+- **Old final-felling notices** (LR, AR, VR, TR; older than 18 months at the image date) count for 30–100 % depending on how much of their polygon is open on the image: still under trees means regrown or never cut. Fresh notices and thinning notices (HR, RR) are not adjusted, because a fresh notice is about to be cut. On Haanja, final-felling notices from 2018–2023 are about 40 % open now and thinning notices 5–10 %, so the signal is real, but only about half of old notices can be told apart because the model cannot see young regrowth.
+- **Pending area**: valid final-felling notices whose land still has trees, with the part approved after the image date (cannot be cut yet) and a potential total (open now + pending). On the Haanja test circle this was about 2 % of the forest, so potential pressure was only a couple of points above the present one.
+- A scene is only ranked against a baseline of **its own imagery year** (`imageryYear`), because the same ground reads several points differently from one year's imagery to the next (see below).
 
-- **A screening aid, not a legal finding.** Scales, half-lives, felling weights and tier cut-offs are uncalibrated heuristics (`src/config/accumulatedImpact.ts`). Only the 200 m bird distance has a source, and it is an approximation.
-- Registered mineral deposits are not the same as active extraction: deposits count 30 % and leases 70 % of a same-size area, peat fields count in full.
-- Notice layers are capped per request (the panel says when partial). Suspended or annulled notices are not in public data. Stand age and key habitats beyond the checked layers are not yet covered.
-- No published validation exists for scores like this. The sensible next step is to back-test against cases your team knows were contested.
+## Satellite check
 
-Code: scoring and tiers in `src/services/accumulatedImpact.ts`, layer fetching in `src/services/pressureLayers.ts`, panel in `src/components/alerts/PermitPanel.tsx` and `src/components/map/ImpactDetail.tsx`, map layers in `FocusImpactLayer.tsx`, queue in `src/services/triage.ts`.
+**What it does.** **Analyze tree cover** runs a Python job (`pipeline/`) on the latest clear June–August Sentinel-2 image (open AWS Earth Search, no login). It picks the newest of the lowest-cloud candidates, fills any strip beyond an image border from the neighbouring tile of the same pass (same map projection), classifies every 10 m pixel as open (<2 m), young (2–6 m) or mature (≥6 m), and keeps only land that was forest at the Land Board 2020–23 height survey, so fields and bogs are not counted as cleared. It takes 1–3 minutes, almost all of it downloading imagery; results are cached for 30 days.
 
-## Tree cover (satellite)
+**What it is.** A gradient-boosted tree classifier (scikit-learn `HistGradientBoosting`, about 2 MB, `pipeline/model/treecover-v3.1.joblib`) on 12 bands, 4 indices and texture, trained on Haanja 2020–2023 against the Land Board nDSM.
 
-Click **Analyze tree cover** in the permit panel. A small Python job reads the latest clear June–August Sentinel-2 image (open AWS Earth Search, no login), uses the Land Board height map only to know which land was forest at the 2020–23 survey, and classifies each 10 m pixel as open (<2 m), young (2–6 m) or mature (≥6 m). The panel shows the share of forest within the radius that has no trees now, with the image date. Takes 1–3 minutes (almost all of it downloading imagery); results are cached for 30 days.
+| Check | Accuracy |
+| --- | --- |
+| Held-out blocks, same years | about 86 % |
+| Held-out blocks, 2024 | about 81 % |
+| Another region (Alutaguse), all years | about 84 % |
+| Haanja 2025, an unseen year | about 74 % |
 
-**What it is.** A gradient-boosted tree classifier (scikit-learn `HistGradientBoosting`, about 2 MB, `pipeline/model/treecover-v3.1.joblib`) on 12 bands, 4 indices and texture, trained on Haanja 2020–2023 against the Land Board nDSM. Held-out blocks: about 86 % accuracy; a different region (Alutaguse): about 84 %; the 2025 imagery over Haanja: about 74 %. Treat it as a screening estimate of about ±10 points, and expect it to run high in years when the satellite's processing changes: on 2025 Haanja imagery the model labelled about 46 % of land open against 32 % in the height map, and a ranking against a baseline made with the same model and year is more trustworthy than the absolute share. **No per-scene calibration.** Rescaling each image with height-map pixels that are certainly tree or certainly open was tried and rejected: on held-out data it did not beat raw imagery (accuracy in a new region 80.9 % with it, 83.6 % without), tree-only rescaling fixed Haanja 2025 but dropped the new region to 78.7 %, and in dense forest there are no certainly-open pixels at all.
+**What it is not.**
+- A screening estimate of about ±10 points, and it **runs high in some years**: on 2025 Haanja imagery the model labelled about 46 % of land open against 32 % in the height map, and the same Haanja circle reads 17.5 % open on a 2025 scene and 9.3 % on a 2026 scene. A ranking against a baseline from the same model and year is sturdier than the absolute share.
+- **No per-scene calibration.** Rescaling each image with height-map pixels that are certainly tree or certainly open was tried and removed: on held-out data it did not beat raw imagery (new region 80.9 % with it, 83.6 % without), tree-only rescaling fixed Haanja 2025 but dropped the new region to 78.7 %, and dense forest has no certainly-open pixels at all.
+- The young-forest class is not learned (recall about 2 %), so the panel shows trees and open only.
+- "Open" can be a cut, a meadow or a bog edge. The map shows the state on the image date, not on the permit date.
+- A circle whose neighbouring tile uses a different map projection keeps an unclassified strip.
+- Checked by eye against 20 patches in one region. It needs a few hundred hand-labelled cuts across years and regions before anyone leans on it.
 
-**What it is not.** The young-forest class is not learned (recall about 2 %), so the panel shows trees and open only. "Open" can be a cut, a meadow or a bog edge. The map shows the state on the image date, not on the permit date. A circle on an image border is filled from the neighbouring tile of the same pass when it shares the map projection; otherwise a strip stays unclassified. Only checked against 20 hand-inspected patches in one region.
+### Run it locally
 
 ```bash
 pip install -r pipeline/requirements.txt
 python pipeline/server.py --out public/tree-cover      # job server on :8000; `npm run dev` proxies to it
-python pipeline/predict_circle.py --id demo --lon 27.138 --lat 57.697   # or run one circle from the command line
-python pipeline/train.py --cache DIR/cache --ref DIR/ref --area haanja  # retrain (needs cached scenes + nDSM PNGs)
+python pipeline/predict_circle.py --id demo --lon 27.138 --lat 57.697   # one circle from the command line
+python pipeline/train.py --cache DIR/cache --ref DIR/ref --area haanja  # retrain (needs cached scenes and nDSM PNGs)
 ```
 
-**How it changes the tiers (once the satellite baselines below are filled in).**
-- *Pressure* = the average of two percentiles against sampled Estonian forest: what has been approved around the permit (notices, clearcuts, mining, peat) and how much of the forest is open now. Without a satellite check it stays notices-only and says so.
-- Old final-felling notices (LR, AR, VR, TR; older than 18 months at the image date) count for 30–100 % depending on how much of their polygon is open on the image: still under trees means regrown or never cut. Fresh notices and thinning notices (HR, RR) are not adjusted, because a fresh notice is about to be cut. On Haanja, final-felling notices from 2018–2023 are about 40 % open now and thinning notices about 5–10 %, so the signal is real but only half of old notices can be told apart (the model cannot see young regrowth).
-- *Sensitivity* goes up one level when little mature forest is left in the circle (fewer than the 10th percentile of sampled circles).
-- The panel lists "pending" area: valid final-felling notices whose land still has trees, with the part approved after the image date (cannot be cut yet) and the potential total (open now + pending).
-- Mining and peat keep their own sub-scores and are listed with their share of the circle. Deposits count 30 % and state leases 70 % of a same-size clearcut (a registered resource is not an extraction); peat fields count in full. These weights are heuristics.
+### Job server API
 
-**Rebuilding the baselines** (after changing the model, the weights or the imagery year; about 1–2 h for 100+ circles). The population is random *valid felling notices*, because that is what a permit is compared with:
+| Call | Purpose |
+| --- | --- |
+| `POST /api/tree/jobs` `{id, lon, lat}` | Start a job (or return a cached result). 202 when started, 400 outside Estonia, 429 when the queue or the per-visitor limit is hit |
+| `GET /api/tree/jobs/<id>` | `{state: none, running, done or error, percent, label}` |
+| `GET /tree-cover/<id>/meta.json`, `notices.json`, `layer_*.png`, `overlay.png` | The finished result |
+
+One job runs at a time. `MAX_QUEUE` (default 6) and `MAX_JOBS_PER_IP_HOUR` (default 6) protect a public endpoint; `CORS_ORIGIN` limits who may call it.
+
+## Baselines: rebuild every summer
+
+The population is **random valid felling notices**, because that is what a permit is compared with. A run takes one to two hours for 100+ circles (`EKO_FAST` mode is set automatically: fewer candidate scenes and no layer images).
 
 ```bash
-python pipeline/baseline.py --n 140 --workers 5 --work /tmp/base --out baseline_observed.json   # --aggregate-only summarises a run you stopped early
+python pipeline/baseline.py --n 140 --workers 5 --work /tmp/base --out baseline_observed.json   # --aggregate-only summarises a run stopped early
 npx tsx scripts/buildWeightedBaseline.ts /tmp/base weighted_baseline.json
 ```
 
-Add `imageryYear` (the year of the satellite images the run used) to each. The panel only ranks a scene against a baseline of its own year, because the same ground reads several points differently from one year's imagery to the next: Haanja gave 17.5 % open on a 2025 scene and 9.3 % on a 2026 scene, so rebuild the baselines every summer. Paste `open` and `matureOfCircle` from `baseline_observed.json` into `OBSERVED_BASELINE`, `unweightedOnTheSameStands` from `weighted_baseline.json` into `NATIONAL_BASELINE` (notices against notices, used when there is no satellite result) and `deciles` into `WEIGHTED_BASELINE` (used when there is one). All three live in `src/config/nationalBaseline.ts`.
+Add `imageryYear` to each, then paste into `src/config/nationalBaseline.ts`:
 
-**Cheap deployment.** The front end stays on Vercel. The job server runs from `pipeline/Dockerfile` on Fly.io (`fly.toml`: 2 GB machine that stops when idle, results on a small volume; roughly $0–5 a month). The queue is capped and each visitor gets 6 new analyses an hour (`MAX_QUEUE`, `MAX_JOBS_PER_IP_HOUR`). Then set `VITE_TREECOVER_API` to the Fly URL in Vercel. Without that variable the button is hidden in production. Not yet build-tested in Docker.
+| From | Into | Used for |
+| --- | --- | --- |
+| `baseline_observed.json` → `open`, `matureOfCircle` | `OBSERVED_BASELINE` | Ranking the satellite open share and mature forest left |
+| `weighted_baseline.json` → `unweightedOnTheSameStands` | `NATIONAL_BASELINE` | Records-only tier (notices against notices) |
+| `weighted_baseline.json` → `deciles` | `WEIGHTED_BASELINE` | Tier when notices are re-weighted by what the satellite sees |
 
-```bash
-fly launch --no-deploy --copy-config && fly volumes create treecover_data --size 1 && fly deploy
+Rebuild when the model, the weights, the layers or the imagery year change. With 60 circles the 90th percentile rests on about six points, so more is better.
+
+## Data sources and terms
+
+| Data | Source | Note |
+| --- | --- | --- |
+| Felling notices, stands | Metsaregister WFS (`metsaregister:teatis`, `teatis_arhiiv`) | Only approved notices are public; suspended or annulled ones are not. The raw `raadatud_metsateatised` layer needs a login |
+| Habitats, bird records | EELIS WFS (bird areas, peatlands, key habitats, Natura habitats, protected areas, limited-management) | Exact sites of the most protected species are hidden |
+| Clearcuts 2011–2016, mining, peat | Estonian Environment Agency GeoServer | Registered, not proof of activity |
+| Height map (nDSM), 2020–23 | Land Board WMS (EPSG:3301) | Used for training labels and the forest-at-survey mask |
+| Satellite imagery | Sentinel-2 L2A from AWS Earth Search | Open, no login |
+| Base imagery | Esri World Imagery and Reference labels; Land Board orthophoto tiles | **Confirm the terms in writing before a public launch**: Esri's terms for keyless direct tile use on a public site are unclear, and the Land Board plans to lower the resolution and require a login for its public tier |
+
+The satellite and base-map layers are separate: swapping the base imagery does not change any score.
+
+## Architecture
+
+```
+src/                      React + TypeScript + Tailwind v4 + Leaflet, static build
+  App.tsx                 state, region and window, the selected permit
+  hooks/useFocusAnalysis  everything about the selected permit (records, satellite, assessment), shared by map and panel
+  services/               accumulatedImpact (scoring), pressureLayers (WFS), treeCover (job client), triage (queue),
+                          spatialEngine, riskScorecard, heatClusters
+  components/alerts       the queue and the permit panel
+  components/map          map, layers box, clipped satellite layers, legend
+  components/brand        mark and animated intro
+  config/                 weights and tiers, baselines, basemaps, regions, habitat layers
+pipeline/                 Python: treecover.py (library), predict_circle.py (one circle), server.py (job API),
+                          train.py, baseline.py, Dockerfile, model/
+scripts/                  buildWeightedBaseline.ts
 ```
 
-Code: `pipeline/` (worker, trainer, server), `src/services/treeCover.ts`, `src/components/map/TreeCoverPanel.tsx`.
+`/api/*` is proxied to the Estonian GeoServer because it sends no CORS headers (`vite.config.ts` in development, `vercel.json` and `render.yaml` in production).
 
-## Deploy your copy
+## Deploy
 
-1. [vercel.com/new](https://vercel.com/new) → import `leohsuofnthu/eko-guard`
-2. Deploy (no keys) · rewrites already in `vercel.json`
-3. Optional tree cover: deploy `pipeline/` (see above) and set `VITE_TREECOVER_API`.
+The front end is a static site; the satellite job runs as a small container. They are deployed separately, and the site works without the backend (the button stays hidden).
 
-Also: Render via `render.yaml`.
+**Front end (Vercel)**
 
-<details>
-<summary>Local / stack</summary>
+1. Import the repository in Vercel (no keys needed); `vercel.json` already holds the rewrites. Render also works via `render.yaml`.
+2. To enable the satellite check set `VITE_TREECOVER_API` to the backend URL (Production and Preview) and **redeploy**: Vite writes it into the build.
+
+   ```bash
+   vercel env add VITE_TREECOVER_API production
+   npx vercel --prod
+   ```
+
+3. Vercel blocks a deployment whose commit author GitHub cannot match to an account ("Deployment was blocked"). Commit with an address linked to your GitHub account, for example `<id>+<login>@users.noreply.github.com`.
+
+**Back end (Fly.io)**: a 2 GB machine that stops when idle, results on a 1 GB volume, roughly $0–5 a month (an estimate). Fly builds the image remotely, so Docker is not needed locally.
 
 ```bash
-npm install && npm run dev   # http://127.0.0.1:5173
+fly auth login
+fly apps create cumulus-tree --org personal
+fly volumes create treecover_data --app cumulus-tree --size 1 --region arn
+fly deploy --app cumulus-tree --remote-only --ha=false     # --ha=false: one machine, not two
+curl https://cumulus-tree.fly.dev/api/tree/jobs/none         # {"state": "none", ...}
 ```
 
-Vite · React · TS · Tailwind · Leaflet · Turf · static `dist/`. `/api/*` proxies the Estonian GeoServer (CORS).
-</details>
+A first request after the machine stops takes a few seconds longer. If an analysis is ever killed for lack of memory, raise `memory` in `fly.toml` to 4 GB. Change `CORS_ORIGIN` in `fly.toml` when the site moves.
+
+## Development
+
+```bash
+npm install
+npm run dev        # http://127.0.0.1:5173
+npm run build      # type-check and build
+npm run lint       # oxlint
+```
+
+There is no automated test suite. Changes so far were checked by type-checking, building and exercising the panel, queue, layers, radius clipping and narrow layout in a browser.
+
+**Design.** "Spruce & Fog": spruce greens for chrome, fog greys for surfaces, ember, sun and sage kept for signals. Tokens live in `src/index.css` (`brand-*` is the green scale, `fog-*` the greys); grey text steps from `fog-400` up are at least 4.5:1 on white. Fraunces for the wordmark and large numbers, Inter for everything else. Motion (intro, panel slide, count-up, progress shimmer, layer fade) switches off for visitors who prefer reduced motion. Saved settings keep their old browser-storage keys (`eko-guard-*`) so nobody loses them.
+
+## Known limitations and next steps
+
+- Fill the baselines (above), then switch the satellite-aware tiers on and replace `NATIONAL_BASELINE` with notices against notices.
+- Validate: compare the tiers with notices your team actually challenged, and check the satellite against a few hundred hand-labelled cuts across years and regions.
+- Young-forest class (retrain or drop), notice weighting for regrowth.
+- The queue ranks by deadline and habitat overlap only; bird records, pressure and the satellite refine a permit once it is opened.
+- Notice layers are capped per request (the panel says when a load is partial); a dense 5 km box can hit the archive cap.
+- Distances use bounding boxes, not polygon edges, and a notice counts whole even if only its edge is inside the radius.
+- Not built in Docker locally; the Fly build is the only one that has run.
+- Rename the repository, the Vercel project and the live demo address from EKO-Guard to Cumulus.
+- A summary of the situation written by an AI model (needs a backend to keep the API key).
