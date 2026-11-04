@@ -74,7 +74,7 @@ function statusLabel(status: ApiSourceStatus): string {
   }
 }
 
-const SECTION_TITLE = 'mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fog-500';
+const SECTION_TITLE = 'mb-1.5 font-display text-[14px] font-medium tracking-tight text-fog-800';
 
 /** One checkable row: a custom box (green when ticked), an optional colour dot, the full name, an optional small line. */
 function CheckRow({
@@ -106,7 +106,7 @@ function CheckRow({
         </span>
         {swatch ? <i aria-hidden className="mt-1 h-2.5 w-2.5 shrink-0 rounded-sm border border-black/15" style={{ background: swatch }} /> : null}
         <span className="min-w-0 leading-tight">
-          <span className="block text-[12px] font-medium text-fog-800">{label}</span>
+          <span className="block font-display text-[13px] font-medium text-fog-800">{label}</span>
           {sub ? <span className="block text-[10.5px] text-fog-500">{sub}</span> : null}
         </span>
       </label>
@@ -154,7 +154,7 @@ function RegionPicker({
         className="flex w-full items-center justify-between gap-2 rounded-lg border border-fog-300 bg-white px-2.5 py-2 text-left text-xs text-fog-900 shadow-sm outline-none hover:border-brand-400 focus:border-brand-500"
       >
         <span className="min-w-0 truncate">
-          <span className="font-medium">{current.label}</span>
+          <span className="font-display text-[13px] font-medium">{current.label}</span>
         </span>
         <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-fog-500 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -179,7 +179,7 @@ function RegionPicker({
                     selected ? 'bg-brand-50 text-brand-800' : 'bg-white text-fog-800 hover:bg-fog-100'
                   }`}
                 >
-                  <span className="font-medium">{r.label}</span>
+                  <span className="font-display text-[13px] font-medium">{r.label}</span>
                   <span className="text-[10px] text-fog-500">{r.hint}</span>
                 </button>
               </li>
@@ -237,7 +237,7 @@ export function Sidebar({
           ? 'live'
           : 'idle';
   return (
-    <aside className="relative z-20 flex w-full shrink-0 flex-col overflow-hidden border-b border-fog-200 bg-white/85 text-fog-800 shadow-float backdrop-blur-md lg:h-full lg:w-54 lg:border-b-0 lg:border-r">
+    <aside className="relative z-20 flex w-full shrink-0 flex-col overflow-hidden border-b border-fog-200 bg-white/85 text-fog-800 shadow-float backdrop-blur-md lg:h-full lg:w-62 lg:border-b-0 lg:border-r">
       <NordicForest className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-2/5 w-full lg:block" />
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
@@ -283,7 +283,7 @@ export function Sidebar({
                     type="button"
                     onClick={() => onDateWindowChange(d.id)}
                     aria-pressed={active}
-                    className={`whitespace-nowrap rounded-md border px-0.5 py-1.5 text-[10.5px] font-semibold tracking-tight transition-colors ${
+                    className={`whitespace-nowrap rounded-md border px-0.5 py-1.5 font-display text-[11.5px] font-medium tracking-tight transition-colors ${
                       active ? 'border-brand-700 bg-brand-700 text-white' : 'border-fog-300 bg-white/70 text-fog-600 hover:bg-fog-100'
                     }`}
                   >
@@ -295,7 +295,7 @@ export function Sidebar({
           </div>
 
           <details className="group" open>
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fog-500 hover:text-fog-800">
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 font-display text-[14px] font-medium tracking-tight text-fog-800 hover:text-brand-700">
               <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" />
               Filters
             </summary>
@@ -336,7 +336,7 @@ export function Sidebar({
 
               <div className="rounded-lg border border-fog-200 bg-fog-50/80 p-2.5">
                 <div className="mb-2 flex items-center justify-between gap-1">
-                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fog-500">Watch</p>
+                  <p className="font-display text-[14px] font-medium tracking-tight text-fog-800">Watch</p>
                   <button
                     type="button"
                     onClick={() => {
