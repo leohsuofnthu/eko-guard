@@ -1,7 +1,8 @@
 import { centroid } from '@turf/turf';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import type { ImpactSettings } from '../config/accumulatedImpact';
+import { DEFAULT_OVERLAYS, type OverlayKey, type OverlayToggles } from '../config/basemaps';
 import { WEIGHTED_BASELINE } from '../config/nationalBaseline';
 import { applyNoticeTreeWeights, assessImpact, computeAccumulatedImpact } from '../services/accumulatedImpact';
 import { usePressureNearby } from '../services/pressureLayers';
@@ -19,7 +20,8 @@ export function useFocusAnalysis(focus: PermitFeature | null, settings: ImpactSe
   );
   const pressure = usePressureNearby(focus, settings.radiusKm);
   const tree = useTreeCover(focus?.properties.id ?? null, lon, lat);
-  const [showTrees, setShowTrees] = useState(true);
+  const [layers, setLayers] = useState<OverlayToggles>(DEFAULT_OVERLAYS);
+  const setLayer = useCallback((key: OverlayKey, on: boolean) => setLayers((prev) => ({ ...prev, [key]: on })), []);
 
   const assessment = useMemo(() => {
     if (!focus || pressure.status !== 'ready') return null;
@@ -32,7 +34,7 @@ export function useFocusAnalysis(focus: PermitFeature | null, settings: ImpactSe
     return assessImpact(focus, impact, settings, pressure.data, ready?.meta ?? null, weighted);
   }, [focus, pressure, settings, tree.state]);
 
-  return { focus, lon, lat, pressure, tree, showTrees, setShowTrees, assessment };
+  return { focus, lon, lat, pressure, tree, layers, setLayer, assessment };
 }
 
 export type FocusAnalysis = ReturnType<typeof useFocusAnalysis>;

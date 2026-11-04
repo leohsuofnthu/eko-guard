@@ -33,6 +33,8 @@ export interface TreeCoverMeta {
   model: { version: string; calibrated: boolean };
   shares: Omit<TreeShares, 'forestHa'>;
   sharesByRadiusKm: Record<string, TreeShares>;
+  /** Separate toggleable images by layer key; absent in results made before layers existed (use overlay.png). */
+  layers?: Partial<Record<'trees' | 'open_notice' | 'open_free' | 'outlines', string>>;
   forestMask: boolean;
   generated: string;
   note: string;
@@ -58,8 +60,9 @@ async function getNotices(sid: string): Promise<NoticeOpen> {
   }
 }
 
-export const overlayUrl = (meta: TreeCoverMeta) =>
-  `${API}/tree-cover/${safeId(meta.id)}/overlay.png?v=${encodeURIComponent(meta.generated)}`;
+/** One image of the result: "overlay.png" (all classes in one, older results) or a file from meta.layers. */
+export const resultImageUrl = (meta: TreeCoverMeta, file: string) =>
+  `${API}/tree-cover/${safeId(meta.id)}/${file}?v=${encodeURIComponent(meta.generated)}`;
 
 async function getMeta(sid: string): Promise<TreeCoverMeta | null> {
   try {

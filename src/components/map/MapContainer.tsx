@@ -18,7 +18,16 @@ import {
   type RegionId,
 } from '../../config/regions';
 import { ClusterPermitPanel } from './ClusterPermitPanel';
+import {
+  BASEMAPS,
+  LABELS_ATTRIBUTION,
+  LABELS_URL,
+  loadBasemap,
+  saveBasemap,
+  type BasemapId,
+} from '../../config/basemaps';
 import { FocusImpactLayer } from './FocusImpactLayer';
+import { LayerControl } from './LayerControl';
 import { FocusPermitController } from './FocusPermitController';
 import { HeatOverviewLayer } from './HeatOverviewLayer';
 import { MapLegend } from './MapLegend';
@@ -102,6 +111,8 @@ export function MapView({
   progress = null,
 }: MapViewProps) {
   const [resetToken, setResetToken] = useState(0);
+  const [basemapId, setBasemapId] = useState<BasemapId>(loadBasemap);
+  const basemap = BASEMAPS.find((b) => b.id === basemapId) ?? BASEMAPS[0];
   const isOverview = mode === 'overview';
   const estonia = REGION_PRESETS.estonia;
   const selectedRegion = REGION_PRESETS[regionKey as RegionId] ?? estonia;
@@ -145,16 +156,20 @@ export function MapView({
           resetToken={resetToken}
         />
         <TileLayer
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-          attribution='Tiles &copy; Esri | &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> | EKO-Guard'
-          maxZoom={19}
+          key={basemap.id}
+          url={basemap.url}
+          attribution={basemap.attribution}
+          maxNativeZoom={basemap.maxNativeZoom}
+          maxZoom={20}
         />
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png"
+          url={LABELS_URL}
+          attribution={LABELS_ATTRIBUTION}
           subdomains="abcd"
           pane="overlayPane"
           opacity={0.9}
-          maxZoom={19}
+          maxNativeZoom={19}
+          maxZoom={20}
         />
 
         {isOverview ? (
@@ -272,6 +287,17 @@ export function MapView({
           onSelectPermit={onSelectPermitFromCluster}
         />
       )}
+
+      <LayerControl
+        basemap={basemapId}
+        onBasemapChange={(id) => {
+          setBasemapId(id);
+          saveBasemap(id);
+        }}
+        overlays={focusedFeature && !isOverview ? analysis.layers : null}
+        onOverlayChange={analysis.setLayer}
+        satelliteReady={analysis.tree.state.status === 'ready'}
+      />
 
       <MapLegend mode={mode} />
     </div>

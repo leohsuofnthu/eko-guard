@@ -2,20 +2,24 @@ import { useMemo } from 'react';
 import { Circle, CircleMarker, ImageOverlay, Tooltip } from 'react-leaflet';
 
 import { PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
+import type { OverlayKey } from '../../config/basemaps';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
-import { overlayUrl } from '../../services/treeCover';
+import { resultImageUrl } from '../../services/treeCover';
 
 const COLOR = Object.fromEntries(PRESSURE_SOURCES.map((s) => [s.id, s.color]));
 const MAX_DOTS_PER_SOURCE = 120;
+/** Stacking order of the satellite layers: trees at the bottom, notice outlines on top. */
+const SATELLITE_LAYERS: Exclude<OverlayKey, 'dots'>[] = ['trees', 'open_notice', 'open_free', 'outlines'];
 
 interface Props {
   analysis: FocusAnalysis;
   settings: ImpactSettings;
 }
 
-/** Radius ring, satellite overlay and nearby-activity dots for the selected permit. The details live in the side panel. */
+/** Radius ring, satellite layers and nearby-activity dots for the selected permit. The details live in the side panel. */
 export function FocusImpactLayer({ analysis, settings }: Props) {
-  const { lon, lat, assessment, tree, showTrees } = analysis;
+  const { lon, lat, assessment, tree, layers } = analysis;
+  const meta = tree.state.status === 'ready' ? tree.state.meta : null;
 
   // Heaviest items per source, so hundreds of notices cannot hide mining, peat or species.
   const dots = useMemo(() => {
@@ -29,30 +33,41 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
 
   return (
     <>
-      {tree.state.status === 'ready' && showTrees ? (
-        <ImageOverlay url={overlayUrl(tree.state.meta)} bounds={tree.state.meta.bounds} opacity={0.9} interactive={false} />
-      ) : null}
+      {meta
+        ? meta.layers
+          ? SATELLITE_LAYERS.map((key, i) =>
+              layers[key] && meta.layers?.[key] ? (
+                <ImageOverlay key={key} url={resultImageUrl(meta, meta.layers[key]!)} bounds={meta.bounds} opacity={1} zIndex={10 + i} interactive={false} />
+              ) : null,
+            )
+          : layers.trees
+            ? // older result: one combined image, shown with the "Trees now" toggle
+              [<ImageOverlay key="legacy" url={resultImageUrl(meta, 'overlay.png')} bounds={meta.bounds} opacity={0.9} interactive={false} />]
+            : null
+        : null}
       <Circle
         center={[lat, lon]}
         radius={settings.radiusKm * 1000}
         pathOptions={{ color: '#ffffff', weight: 2, dashArray: '7 6', fillOpacity: 0 }}
         interactive={false}
       />
-      {dots.map((r, i) => (
-        <CircleMarker
-          key={i}
-          center={[r.item.lat, r.item.lon]}
-          radius={r.item.source === 'permit' || r.item.source === 'clearcut' ? 3.5 : 5.5}
-          pathOptions={{
-            color: '#fff',
-            weight: 1,
-            fillColor: COLOR[r.item.source],
-            fillOpacity: 0.85,
-          }}
-        >
-          <Tooltip>{`${r.item.label} · ${r.km.toFixed(1)} km`}</Tooltip>
-        </CircleMarker>
-      ))}
+      {layers.dots
+        ? dots.map((r, i) => (
+            <CircleMarker
+              key={i}
+              center={[r.item.lat, r.item.lon]}
+              radius={r.item.source === 'permit' || r.item.source === 'clearcut' ? 3.5 : 5.5}
+              pathOptions={{
+                color: '#fff',
+                weight: 1,
+                fillColor: COLOR[r.item.source],
+                fillOpacity: 0.85,
+              }}
+            >
+              <Tooltip>{`${r.item.label} · ${r.km.toFixed(1)} km`}</Tooltip>
+            </CircleMarker>
+          ))
+        : null}
     </>
   );
 }

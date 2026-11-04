@@ -17,7 +17,7 @@ interface Props {
  * and the radius and look-back controls stay pinned at the top instead of hiding below a popup's fold.
  */
 export function PermitPanel({ analysis, settings, onSettingsChange, onBack }: Props) {
-  const { focus, assessment, tree, showTrees, setShowTrees } = analysis;
+  const { focus, assessment, tree } = analysis;
   if (!focus) return null;
   const p = focus.properties;
   const felling = WORK_TYPE_LABELS[p.workCode as keyof typeof WORK_TYPE_LABELS]?.split(' (')[0];
@@ -83,7 +83,7 @@ export function PermitPanel({ analysis, settings, onSettingsChange, onBack }: Pr
           permitId={p.id}
           assessment={assessment}
           settings={settings}
-          treeCover={{ state: tree.state, analyze: tree.analyze, show: showTrees, onShowChange: setShowTrees }}
+          treeCover={{ state: tree.state, analyze: tree.analyze }}
         />
       </div>
     </div>

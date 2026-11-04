@@ -86,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
             if pid in RUNNING and not prog:
                 prog = {"state": "running", "percent": 1, "label": "Waiting for a free worker"}
             return self._json(200, prog or {"state": "none", "percent": 0, "label": ""})
-        m = re.fullmatch(r"/tree-cover/([A-Za-z0-9._-]{1,80})/(overlay\.png|meta\.json)", route)
+        m = re.fullmatch(r"/tree-cover/([A-Za-z0-9._-]{1,80})/(overlay\.png|meta\.json|notices\.json|layer_[a-z_]+\.png)", route)
         if m:
             path = os.path.join(OUT, m.group(1), m.group(2))
             if not os.path.isfile(path):

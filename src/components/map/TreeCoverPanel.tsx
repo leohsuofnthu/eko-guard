@@ -6,14 +6,12 @@ interface Props {
   state: TreeCoverState;
   onAnalyze: () => void;
   radiusKm: number;
-  show: boolean;
-  onShowChange: (show: boolean) => void;
 }
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 /** "Analyze tree cover" button, progress bar while the job runs, and the result at the chosen radius. */
-export function TreeCoverPanel({ state, onAnalyze, radiusKm, show, onShowChange }: Props) {
+export function TreeCoverPanel({ state, onAnalyze, radiusKm }: Props) {
   if (state.status === 'unavailable') return null;
 
   return (
@@ -53,22 +51,19 @@ export function TreeCoverPanel({ state, onAnalyze, radiusKm, show, onShowChange 
         </div>
       ) : null}
 
-      {state.status === 'ready' ? <Result state={state} radiusKm={radiusKm} show={show} onShowChange={onShowChange} /> : null}
+      {state.status === 'ready' ? <Result state={state} radiusKm={radiusKm} /> : null}
     </div>
   );
 }
 
-function Result({ state, radiusKm, show, onShowChange }: { state: Extract<TreeCoverState, { status: 'ready' }>; radiusKm: number; show: boolean; onShowChange: (s: boolean) => void }) {
+function Result({ state, radiusKm }: { state: Extract<TreeCoverState, { status: 'ready' }>; radiusKm: number }) {
   const { meta } = state;
   const s = meta.sharesByRadiusKm[String(radiusKm)] ?? meta.sharesByRadiusKm['5'];
   const trees = s.young + s.mature;
   const platform = meta.scene.platform ? ` (Sentinel-${meta.scene.platform.replace(/^sentinel-/, '').toUpperCase()})` : '';
   return (
     <div className="mt-1 space-y-1">
-      <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-gray-700">
-        <input type="checkbox" checked={show} onChange={(e) => onShowChange(e.target.checked)} className="accent-brand-600" />
-        Show on map
-      </label>
+      <p className="text-[10px] text-gray-500">Turn the colours on and off in the Layers box on the map.</p>
       <p className="text-[12px] font-semibold text-gray-800">
         {pct(s.open)} of the {Math.round(s.forestHa)} ha of forest within {radiusKm} km has no trees now
       </p>

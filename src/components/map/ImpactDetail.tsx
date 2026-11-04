@@ -110,8 +110,6 @@ interface Props {
   treeCover: {
     state: TreeCoverState;
     analyze: () => void;
-    show: boolean;
-    onShowChange: (show: boolean) => void;
   };
 }
 
@@ -151,8 +149,6 @@ export function ImpactDetail({ permitId, assessment, settings, treeCover }: Prop
           state={treeCover.state}
           onAnalyze={treeCover.analyze}
           radiusKm={settings.radiusKm}
-          show={treeCover.show}
-          onShowChange={treeCover.onShowChange}
         />
       </Section>
 

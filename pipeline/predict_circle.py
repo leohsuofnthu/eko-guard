@@ -17,6 +17,7 @@ import re
 import joblib
 import numpy as np
 import rasterio
+from scipy import ndimage
 from rasterio.transform import from_bounds as tf_from_bounds
 from rasterio.warp import Resampling, calculate_default_transform, reproject, transform as rtransform, transform_geom
 
@@ -79,6 +80,42 @@ def write_overlay(path: str, cls: np.ndarray, wd: tc.Window2D) -> list[list[floa
     return [[south, west], [north, east]]
 
 
+LAYER_COLORS = {
+    # Strong colours: the imagery underneath is dark forest, so a faint green disappears into it.
+    "trees": (70, 235, 100, 150),
+    "open_notice": (255, 140, 0, 240),   # open land inside a notice since 2018
+    "open_free": (255, 30, 60, 240),     # open land with no notice: older cuts, natural openings, or model errors
+    "outlines": (255, 240, 0, 255),      # outline of all notices since 2018, two pixels wide
+}
+
+
+def edge(m: np.ndarray) -> np.ndarray:
+    """One-pixel border of a boolean mask."""
+    inner = m.copy()
+    for ax in (0, 1):
+        inner &= np.roll(m, 1, ax) & np.roll(m, -1, ax)
+    return m & ~inner
+
+
+def write_mask_layers(out_dir: str, masks: dict[str, np.ndarray], wd: tc.Window2D) -> dict[str, str]:
+    """One transparent PNG per mask, all on the same lon/lat grid as overlay.png so the UI can toggle them separately."""
+    left, bottom, right, top = wd.bounds
+    dst_tf, w, h = calculate_default_transform(wd.crs, "EPSG:4326", wd.w, wd.h, left, bottom, right, top)
+    files = {}
+    for name, mask in masks.items():
+        out = np.zeros((h, w), np.uint8)
+        reproject(mask.astype(np.uint8), out, src_transform=wd.transform, src_crs=wd.crs, dst_transform=dst_tf, dst_crs="EPSG:4326", resampling=Resampling.nearest, src_nodata=255, dst_nodata=0)
+        rgba = np.zeros((4, h, w), np.uint8)
+        on = out == 1
+        for b in range(4):
+            rgba[b][on] = LAYER_COLORS[name][b]
+        fn = f"layer_{name}.png"
+        with rasterio.open(os.path.join(out_dir, fn), "w", driver="PNG", height=h, width=w, count=4, dtype="uint8") as d:
+            d.write(rgba)
+        files[name] = fn
+    return files
+
+
 def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: int | None, scene_id: str | None, model_path: str) -> dict:
     pid = safe_id(pid)
     os.makedirs(os.path.join(out_dir, pid), exist_ok=True)
@@ -132,6 +169,7 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
     image_date = item["properties"]["datetime"][:10]
     notice_stats: dict[str, dict] = {}
     pend = {k: np.zeros((wd.h, wd.w), bool) for k in ("final", "final_after", "thin")}
+    any_notice = np.zeros((wd.h, wd.w), bool)  # union of every valid and archived notice since 2018
     try:
         for kind, f in tc.fetch_notices(lon, lat, half_km):
             p = f["properties"]
@@ -142,6 +180,7 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
             if pw is None:
                 continue
             rs, cs, pm = pw
+            any_notice[rs, cs] |= pm
             usable = pm & ok[rs, cs]
             if int(usable.sum()) >= MIN_NOTICE_PX:
                 notice_stats[str(p.get("teatise_nr"))] = {"open": round(float((pred[rs, cs][usable] == 0).mean()), 3), "px": int(usable.sum())}
@@ -160,6 +199,16 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
     report(92, "Drawing the map")
     bounds = write_overlay(os.path.join(out_dir, pid, "overlay.png"), cls, wd)
     json.dump(notice_stats, open(os.path.join(out_dir, pid, "notices.json"), "w"))
+    layers: dict[str, str] = {}
+    try:  # separate toggleable layers; a failure here must not lose the rest of the result
+        layers = write_mask_layers(os.path.join(out_dir, pid), {
+            "trees": valid & (pred >= 1),
+            "open_notice": valid & (pred == 0) & any_notice,
+            "open_free": valid & (pred == 0) & ~any_notice,
+            "outlines": ndimage.binary_dilation(edge(any_notice)) & in_circle,
+        }, wd)
+    except Exception as e:
+        print("layer images failed:", e)
     n = max(int(valid.sum()), 1)
     # Shares for every radius the UI slider offers, so the popup can follow the slider without recomputing.
     d2 = (xs - cx) ** 2 + (ys - cy) ** 2
@@ -188,6 +237,7 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
         "model": {"version": bundle["version"], "calibrated": calibrated, "anchorPixels": {"tree": n_tree, "open": n_open}},
         "shares": {tc.CLASS_NAMES[k]: round(float((cls[valid] == k).sum()) / n, 4) for k in range(3)},
         "sharesByRadiusKm": by_radius,
+        "layers": layers,
         "forestMask": forest is not None,
         "forestHa": round(float(valid.sum()) / 100, 1),
         "coverage": round(float((in_circle & ok).sum() / max(in_circle.sum(), 1)), 3),
