@@ -26,14 +26,15 @@
   --color-fog-100: #eef2f0;
   --color-fog-200: #dfe6e3;
   --color-fog-300: #c6d1cc;
-  --color-fog-400: #9aaaa3;
-  --color-fog-500: #74847d;
-  --color-fog-600: #556660;
-  --color-fog-700: #3d4a45;
-  --color-fog-800: #27312d;
+  /* 400 and up are text greys: each is at least 4.5:1 on white (WCAG AA for small text); 200 and 300 are for borders. */
+  --color-fog-400: #66756f;
+  --color-fog-500: #56655f;
+  --color-fog-600: #46554f;
+  --color-fog-700: #35423d;
+  --color-fog-800: #222c28;
   --color-fog-900: #161d1a;
 
-  --color-ember: #d8472b;
+  --color-ember: #c23b21;
   --color-sun: #e8a33d;
   --color-sage: #6e9a84;
 
