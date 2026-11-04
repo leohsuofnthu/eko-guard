@@ -104,7 +104,7 @@ python pipeline/baseline.py --n 140 --workers 5 --work /tmp/base --out baseline_
 npx tsx scripts/buildWeightedBaseline.ts /tmp/base weighted_baseline.json
 ```
 
-Paste `open` and `matureOfCircle` from `baseline_observed.json` into `OBSERVED_BASELINE`, `unweightedOnTheSameStands` from `weighted_baseline.json` into `NATIONAL_BASELINE` (notices against notices, used when there is no satellite result) and `deciles` into `WEIGHTED_BASELINE` (used when there is one). All three live in `src/config/nationalBaseline.ts`.
+Add `imageryYear` (the year of the satellite images the run used) to each. The panel only ranks a scene against a baseline of its own year, because the same ground reads several points differently from one year's imagery to the next: Haanja gave 17.5 % open on a 2025 scene and 9.3 % on a 2026 scene, so rebuild the baselines every summer. Paste `open` and `matureOfCircle` from `baseline_observed.json` into `OBSERVED_BASELINE`, `unweightedOnTheSameStands` from `weighted_baseline.json` into `NATIONAL_BASELINE` (notices against notices, used when there is no satellite result) and `deciles` into `WEIGHTED_BASELINE` (used when there is one). All three live in `src/config/nationalBaseline.ts`.
 
 **Cheap deployment.** The front end stays on Vercel. The job server runs from `pipeline/Dockerfile` on Fly.io (`fly.toml`: 2 GB machine that stops when idle, results on a small volume; roughly $0–5 a month). The queue is capped and each visitor gets 6 new analyses an hour (`MAX_QUEUE`, `MAX_JOBS_PER_IP_HOUR`). Then set `VITE_TREECOVER_API` to the Fly URL in Vercel. Without that variable the button is hidden in production. Not yet build-tested in Docker.
 

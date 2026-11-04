@@ -282,7 +282,9 @@ export interface SatelliteReading {
 function readSatellite(tree: TreeCoverMeta, radiusKm: number): SatelliteReading | null {
   const s = tree.sharesByRadiusKm[String(radiusKm)] ?? tree.sharesByRadiusKm['5'];
   if (!s || s.matureOfCircle == null) return null; // results from before this field existed
-  const b = OBSERVED_BASELINE;
+  // The same ground reads several points differently from one year's imagery to the next (new satellite processing),
+  // so a scene is only ranked against a baseline measured on imagery from its own year.
+  const b = OBSERVED_BASELINE && OBSERVED_BASELINE.imageryYear === Number(tree.scene.date.slice(0, 4)) ? OBSERVED_BASELINE : null;
   return {
     imageDate: tree.scene.date,
     openShare: s.open,

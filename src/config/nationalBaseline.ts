@@ -9,6 +9,8 @@
 export interface NationalBaseline {
   sampleSize: number;
   generated: string;
+  /** Only for baselines that use satellite results: the imagery year they were built on. */
+  imageryYear?: number;
   radiiKm: number[];
   windowsYears: number[];
   deciles: Record<string, number[]>;
@@ -48,6 +50,8 @@ export const NATIONAL_BASELINE: NationalBaseline | null = {
 export interface ObservedBaseline {
   sampleSize: number;
   generated: string;
+  /** Year of the satellite images the samples were measured on. A scene from another year is not compared with it. */
+  imageryYear: number;
   radiiKm: number[];
   open: Record<string, number[]>;
   matureOfCircle: Record<string, number[]>;

@@ -28,7 +28,11 @@ export function useFocusAnalysis(focus: PermitFeature | null, settings: ImpactSe
     const ready = tree.state.status === 'ready' ? tree.state : null;
     // Old final-felling notices that still stand under trees count for less, but only when a baseline built the same
     // way exists; otherwise the percentile would compare a re-weighted score with an unweighted baseline.
-    const weighted = ready != null && WEIGHTED_BASELINE != null && Object.keys(ready.notices).length > 0;
+    const weighted =
+      ready != null &&
+      WEIGHTED_BASELINE != null &&
+      WEIGHTED_BASELINE.imageryYear === Number(ready.meta.scene.date.slice(0, 4)) &&
+      Object.keys(ready.notices).length > 0;
     const items = weighted ? applyNoticeTreeWeights(pressure.data.items, ready.notices, ready.meta.scene.date) : pressure.data.items;
     const impact = computeAccumulatedImpact(focus, items, settings);
     return assessImpact(focus, impact, settings, pressure.data, ready?.meta ?? null, weighted);
