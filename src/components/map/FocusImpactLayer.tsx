@@ -37,7 +37,7 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
         ? meta.layers
           ? SATELLITE_LAYERS.map((key, i) =>
               layers[key] && meta.layers?.[key] ? (
-                <ImageOverlay key={key} url={resultImageUrl(meta, meta.layers[key]!)} bounds={meta.bounds} opacity={1} zIndex={10 + i} interactive={false} />
+                <ImageOverlay key={key} url={resultImageUrl(meta, meta.layers[key]!)} bounds={meta.bounds} opacity={1} zIndex={10 + i} interactive={false} className="layer-fade" />
               ) : null,
             )
           : layers.trees

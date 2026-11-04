@@ -40,9 +40,13 @@ export const BASEMAPS: Basemap[] = [
 
 export const DEFAULT_BASEMAP: BasemapId = 'esri';
 
-/** Light text on dark imagery; the earlier dark-on-light labels were hard to read on satellite. */
-export const LABELS_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}{r}.png';
-export const LABELS_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OSM</a> © <a href="https://carto.com/attributions">CARTO</a>';
+/**
+ * Place names and borders over the imagery. Carto's free label tiles (voyager and dark) now return an
+ * "API key required" watermark instead of labels (checked 2026-11-04), so labels come from Esri's reference layer,
+ * which is drawn for use over imagery. Same terms caveat as the Esri imagery above.
+ */
+export const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places_Alternate/MapServer/tile/{z}/{y}/{x}';
+export const LABELS_ATTRIBUTION = 'Labels © Esri';
 
 /** Layers drawn over the imagery for the selected permit. The first four come from the satellite check. */
 export type OverlayKey = 'trees' | 'open_notice' | 'open_free' | 'outlines' | 'dots';

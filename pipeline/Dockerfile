@@ -1,4 +1,4 @@
-# Tree-cover job server. Build from the repo root:  docker build -f pipeline/Dockerfile -t eko-tree .
+# Tree-cover job server. Build from the repo root:  docker build -f pipeline/Dockerfile -t cumulus-tree .
 FROM python:3.12-slim
 WORKDIR /app
 COPY pipeline/requirements.txt .

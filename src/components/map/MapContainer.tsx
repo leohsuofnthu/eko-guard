@@ -137,7 +137,7 @@ export function MapView({
     : [];
 
   return (
-    <div className="relative min-h-0 flex-1 bg-gray-100">
+    <div className="relative min-h-0 flex-1 bg-fog-100">
       <LeafletMap
         key={`${regionKey}-${mode}`}
         center={isOverview ? estonia.center : mapCenter}
@@ -165,10 +165,9 @@ export function MapView({
         <TileLayer
           url={LABELS_URL}
           attribution={LABELS_ATTRIBUTION}
-          subdomains="abcd"
           pane="overlayPane"
-          opacity={0.9}
-          maxNativeZoom={19}
+          opacity={0.95}
+          maxNativeZoom={18}
           maxZoom={20}
         />
 
@@ -202,29 +201,29 @@ export function MapView({
 
       {(loading || progress) && (
         <div className="absolute inset-0 z-[480] flex items-center justify-center bg-black/35 p-4 backdrop-blur-[1px]">
-          <div className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl border border-fog-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center gap-3">
               <Loader2 className="h-6 w-6 shrink-0 animate-spin text-brand-600" />
               <div className="min-w-0">
-                <p className="text-sm font-bold text-gray-900">
+                <p className="text-sm font-bold text-fog-900">
                   {loading ? 'Loading spatial data' : 'Enriching map'}
                 </p>
-                <p className="mt-0.5 truncate text-xs text-gray-600">
+                <p className="mt-0.5 truncate text-xs text-fog-600">
                   {progress?.label ??
                     (loading ? 'Fetching permits…' : 'Loading habitats & conflicts…')}
                 </p>
               </div>
             </div>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-100">
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-fog-100">
               <div
                 className="h-full rounded-full bg-brand-600 transition-[width] duration-300 ease-out"
                 style={{ width: `${Math.max(progress?.percent ?? (loading ? 12 : 55), 4)}%` }}
               />
             </div>
-            <p className="mt-2 text-right text-[11px] font-medium tabular-nums text-gray-500">
+            <p className="mt-2 text-right text-[11px] font-medium tabular-nums text-fog-500">
               {Math.round(progress?.percent ?? (loading ? 12 : 55))}%
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
+            <p className="mt-1 text-[11px] leading-relaxed text-fog-500">
               {regionLabel.includes('Estonia')
                 ? 'National load can take up to a minute — hang tight.'
                 : 'Fetching live WFS permits and habitats…'}
@@ -235,9 +234,9 @@ export function MapView({
 
       <div className="absolute left-12 top-2 z-[450] flex flex-wrap items-center gap-1.5">
         {isOverview ? (
-          <div className="rounded-md border border-gray-200 bg-white/95 px-2 py-1 text-[11px] shadow-sm backdrop-blur-sm">
-            <span className="font-semibold text-gray-800">Overview</span>
-            <span className="text-gray-500">
+          <div className="rounded-md border border-fog-200 bg-white/95 px-2 py-1 text-[11px] shadow-sm backdrop-blur-sm">
+            <span className="font-semibold text-fog-800">Overview</span>
+            <span className="text-fog-500">
               {hasHeat ? ' · click a hot zone' : ' · no permits'}
             </span>
           </div>
@@ -248,7 +247,7 @@ export function MapView({
               onSelectCluster(null);
               onModeChange('overview');
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-gray-800 shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-1 rounded-md border border-fog-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-fog-800 shadow-sm hover:bg-white"
           >
             <ArrowLeft className="h-3 w-3" />
             Overview
@@ -271,7 +270,7 @@ export function MapView({
             onSelectCluster(null);
             setResetToken((t) => t + 1);
           }}
-          className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-gray-800 shadow-sm hover:bg-white"
+          className="inline-flex items-center gap-1 rounded-md border border-fog-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-fog-800 shadow-sm hover:bg-white"
         >
           <LocateFixed className="h-3 w-3" />
           Reset view

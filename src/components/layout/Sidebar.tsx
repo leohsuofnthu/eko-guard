@@ -4,11 +4,11 @@ import {
   BellOff,
   CheckCircle2,
   ChevronDown,
-  Leaf,
   Loader2,
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { CumulusMark } from '../brand/CumulusMark';
 import {
   DATE_WINDOWS,
   REGION_PRESETS,
@@ -204,12 +204,18 @@ export function Sidebar({
           ? 'live'
           : 'idle';
   return (
-    <aside className="relative z-20 flex h-full w-56 shrink-0 flex-col bg-brand-900 text-white">
-      <div className="flex items-center gap-2 border-b border-brand-700 px-3 py-2.5">
-        <Leaf className="h-5 w-5 text-brand-500" />
-        <h1 className="text-sm font-bold tracking-wide">EKO-Guard</h1>
+    <aside className="relative z-20 flex h-full w-60 shrink-0 flex-col bg-gradient-to-b from-brand-900 via-brand-900 to-brand-950 text-white shadow-[4px_0_24px_-12px_rgb(6_34_25/0.6)]">
+      <div className="flex items-center gap-2.5 border-b border-white/10 px-3.5 py-3">
+        <CumulusMark size={32} className="shrink-0 drop-shadow-[0_6px_14px_rgb(0_0_0/0.35)]" />
+        <div className="min-w-0 leading-tight">
+          <h1 className="font-display text-[19px] font-medium tracking-tight">Cumulus</h1>
+          <p className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-brand-300">Impact atlas</p>
+        </div>
         {conflictCount > 0 ? (
-          <span className="ml-auto rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold">
+          <span
+            className="ml-auto rounded-full bg-ember px-1.5 py-0.5 text-[10px] font-bold tabular-nums shadow-sm"
+            title={`${conflictCount} permits near protected habitat`}
+          >
             {conflictCount}
           </span>
         ) : null}

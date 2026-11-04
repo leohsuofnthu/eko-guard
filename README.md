@@ -1,8 +1,12 @@
-# EKO-Guard
+# Cumulus
 
-**Spot logging permits near protected nature, then see what else is happening around them.**
+**What gathers around every forest felling permit in Estonia: nearby cutting, mining, peat, protected species and what the satellite sees now.**
+
+*Formerly EKO-Guard. The live demo and GitHub addresses below still use the old name until they are moved.*
 
 [Live demo](https://eko-guard-live.vercel.app) · [GitHub](https://github.com/leohsuofnthu/eko-guard)
+
+Design: "Spruce & Fog" palette and tokens in `src/index.css`, brand pieces in `src/components/brand/` (mark, animated intro), motion switches off for visitors who prefer reduced motion. Saved settings keep their old browser-storage keys (`eko-guard-*`) so nobody loses them.
 
 ## What you do
 

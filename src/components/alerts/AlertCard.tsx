@@ -22,22 +22,26 @@ export function AlertCard({ alert, selected = false, onFocus }: AlertCardProps) 
       type="button"
       onClick={() => onFocus(alert.id)}
       aria-pressed={selected}
-      className={`flex w-full items-center gap-1.5 rounded-lg border p-2.5 text-left transition-colors ${
+      className={`group relative flex w-full items-center gap-2 overflow-hidden rounded-xl border py-2.5 pl-3.5 pr-3 text-left transition-all duration-200 ${
         selected
-          ? 'border-brand-600 bg-brand-50/60 ring-1 ring-brand-500/40'
-          : 'border-gray-200 bg-white hover:border-gray-300'
+          ? 'border-brand-500 bg-brand-50 shadow-card'
+          : 'border-fog-200 bg-white hover:-translate-y-px hover:border-fog-300 hover:shadow-card'
       }`}
     >
+      <span
+        aria-hidden
+        className={`absolute inset-y-0 left-0 w-1 transition-colors ${isCritical ? 'bg-ember' : 'bg-brand-300'}`}
+      />
       {isCritical ? (
-        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-500" />
+        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-ember" />
       ) : (
-        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-sage" />
       )}
-      <span className="min-w-0 flex-1 truncate text-xs font-semibold text-gray-900">
+      <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-fog-800">
         {isCritical ? `Near ${place}` : 'No habitat overlap'}
       </span>
       {alert.area ? (
-        <span className="shrink-0 text-[11px] tabular-nums text-gray-500">{alert.area}</span>
+        <span className="shrink-0 rounded-full bg-fog-100 px-1.5 py-0.5 text-[10.5px] font-medium tabular-nums text-fog-600">{alert.area}</span>
       ) : null}
     </button>
   );

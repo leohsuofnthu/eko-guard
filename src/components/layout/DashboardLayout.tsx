@@ -42,7 +42,7 @@ export function DashboardLayout({
   onRefresh,
 }: DashboardLayoutProps) {
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-800">
+    <div className="flex h-screen overflow-hidden bg-fog-50 font-sans text-fog-800">
       <Sidebar
         sources={sources}
         conflictCount={conflictCount}

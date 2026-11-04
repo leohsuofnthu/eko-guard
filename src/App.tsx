@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { AlertPanel } from './components/alerts/AlertPanel';
 import { PermitPanel } from './components/alerts/PermitPanel';
+import { Intro, introAlreadySeen } from './components/brand/Intro';
 import { useFocusAnalysis } from './hooks/useFocusAnalysis';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { MapView, type MapMode } from './components/map/MapContainer';
@@ -45,6 +46,7 @@ export default function App() {
   const [focusToken, setFocusToken] = useState(0);
   const [mapMode, setMapMode] = useState<MapMode>('overview');
   const [activeCluster, setActiveCluster] = useState<HeatCluster | null>(null);
+  const [introDone, setIntroDone] = useState(introAlreadySeen);
 
   const setWatch = (patch: Partial<WatchSettings>) => {
     setWatchState((prev) => {
@@ -150,6 +152,8 @@ export default function App() {
   }, [query.regionId]);
 
   return (
+    <>
+    {introDone ? null : <Intro onDone={() => setIntroDone(true)} />}
     <DashboardLayout
       sources={sources}
       conflictCount={criticalAlerts.length}
@@ -168,7 +172,7 @@ export default function App() {
     >
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {error && !filtered ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-gray-100 px-6 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-fog-100 px-6 text-center">
             <p className="text-red-600">Failed to load spatial data: {error}</p>
             <button
               type="button"
@@ -222,5 +226,6 @@ export default function App() {
         )}
       </div>
     </DashboardLayout>
+    </>
   );
 }

@@ -1,17 +1,18 @@
 import { ChevronRight, Loader2 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import { PRESSURE_SOURCES, type ImpactSettings, type Tier } from '../../config/accumulatedImpact';
 import type { Assessment } from '../../services/accumulatedImpact';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
 import type { TreeCoverState } from '../../services/treeCover';
+import { CountUp } from '../ui/CountUp';
 import { TreeCoverPanel } from './TreeCoverPanel';
 
 const TIER_STYLE: Record<Tier | 'none', string> = {
-  high: 'bg-red-100 text-red-700 border-red-200',
-  medium: 'bg-amber-100 text-amber-800 border-amber-200',
-  low: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-  none: 'bg-gray-100 text-gray-600 border-gray-200',
+  high: 'bg-[#fdece8] text-[#9c2d17] border-[#f4c7bb]',
+  medium: 'bg-[#fdf3e0] text-[#80540a] border-[#f1d9a4]',
+  low: 'bg-brand-50 text-brand-800 border-brand-200',
+  none: 'bg-fog-100 text-fog-600 border-fog-200',
 };
 
 const TIER_LABEL: Record<Tier | 'none', string> = {
@@ -30,6 +31,8 @@ const PRESSURE_LABEL: Record<Tier, string> = {
   low: 'Typical',
 };
 
+const step = (i: number) => ({ '--i': i }) as CSSProperties;
+
 function Chip({
   label,
   tier,
@@ -41,21 +44,21 @@ function Chip({
   tier: Tier | 'none';
   text?: string;
   style?: string;
-  note?: string;
+  note?: ReactNode;
 }) {
   return (
-    <div className={`flex-1 rounded-md border px-2.5 py-2 ${style ?? TIER_STYLE[tier]}`}>
-      <p className="text-[10px] font-medium uppercase tracking-wide opacity-70">{label}</p>
-      <p className="text-base font-bold leading-tight">{text ?? TIER_LABEL[tier]}</p>
-      {note ? <p className="mt-1 text-[10px] leading-snug opacity-80">{note}</p> : null}
+    <div className={`flex-1 rounded-xl border px-3 py-2.5 ${style ?? TIER_STYLE[tier]}`}>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] opacity-70">{label}</p>
+      <p className="mt-0.5 font-display text-[22px] font-medium leading-tight tracking-tight">{text ?? TIER_LABEL[tier]}</p>
+      {note ? <p className="mt-1.5 text-[10.5px] leading-snug opacity-80">{note}</p> : null}
     </div>
   );
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-gray-100 px-3 py-3">
-      <h4 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-gray-500">{title}</h4>
+    <section className="border-t border-fog-200/70 px-4 py-3.5">
+      <h4 className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fog-500">{title}</h4>
       {children}
     </section>
   );
@@ -65,19 +68,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Disclosure({ title, hint, onOpen, children }: { title: string; hint: string; onOpen?: () => void; children: ReactNode }) {
   return (
     <details
-      className="group border-t border-gray-100"
+      className="group border-t border-fog-200/70"
       onToggle={(e) => {
         if ((e.currentTarget as HTMLDetailsElement).open) onOpen?.();
       }}
     >
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-3 hover:bg-gray-50">
-        <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-90" />
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3.5 transition-colors hover:bg-fog-100/70">
+        <ChevronRight className="h-4 w-4 shrink-0 text-fog-400 transition-transform duration-300 group-open:rotate-90" />
         <span className="min-w-0">
-          <span className="block text-[12px] font-bold text-gray-800">{title}</span>
-          <span className="block text-[10px] text-gray-500">{hint}</span>
+          <span className="block text-[12.5px] font-semibold text-fog-800">{title}</span>
+          <span className="block text-[10.5px] text-fog-500">{hint}</span>
         </span>
       </summary>
-      <div className="px-3 pb-3 pl-9">{children}</div>
+      <div className="px-4 pb-4 pl-[42px]">{children}</div>
     </details>
   );
 }
@@ -95,7 +98,7 @@ function DecisionReason({ permitId }: { permitId: string }) {
         }
       }}
     >
-      <p className="max-h-48 overflow-y-auto whitespace-pre-wrap text-[11px] leading-relaxed text-gray-600">
+      <p className="max-h-48 overflow-y-auto whitespace-pre-wrap text-[11.5px] leading-relaxed text-fog-600">
         {state === 'idle' || state === 'loading' ? 'Loading…' : (state.text ?? 'No reason published for this notice.')}
       </p>
     </Disclosure>
@@ -115,76 +118,81 @@ interface Props {
 
 /** Body of the permit side panel: verdict first, then the satellite check, evidence, and the fine print. */
 export function ImpactDetail({ permitId, assessment, settings, treeCover }: Props) {
+  const pct = (n: number | null | undefined) => (n == null ? null : <CountUp value={n} />);
   return (
-    <div className="text-gray-800">
+    <div className="text-fog-800">
       {!assessment ? (
-        <div className="flex items-center gap-2 px-3 py-4 text-xs text-gray-500">
+        <div className="flex items-center gap-2 px-4 py-5 text-xs text-fog-500">
           <Loader2 className="h-4 w-4 animate-spin text-brand-600" />
           Checking what else is nearby…
         </div>
       ) : (
-        <div className="space-y-2.5 px-3 py-3">
-          <div className="flex gap-2">
+        <div className="rise space-y-3 px-4 py-4" style={step(0)}>
+          <div className="flex gap-2.5">
             <Chip
               label="Pressure around"
               tier={assessment.pressure}
               text={PRESSURE_LABEL[assessment.pressure]}
               style={assessment.pressure === 'low' ? TIER_STYLE.none : undefined}
               note={
-                assessment.pressurePercentile == null
-                  ? undefined
-                  : assessment.pressureBasis === 'notices+satellite'
-                    ? `Busier than ${assessment.pressurePercentile}% of Estonian forest (notices ${assessment.noticePercentile}%, satellite ${assessment.satellite?.openPercentile}%)`
-                    : `Busier than ${assessment.pressurePercentile}% of Estonian forest, from notices only`
+                assessment.pressurePercentile == null ? undefined : assessment.pressureBasis === 'notices+satellite' ? (
+                  <>
+                    Busier than {pct(assessment.pressurePercentile)}% of Estonian forest (notices {pct(assessment.noticePercentile)}%, satellite{' '}
+                    {pct(assessment.satellite?.openPercentile)}%)
+                  </>
+                ) : (
+                  <>Busier than {pct(assessment.pressurePercentile)}% of Estonian forest, from notices only</>
+                )
               }
             />
             <Chip label="Sensitivity" tier={assessment.sensitivity} />
           </div>
-          <p className="rounded-md bg-gray-50 px-2.5 py-2 text-xs font-medium leading-snug">{assessment.action}</p>
+          <p className="rounded-xl bg-fog-100 px-3 py-2.5 text-[12.5px] font-medium leading-snug text-fog-800">{assessment.action}</p>
         </div>
       )}
 
-      <Section title="Satellite check">
-        <TreeCoverPanel
-          state={treeCover.state}
-          onAnalyze={treeCover.analyze}
-          radiusKm={settings.radiusKm}
-        />
-      </Section>
-
-      {assessment ? (
-        <Section title={`Evidence within ${settings.radiusKm} km`}>
-          <ul className="space-y-1.5 text-[11px] text-gray-700">
-            {assessment.sensitivityReasons.map((r) => (
-              <li key={r} className="flex gap-1.5">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-800" />
-                {r}
-              </li>
-            ))}
-            {assessment.facts.map((f) => (
-              <li key={f.source} className="flex gap-1.5" title={PRESSURE_SOURCES.find((s) => s.id === f.source)?.provenance}>
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: COLOR[f.source] }} />
-                {f.text}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[10px] text-gray-400">Hover a line for where the data comes from. Dots on the map match these colours.</p>
+      <div className="rise" style={step(1)}>
+        <Section title="Satellite check">
+          <TreeCoverPanel state={treeCover.state} onAnalyze={treeCover.analyze} radiusKm={settings.radiusKm} />
         </Section>
-      ) : null}
-
-      <DecisionReason permitId={permitId} />
+      </div>
 
       {assessment ? (
-        <Disclosure title="What this screen cannot see" hint={`${assessment.gaps.length} blind spots`}>
-          <ul className="list-disc space-y-1 pl-4 text-[11px] leading-snug text-gray-600">
-            {assessment.gaps.map((g) => (
-              <li key={g}>{g}</li>
-            ))}
-          </ul>
-        </Disclosure>
+        <div className="rise" style={step(2)}>
+          <Section title={`Evidence within ${settings.radiusKm} km`}>
+            <ul className="space-y-2 text-[11.5px] leading-snug text-fog-700">
+              {assessment.sensitivityReasons.map((r) => (
+                <li key={r} className="flex gap-2">
+                  <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-fog-800" />
+                  {r}
+                </li>
+              ))}
+              {assessment.facts.map((f) => (
+                <li key={f.source} className="flex gap-2" title={PRESSURE_SOURCES.find((s) => s.id === f.source)?.provenance}>
+                  <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: COLOR[f.source] }} />
+                  {f.text}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2.5 text-[10.5px] text-fog-400">Hover a line for where the data comes from. Dots on the map match these colours.</p>
+          </Section>
+        </div>
       ) : null}
 
-      <p className="border-t border-gray-100 px-3 py-3 text-[10px] leading-snug text-gray-400">
+      <div className="rise" style={step(3)}>
+        <DecisionReason permitId={permitId} />
+        {assessment ? (
+          <Disclosure title="What this screen cannot see" hint={`${assessment.gaps.length} blind spots`}>
+            <ul className="list-disc space-y-1 pl-4 text-[11.5px] leading-snug text-fog-600">
+              {assessment.gaps.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ul>
+          </Disclosure>
+        ) : null}
+      </div>
+
+      <p className="border-t border-fog-200/70 px-4 py-4 text-[10.5px] leading-snug text-fog-400">
         Screening aid, not a legal finding. Tiers use uncalibrated rules (see README).
       </p>
     </div>

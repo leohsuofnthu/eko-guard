@@ -1,6 +1,6 @@
 # Fly.io config for the tree-cover job server (the front end stays on Vercel).
 # Idle machines stop themselves, so cost is close to zero when nobody clicks "Analyze".
-app = "eko-guard-tree"
+app = "cumulus-tree"
 primary_region = "arn" # Stockholm, closest to Estonia
 
 [build]
