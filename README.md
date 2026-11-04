@@ -14,12 +14,12 @@ Cumulus is a screening aid for people who watch forest felling notices (for exam
 | Area | State |
 | --- | --- |
 | Live permits, habitat overlap, queue, permit panel, layers, basemaps, responsive layout | Working |
-| Pressure and Sensitivity tiers from records (notices, clearcuts, mining, peat, species) | Working, compared with an older baseline of 167 random forest stands (see below) |
+| Pressure and Sensitivity tiers from records (notices, clearcuts, mining, peat, species) | Working, compared with a baseline of 63 other felling notices (see Baselines) |
 | Satellite check (on request) | Working. Backend deployed on Fly (`cumulus-tree.fly.dev`, tested end to end); the front end only shows the button when `VITE_TREECOVER_API` is set |
-| Satellite-aware tiers, per-notice weighting, pending-area facts | Code is in, **switched off** until the baselines in `src/config/nationalBaseline.ts` are filled (`OBSERVED_BASELINE`, `WEIGHTED_BASELINE` are `null`) |
-| Baseline of other felling notices | Sampler and builder written; a run is in progress, nothing committed yet. `NATIONAL_BASELINE` is still random forest stands, which makes every notice look busy |
+| Satellite-aware tiers, per-notice weighting, pending-area facts | Working for scenes from summer **2026** (the year the baselines were measured); other years fall back to records only. Seen end to end on one Haanja permit; not validated |
+| Baselines | 63 random valid notices, measured on 2026-06-29 to 2026-08-27 scenes. Small: the 90th percentile rests on about six circles |
 | Validation | Satellite model: 20 hand-inspected patches in one region. Tiers: none against contested notices |
-| Production deploy of this version | Not done. The live demo still runs the old build |
+| Production | The live demo runs this version. The satellite button is hidden there until `VITE_TREECOVER_API` is set in Vercel |
 
 ## Using it
 
@@ -78,16 +78,15 @@ pressure score = 100 × (1 − Π (1 − per source / 100))   (noisy-or: any sou
 
 The score is placed against a **baseline** and turned into a tier: **Highest** if busier than 90 % of the baseline, **Above typical** if busier than 60 %, otherwise **Typical**. With no baseline it falls back to fixed cut-offs of 25 and 50.
 
-- **Today** the baseline is `NATIONAL_BASELINE`: 167 random forest stands (sampled 2026-10-28). Notices sit where cutting is approved, so this makes most notices look busier than "typical forest".
-- **The intended baseline** is other valid felling notices (random, 3 km apart, each leaving itself out), built by the scripts below. Until it is filled in, read the tier as "busy compared with forest in general", not "busy compared with other permits".
+- **The baseline** is `NATIONAL_BASELINE`: 63 valid felling notices drawn at random (at least 3 km apart), each scored with the same code and leaving itself out. It replaces an earlier baseline of 167 random forest stands. Measured, the two are close (median score 48 against 49 at 3 km and 10 years), so the worry that notices would all look busy against random forest was small in practice; the notice baseline is still the right comparison group.
 - The radius (0.5–5 km) and look-back (1–15 years) recalculate instantly; a larger radius may fetch more data first. Notice data starts in 2018, so a 10- or 15-year look-back sees at most about eight years of notices. Clearcuts end in 2016.
 
-### Satellite-aware tiers (off until baselines exist)
+### Satellite-aware tiers
 
 - **Pressure** becomes the average of two percentiles: records (above) and the share of forest that is open now. Without a satellite result it stays records-only and the panel says so.
 - **Old final-felling notices** (LR, AR, VR, TR; older than 18 months at the image date) count for 30–100 % depending on how much of their polygon is open on the image: still under trees means regrown or never cut. Fresh notices and thinning notices (HR, RR) are not adjusted, because a fresh notice is about to be cut. On Haanja, final-felling notices from 2018–2023 are about 40 % open now and thinning notices 5–10 %, so the signal is real, but only about half of old notices can be told apart because the model cannot see young regrowth.
 - **Pending area**: valid final-felling notices whose land still has trees, with the part approved after the image date (cannot be cut yet) and a potential total (open now + pending). On the Haanja test circle this was about 2 % of the forest, so potential pressure was only a couple of points above the present one.
-- A scene is only ranked against a baseline of **its own imagery year** (`imageryYear`), because the same ground reads several points differently from one year's imagery to the next (see below).
+- A scene is only ranked against a baseline of **its own imagery year** (`imageryYear`, 2026 today; other years fall back to records only), because the same ground reads several points differently from one year's imagery to the next (see below).
 
 ## Satellite check
 
@@ -146,7 +145,9 @@ Add `imageryYear` to each, then paste into `src/config/nationalBaseline.ts`:
 | `weighted_baseline.json` → `unweightedOnTheSameStands` | `NATIONAL_BASELINE` | Records-only tier (notices against notices) |
 | `weighted_baseline.json` → `deciles` | `WEIGHTED_BASELINE` | Tier when notices are re-weighted by what the satellite sees |
 
-Rebuild when the model, the weights, the layers or the imagery year change. With 60 circles the 90th percentile rests on about six points, so more is better.
+Rebuild when the model, the weights, the layers or the imagery year change (every summer for the satellite ones).
+
+**In use now** (63 circles, `imageryYear` 2026): the share of forest that is open at 3 km has a median of about 13 % and a 90th percentile of about 19 %; mature forest is about 37 % of the circle at the median (10th percentile about 25 %); valid final-felling notices still under trees are about 2 % of the forest at the median. With 63 circles the 90th percentile rests on about six points, so more circles would make the tier boundaries steadier. A first attempt used per-scene calibration and was thrown away; its most extreme circles read 80 % open.
 
 ## Data sources and terms
 
@@ -223,12 +224,13 @@ There is no automated test suite. Changes so far were checked by type-checking, 
 
 ## Known limitations and next steps
 
-- Fill the baselines (above), then switch the satellite-aware tiers on and replace `NATIONAL_BASELINE` with notices against notices.
+- More baseline circles (63 today), and a rebuild each summer.
 - Validate: compare the tiers with notices your team actually challenged, and check the satellite against a few hundred hand-labelled cuts across years and regions.
 - Young-forest class (retrain or drop), notice weighting for regrowth.
 - The queue ranks by deadline and habitat overlap only; bird records, pressure and the satellite refine a permit once it is opened.
 - Notice layers are capped per request (the panel says when a load is partial); a dense 5 km box can hit the archive cap.
 - Distances use bounding boxes, not polygon edges, and a notice counts whole even if only its edge is inside the radius.
 - Not built in Docker locally; the Fly build is the only one that has run.
+- Enable the satellite button in production: set `VITE_TREECOVER_API` in Vercel and redeploy.
 - Rename the repository, the Vercel project and the live demo address from EKO-Guard to Cumulus.
 - A summary of the situation written by an AI model (needs a backend to keep the API key).
