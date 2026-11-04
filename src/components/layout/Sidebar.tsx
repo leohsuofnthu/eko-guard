@@ -51,18 +51,18 @@ const REGION_OPTIONS = Object.values(REGION_PRESETS);
 
 function StatusIcon({ status }: { status: ApiSourceStatus }) {
   if (status === 'idle') {
-    return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-brand-100/50" />;
+    return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-fog-400" />;
   }
   if (status === 'loading') {
-    return <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-100" />;
+    return <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-fog-500" />;
   }
   if (status === 'live') {
-    return <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-400" />;
+    return <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-500" />;
   }
   if (status === 'fallback') {
-    return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" />;
+    return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-sun" />;
   }
-  return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-400" />;
+  return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-ember" />;
 }
 
 function statusLabel(status: ApiSourceStatus): string {
@@ -117,13 +117,13 @@ function RegionPicker({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 rounded-md border border-brand-700 bg-brand-800 px-2 py-1.5 text-left text-xs text-white outline-none hover:border-brand-500 focus:border-brand-500"
+        className="flex w-full items-center justify-between gap-2 rounded-lg border border-fog-300 bg-white px-2.5 py-2 text-left text-xs text-fog-900 shadow-sm outline-none hover:border-brand-400 focus:border-brand-500"
       >
         <span className="min-w-0 truncate">
           <span className="font-medium">{current.label}</span>
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-brand-100 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`h-3.5 w-3.5 shrink-0 text-fog-500 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
       {open ? (
@@ -131,7 +131,7 @@ function RegionPicker({
           id={listId}
           role="listbox"
           aria-label="Monitor area"
-          className="mt-1 max-h-48 overflow-y-auto rounded-md border border-brand-600 bg-brand-900 py-1 shadow-lg"
+          className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-fog-200 bg-white py-1 shadow-float"
         >
           {REGION_OPTIONS.map((r) => {
             const selected = r.id === regionId;
@@ -145,12 +145,12 @@ function RegionPicker({
                   }}
                   className={`flex w-full flex-col px-2.5 py-1.5 text-left text-xs transition-colors ${
                     selected
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-brand-900 text-white hover:bg-brand-800'
+                      ? 'bg-brand-50 text-brand-800'
+                      : 'bg-white text-fog-800 hover:bg-fog-100'
                   }`}
                 >
                   <span className="font-medium">{r.label}</span>
-                  <span className="text-[10px] text-brand-100">{r.hint}</span>
+                  <span className="text-[10px] text-fog-500">{r.hint}</span>
                 </button>
               </li>
             );
@@ -207,16 +207,16 @@ export function Sidebar({
           ? 'live'
           : 'idle';
   return (
-    <aside className="relative z-20 flex w-full shrink-0 flex-col bg-gradient-to-b from-brand-900 via-brand-900 to-brand-950 text-white shadow-[0_4px_24px_-12px_rgb(6_34_25/0.6)] lg:h-full lg:w-60 lg:shadow-[4px_0_24px_-12px_rgb(6_34_25/0.6)]">
-      <div className="flex items-center gap-2.5 border-b border-white/10 px-3.5 py-2 lg:py-3">
-        <CumulusMark size={32} className="shrink-0 drop-shadow-[0_6px_14px_rgb(0_0_0/0.35)]" />
+    <aside className="relative z-20 flex w-full shrink-0 flex-col border-b border-fog-200 bg-white/90 text-fog-800 shadow-float backdrop-blur-md lg:h-full lg:w-60 lg:border-b-0 lg:border-r">
+      <div className="flex items-center gap-2.5 border-b border-fog-200 px-3.5 py-2 lg:py-3">
+        <CumulusMark size={32} className="shrink-0 drop-shadow-[0_6px_14px_rgb(10_51_41/0.28)]" />
         <div className="min-w-0 leading-tight">
-          <h1 className="font-display text-[19px] font-medium tracking-tight">Cumulus</h1>
-          <p className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-brand-300">Impact atlas</p>
+          <h1 className="font-display text-[19px] font-medium tracking-tight text-fog-900">Cumulus</h1>
+          <p className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-brand-600">Impact atlas</p>
         </div>
         {conflictCount > 0 ? (
           <span
-            className="ml-auto rounded-full bg-ember px-1.5 py-0.5 text-[10px] font-bold tabular-nums shadow-sm"
+            className="ml-auto rounded-full bg-ember px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white shadow-sm"
             title={`${conflictCount} permits near protected habitat`}
           >
             {conflictCount}
@@ -227,7 +227,7 @@ export function Sidebar({
           onClick={() => setMenuOpen((o) => !o)}
           aria-expanded={menuOpen}
           aria-label="Monitor area and filters"
-          className={`${conflictCount > 0 ? '' : 'ml-auto'} rounded-lg border border-white/15 p-1.5 text-brand-100 transition-colors hover:bg-white/10 lg:hidden`}
+          className={`${conflictCount > 0 ? '' : 'ml-auto'} rounded-lg border border-fog-300 p-1.5 text-fog-600 transition-colors hover:bg-fog-100 lg:hidden`}
         >
           <SlidersHorizontal className="h-4 w-4" />
         </button>
@@ -235,14 +235,14 @@ export function Sidebar({
 
       <div className={`${menuOpen ? 'block max-h-[55vh]' : 'hidden'} min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 lg:block lg:max-h-none`}>
         <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-fog-500">
             Monitor
           </p>
           <RegionPicker regionId={regionId} onRegionChange={onRegionChange} />
         </div>
 
         <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-fog-500">
             Window
           </p>
           <div className="flex flex-wrap gap-1">
@@ -255,8 +255,8 @@ export function Sidebar({
                   onClick={() => onDateWindowChange(d.id)}
                   className={`rounded-md border px-1.5 py-1 text-[10px] font-medium transition-colors ${
                     active
-                      ? 'border-brand-500 bg-brand-700 text-white'
-                      : 'border-brand-700/60 text-brand-100 hover:bg-brand-800'
+                      ? 'border-brand-500 bg-brand-50 text-brand-800'
+                      : 'border-fog-300 text-fog-600 hover:bg-fog-100'
                   }`}
                 >
                   {d.label.replace('Last ', '')}
@@ -267,7 +267,7 @@ export function Sidebar({
         </div>
 
         <details className="group">
-          <summary className="cursor-pointer list-none text-[10px] font-semibold uppercase tracking-wider text-brand-100 hover:text-white">
+          <summary className="cursor-pointer list-none text-[10px] font-semibold uppercase tracking-wider text-fog-500 hover:text-fog-800">
             <span className="inline-flex items-center gap-1">
               <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" />
               Filters &amp; alerts
@@ -275,7 +275,7 @@ export function Sidebar({
           </summary>
           <div className="mt-3 space-y-3">
         <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-fog-500">
             Habitats
           </p>
           <div className="flex flex-wrap gap-1">
@@ -290,8 +290,8 @@ export function Sidebar({
                   title={rule.hint}
                   className={`rounded-md border px-1.5 py-1 text-[10px] font-semibold transition-colors ${
                     active
-                      ? 'border-white/30 bg-brand-700 text-white'
-                      : 'border-brand-700/60 text-brand-100/70 hover:opacity-100'
+                      ? 'border-brand-400 bg-brand-50 text-brand-800'
+                      : 'border-fog-300 text-fog-500 hover:bg-fog-100'
                   }`}
                 >
                   {rule.short}
@@ -302,7 +302,7 @@ export function Sidebar({
         </div>
 
         <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-fog-500">
             Felling
           </p>
           <div className="flex flex-wrap gap-1">
@@ -325,8 +325,8 @@ export function Sidebar({
                   }
                   className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-1 text-[10px] font-bold transition-colors ${
                     active
-                      ? 'border-white/30 bg-brand-700 text-white'
-                      : 'border-brand-700/60 text-brand-100/60'
+                      ? 'border-brand-400 bg-brand-50 text-brand-800'
+                      : 'border-fog-300 text-fog-500 hover:bg-fog-100'
                   }`}
                 >
                   <span
@@ -341,9 +341,9 @@ export function Sidebar({
           </div>
         </div>
 
-        <div className="rounded-md border border-brand-700/80 bg-brand-800/40 p-2">
+        <div className="rounded-lg border border-fog-200 bg-fog-50 p-2">
           <div className="mb-1.5 flex items-center justify-between gap-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-100">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-fog-500">
               Watch
             </p>
             <button
@@ -361,8 +361,8 @@ export function Sidebar({
               }}
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                 watch.enabled
-                  ? 'bg-emerald-500/20 text-emerald-300'
-                  : 'bg-brand-900 text-brand-100'
+                  ? 'bg-brand-100 text-brand-800'
+                  : 'bg-fog-100 text-fog-600'
               }`}
             >
               {watch.enabled ? (
@@ -384,8 +384,8 @@ export function Sidebar({
                     onClick={() => onWatchChange({ pollMinutes: mins })}
                     className={`rounded border px-1.5 py-0.5 text-[10px] ${
                       active
-                        ? 'border-brand-500 bg-brand-700'
-                        : 'border-brand-700 text-brand-100'
+                        ? 'border-brand-500 bg-brand-50 text-brand-800'
+                        : 'border-fog-300 text-fog-600'
                     }`}
                   >
                     {mins}m
@@ -397,7 +397,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onRefresh}
-            className="w-full rounded border border-brand-600 bg-brand-700/70 px-2 py-1 text-[10px] font-medium hover:bg-brand-700"
+            className="w-full rounded border border-brand-600 bg-brand-700 px-2 py-1 text-[10px] font-medium text-white hover:bg-brand-600"
           >
             {lastSyncedAt ? 'Refresh' : 'Syncing…'}
             {lastSyncedAt
@@ -409,7 +409,7 @@ export function Sidebar({
         </details>
       </div>
 
-      <div className={`${menuOpen ? 'flex' : 'hidden'} items-center gap-1.5 border-t border-brand-700 px-3 py-2 text-[10px] text-brand-100 lg:flex`}>
+      <div className={`${menuOpen ? 'flex' : 'hidden'} items-center gap-1.5 border-t border-fog-200 px-3 py-2 text-[10px] text-fog-500 lg:flex`}>
         <StatusIcon status={overallStatus} />
         <span>{statusLabel(overallStatus)}</span>
       </div>
