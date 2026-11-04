@@ -25,6 +25,8 @@ import treecover as tc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLORS = {0: (255, 60, 40, 205), 1: (190, 205, 60, 150), 2: (20, 150, 50, 110)}  # open, young, mature
+# Bump when a result file changes or was wrong: the server then recomputes results with an older schema instead of reusing them.
+RESULT_SCHEMA = 2
 MIN_NOTICE_PX = 30  # under 0.3 ha of usable pixels a notice's open share is too noisy to use
 
 
@@ -130,10 +132,11 @@ def write_mask_layers(out_dir: str, masks: dict[str, np.ndarray], wd: tc.Window2
     dst_tf, w, h = calculate_default_transform(wd.crs, "EPSG:4326", wd.w, wd.h, left, bottom, right, top)
     files = {}
     for name, mask in masks.items():
-        out = np.zeros((h, w), np.uint8)
-        reproject(mask.astype(np.uint8), out, src_transform=wd.transform, src_crs=wd.crs, dst_transform=dst_tf, dst_crs="EPSG:4326", resampling=Resampling.nearest, src_nodata=255, dst_nodata=0)
+        # float with a -1 sentinel: independent of how a GDAL version treats a 0/1 uint8 raster and its nodata
+        out = np.full((h, w), -1.0, np.float32)
+        reproject(mask.astype(np.float32), out, src_transform=wd.transform, src_crs=wd.crs, dst_transform=dst_tf, dst_crs="EPSG:4326", resampling=Resampling.nearest, src_nodata=-1.0, dst_nodata=-1.0)
         rgba = np.zeros((4, h, w), np.uint8)
-        on = out == 1
+        on = out > 0.5
         for b in range(4):
             rgba[b][on] = LAYER_COLORS[name][b]
         fn = f"layer_{name}.png"
@@ -257,7 +260,7 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
         }
     props = item["properties"]
     meta = {
-        "id": pid, "lon": lon, "lat": lat, "radiusKm": radius_km, "bounds": bounds,
+        "schema": RESULT_SCHEMA, "id": pid, "lon": lon, "lat": lat, "radiusKm": radius_km, "bounds": bounds,
         "scene": {"id": item["id"], "date": props["datetime"][:10], "platform": props.get("platform"), "baseline": props.get("s2:processing_baseline"),
                   "cloudCover": props.get("eo:cloud_cover"), "maskedShare": round(bad, 3), "alsoUsedTiles": extra_tiles},
         "model": {"version": bundle["version"], "calibrated": False},

@@ -39,8 +39,8 @@ def _read(path: str):
 def _fresh(pid: str) -> bool:
     import datetime as dt
     meta = _read(os.path.join(OUT, pid, "meta.json"))
-    if not meta:
-        return False
+    if not meta or meta.get("schema") != pc.RESULT_SCHEMA:
+        return False  # missing, or made by an older version of the worker
     age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(meta["generated"])
     return age.days < MAX_AGE_DAYS
 

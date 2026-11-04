@@ -2,10 +2,10 @@
 export const WORK_TYPE_LABELS = {
   LR: 'Lageraie (Clear-cutting)',
   HR: 'Harvendusraie (Thinning)',
-  AR: 'Aegjärkne raie',
-  VR: 'Veerraie',
-  TR: 'Trassiraie',
-  RR: 'Sanitaarraie',
+  AR: 'Aegjärkne raie (Gradual felling)',
+  VR: 'Veerraie (Edge felling)',
+  TR: 'Trassiraie (Corridor clearing)',
+  RR: 'Sanitaarraie (Sanitary felling)',
 } as const;
 
 export type WorkCode = keyof typeof WORK_TYPE_LABELS;

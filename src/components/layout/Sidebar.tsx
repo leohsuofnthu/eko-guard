@@ -2,6 +2,7 @@ import {
   AlertCircle,
   Bell,
   BellOff,
+  Check,
   CheckCircle2,
   ChevronDown,
   Loader2,
@@ -9,7 +10,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { CumulusMark } from '../brand/CumulusMark';
 import {
   DATE_WINDOWS,
   REGION_PRESETS,
@@ -25,44 +25,38 @@ import {
   type WorkCodeFilterId,
 } from '../../config/fellingTypes';
 import type { WatchSettings } from '../../hooks/useWatchAlerts';
-import {
-  HABITAT_LAYERS,
-  type HabitatLayerDef,
-} from '../../config/habitatLayers';
+import { HABITAT_LAYERS } from '../../config/habitatLayers';
 import type {
   ApiSourceStates,
   ApiSourceStatus,
   HabitatLayerId,
 } from '../../types';
-
-const SPATIAL_RULES: {
-  id: HabitatLayerId;
-  short: string;
-  label: string;
-  hint: string;
-}[] = HABITAT_LAYERS.map((l: HabitatLayerDef) => ({
-  id: l.id,
-  short: l.short,
-  label: l.label,
-  hint: l.hint,
-}));
+import { CumulusMark } from '../brand/CumulusMark';
+import { NordicForest } from '../brand/NordicForest';
 
 const REGION_OPTIONS = Object.values(REGION_PRESETS);
 
+/** "Lageraie (Clear-cutting)" → English name first, Estonian name as the small line. */
+function fellingName(code: WorkCodeFilterId): { name: string; sub: string } {
+  if (code === OTHER_WORK_CODE) return { name: 'Other or unknown', sub: 'Notices without a felling type' };
+  const m = /^(.*?) \((.*)\)$/.exec(WORK_TYPE_LABELS[code]);
+  return m ? { name: m[2], sub: m[1] } : { name: WORK_TYPE_LABELS[code], sub: '' };
+}
+
 function StatusIcon({ status }: { status: ApiSourceStatus }) {
   if (status === 'idle') {
-    return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-brand-100/50" />;
+    return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-fog-400" />;
   }
   if (status === 'loading') {
-    return <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-100" />;
+    return <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-fog-500" />;
   }
   if (status === 'live') {
-    return <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-400" />;
+    return <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-500" />;
   }
   if (status === 'fallback') {
-    return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" />;
+    return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-sun" />;
   }
-  return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-400" />;
+  return <AlertCircle className="h-3.5 w-3.5 shrink-0 text-ember" />;
 }
 
 function statusLabel(status: ApiSourceStatus): string {
@@ -78,6 +72,46 @@ function statusLabel(status: ApiSourceStatus): string {
     case 'error':
       return 'Unavailable';
   }
+}
+
+const SECTION_TITLE = 'mb-1.5 font-display text-[14px] font-medium tracking-tight text-fog-800';
+
+/** One checkable row: a custom box (green when ticked), an optional colour dot, the full name, an optional small line. */
+function CheckRow({
+  checked,
+  onChange,
+  label,
+  sub,
+  swatch,
+  title,
+}: {
+  checked: boolean;
+  onChange: () => void;
+  label: string;
+  sub?: string;
+  swatch?: string;
+  title?: string;
+}) {
+  return (
+    <li title={title}>
+      <label className="flex cursor-pointer items-start gap-2 rounded-md px-1 py-1 transition-colors hover:bg-fog-100/80">
+        <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
+        <span
+          aria-hidden
+          className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 ${
+            checked ? 'border-brand-600 bg-brand-600 text-white' : 'border-fog-300 bg-white'
+          }`}
+        >
+          {checked ? <Check className="h-2.5 w-2.5" strokeWidth={3.5} /> : null}
+        </span>
+        {swatch ? <i aria-hidden className="mt-1 h-2.5 w-2.5 shrink-0 rounded-sm border border-black/15" style={{ background: swatch }} /> : null}
+        <span className="min-w-0 leading-tight">
+          <span className="block font-display text-[13px] font-medium text-fog-800">{label}</span>
+          {sub ? <span className="block text-[10.5px] text-fog-500">{sub}</span> : null}
+        </span>
+      </label>
+    </li>
+  );
 }
 
 /** Custom list avoids Windows native <select> with invisible white-on-white options. */
@@ -117,21 +151,19 @@ function RegionPicker({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 rounded-md border border-brand-700 bg-brand-800 px-2 py-1.5 text-left text-xs text-white outline-none hover:border-brand-500 focus:border-brand-500"
+        className="flex w-full items-center justify-between gap-2 rounded-lg border border-fog-300 bg-white px-2.5 py-2 text-left text-xs text-fog-900 shadow-sm outline-none hover:border-brand-400 focus:border-brand-500"
       >
         <span className="min-w-0 truncate">
-          <span className="font-medium">{current.label}</span>
+          <span className="font-display text-[13px] font-medium">{current.label}</span>
         </span>
-        <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-brand-100 transition-transform ${open ? 'rotate-180' : ''}`}
-        />
+        <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-fog-500 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open ? (
         <ul
           id={listId}
           role="listbox"
           aria-label="Monitor area"
-          className="mt-1 max-h-48 overflow-y-auto rounded-md border border-brand-600 bg-brand-900 py-1 shadow-lg"
+          className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-fog-200 bg-white py-1 shadow-float"
         >
           {REGION_OPTIONS.map((r) => {
             const selected = r.id === regionId;
@@ -144,13 +176,11 @@ function RegionPicker({
                     setOpen(false);
                   }}
                   className={`flex w-full flex-col px-2.5 py-1.5 text-left text-xs transition-colors ${
-                    selected
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-brand-900 text-white hover:bg-brand-800'
+                    selected ? 'bg-brand-50 text-brand-800' : 'bg-white text-fog-800 hover:bg-fog-100'
                   }`}
                 >
-                  <span className="font-medium">{r.label}</span>
-                  <span className="text-[10px] text-brand-100">{r.hint}</span>
+                  <span className="font-display text-[13px] font-medium">{r.label}</span>
+                  <span className="text-[10px] text-fog-500">{r.hint}</span>
                 </button>
               </li>
             );
@@ -207,211 +237,161 @@ export function Sidebar({
           ? 'live'
           : 'idle';
   return (
-    <aside className="relative z-20 flex w-full shrink-0 flex-col bg-gradient-to-b from-brand-900 via-brand-900 to-brand-950 text-white shadow-[0_4px_24px_-12px_rgb(6_34_25/0.6)] lg:h-full lg:w-60 lg:shadow-[4px_0_24px_-12px_rgb(6_34_25/0.6)]">
-      <div className="flex items-center gap-2.5 border-b border-white/10 px-3.5 py-2 lg:py-3">
-        <CumulusMark size={32} className="shrink-0 drop-shadow-[0_6px_14px_rgb(0_0_0/0.35)]" />
-        <div className="min-w-0 leading-tight">
-          <h1 className="font-display text-[19px] font-medium tracking-tight">Cumulus</h1>
-          <p className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-brand-300">Impact atlas</p>
-        </div>
-        {conflictCount > 0 ? (
-          <span
-            className="ml-auto rounded-full bg-ember px-1.5 py-0.5 text-[10px] font-bold tabular-nums shadow-sm"
-            title={`${conflictCount} permits near protected habitat`}
-          >
-            {conflictCount}
-          </span>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => setMenuOpen((o) => !o)}
-          aria-expanded={menuOpen}
-          aria-label="Monitor area and filters"
-          className={`${conflictCount > 0 ? '' : 'ml-auto'} rounded-lg border border-white/15 p-1.5 text-brand-100 transition-colors hover:bg-white/10 lg:hidden`}
-        >
-          <SlidersHorizontal className="h-4 w-4" />
-        </button>
-      </div>
+    <aside className="relative z-20 flex w-full shrink-0 flex-col overflow-hidden border-b border-fog-200 bg-white/85 text-fog-800 shadow-float backdrop-blur-md lg:h-full lg:w-62 lg:border-b-0 lg:border-r">
+      <NordicForest className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-2/5 w-full lg:block" />
 
-      <div className={`${menuOpen ? 'block max-h-[55vh]' : 'hidden'} min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 lg:block lg:max-h-none`}>
-        <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
-            Monitor
-          </p>
-          <RegionPicker regionId={regionId} onRegionChange={onRegionChange} />
-        </div>
-
-        <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
-            Window
-          </p>
-          <div className="flex flex-wrap gap-1">
-            {DATE_WINDOWS.map((d) => {
-              const active = dateWindowId === d.id;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => onDateWindowChange(d.id)}
-                  className={`rounded-md border px-1.5 py-1 text-[10px] font-medium transition-colors ${
-                    active
-                      ? 'border-brand-500 bg-brand-700 text-white'
-                      : 'border-brand-700/60 text-brand-100 hover:bg-brand-800'
-                  }`}
-                >
-                  {d.label.replace('Last ', '')}
-                </button>
-              );
-            })}
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+        <div className="flex items-center gap-2.5 border-b border-fog-200/80 bg-gradient-to-b from-brand-50/70 to-white px-3.5 py-2 lg:py-3.5">
+          <CumulusMark size={32} className="shrink-0 drop-shadow-[0_6px_14px_rgb(10_51_41/0.28)]" />
+          <div className="min-w-0 leading-tight">
+            <h1 className="font-display text-[21px] font-medium tracking-tight text-brand-900">Cumulus</h1>
+            <p className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-brand-700">Impact atlas</p>
           </div>
-        </div>
-
-        <details className="group">
-          <summary className="cursor-pointer list-none text-[10px] font-semibold uppercase tracking-wider text-brand-100 hover:text-white">
-            <span className="inline-flex items-center gap-1">
-              <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" />
-              Filters &amp; alerts
-            </span>
-          </summary>
-          <div className="mt-3 space-y-3">
-        <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
-            Habitats
-          </p>
-          <div className="flex flex-wrap gap-1">
-            {SPATIAL_RULES.map((rule) => {
-              const active = activeLayers.includes(rule.id);
-              return (
-                <button
-                  key={rule.id}
-                  type="button"
-                  onClick={() => onToggleLayer(rule.id)}
-                  aria-pressed={active}
-                  title={rule.hint}
-                  className={`rounded-md border px-1.5 py-1 text-[10px] font-semibold transition-colors ${
-                    active
-                      ? 'border-white/30 bg-brand-700 text-white'
-                      : 'border-brand-700/60 text-brand-100/70 hover:opacity-100'
-                  }`}
-                >
-                  {rule.short}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
-            Felling
-          </p>
-          <div className="flex flex-wrap gap-1">
-            {ALL_WORK_CODE_FILTERS.map((code) => {
-              const active = selectedWorkCodes.includes(code);
-              const swatch =
-                code === OTHER_WORK_CODE
-                  ? UNKNOWN_WORK_CODE_COLORS.fill
-                  : WORK_CODE_MAP_COLORS[code].fill;
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => onToggleWorkCode(code)}
-                  aria-pressed={active}
-                  title={
-                    code === OTHER_WORK_CODE
-                      ? 'Unknown too_kood'
-                      : WORK_TYPE_LABELS[code]
-                  }
-                  className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-1 text-[10px] font-bold transition-colors ${
-                    active
-                      ? 'border-white/30 bg-brand-700 text-white'
-                      : 'border-brand-700/60 text-brand-100/60'
-                  }`}
-                >
-                  <span
-                    className="inline-block h-1.5 w-1.5 rounded-sm"
-                    style={{ backgroundColor: swatch }}
-                    aria-hidden
-                  />
-                  {code}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="rounded-md border border-brand-700/80 bg-brand-800/40 p-2">
-          <div className="mb-1.5 flex items-center justify-between gap-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-100">
-              Watch
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                const next = !watch.enabled;
-                if (
-                  next &&
-                  'Notification' in window &&
-                  Notification.permission === 'default'
-                ) {
-                  void Notification.requestPermission();
-                }
-                onWatchChange({ enabled: next });
-              }}
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                watch.enabled
-                  ? 'bg-emerald-500/20 text-emerald-300'
-                  : 'bg-brand-900 text-brand-100'
-              }`}
+          {conflictCount > 0 ? (
+            <span
+              className="ml-auto rounded-full bg-ember px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white shadow-sm"
+              title={`${conflictCount} permits near protected habitat`}
             >
-              {watch.enabled ? (
-                <Bell className="h-3 w-3" />
-              ) : (
-                <BellOff className="h-3 w-3" />
-              )}
-              {watch.enabled ? 'On' : 'Off'}
-            </button>
+              {conflictCount}
+            </span>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            aria-label="Monitor area and filters"
+            className={`${conflictCount > 0 ? '' : 'ml-auto'} rounded-lg border border-fog-300 p-1.5 text-fog-600 transition-colors hover:bg-fog-100 lg:hidden`}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className={`${menuOpen ? 'block max-h-[55vh]' : 'hidden'} custom-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto px-3.5 py-3.5 lg:block lg:max-h-none`}>
+          <div>
+            <p className={SECTION_TITLE}>Monitor</p>
+            <RegionPicker regionId={regionId} onRegionChange={onRegionChange} />
           </div>
-          {watch.enabled ? (
-            <div className="mb-1.5 flex flex-wrap gap-1">
-              {[5, 15, 30, 60].map((mins) => {
-                const active = watch.pollMinutes === mins;
+
+          <div>
+            <p className={SECTION_TITLE}>Time window</p>
+            <div className="grid grid-cols-4 gap-1">
+              {DATE_WINDOWS.map((d) => {
+                const active = dateWindowId === d.id;
                 return (
                   <button
-                    key={mins}
+                    key={d.id}
                     type="button"
-                    onClick={() => onWatchChange({ pollMinutes: mins })}
-                    className={`rounded border px-1.5 py-0.5 text-[10px] ${
-                      active
-                        ? 'border-brand-500 bg-brand-700'
-                        : 'border-brand-700 text-brand-100'
+                    onClick={() => onDateWindowChange(d.id)}
+                    aria-pressed={active}
+                    className={`whitespace-nowrap rounded-md border px-0.5 py-1.5 font-display text-[11.5px] font-medium tracking-tight transition-colors ${
+                      active ? 'border-brand-700 bg-brand-700 text-white' : 'border-fog-300 bg-white/70 text-fog-600 hover:bg-fog-100'
                     }`}
                   >
-                    {mins}m
+                    {d.label.replace('Last ', '')}
                   </button>
                 );
               })}
             </div>
-          ) : null}
-          <button
-            type="button"
-            onClick={onRefresh}
-            className="w-full rounded border border-brand-600 bg-brand-700/70 px-2 py-1 text-[10px] font-medium hover:bg-brand-700"
-          >
-            {lastSyncedAt ? 'Refresh' : 'Syncing…'}
-            {lastSyncedAt
-              ? ` · ${new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-              : ''}
-          </button>
-        </div>
           </div>
-        </details>
-      </div>
 
-      <div className={`${menuOpen ? 'flex' : 'hidden'} items-center gap-1.5 border-t border-brand-700 px-3 py-2 text-[10px] text-brand-100 lg:flex`}>
-        <StatusIcon status={overallStatus} />
-        <span>{statusLabel(overallStatus)}</span>
+          <details className="group" open>
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 font-display text-[14px] font-medium tracking-tight text-fog-800 hover:text-brand-700">
+              <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" />
+              Filters
+            </summary>
+            <div className="mt-3 space-y-4">
+              <div>
+                <p className={SECTION_TITLE}>Protected habitats</p>
+                <ul className="space-y-0.5">
+                  {HABITAT_LAYERS.map((layer) => (
+                    <CheckRow
+                      key={layer.id}
+                      checked={activeLayers.includes(layer.id)}
+                      onChange={() => onToggleLayer(layer.id)}
+                      label={layer.label}
+                      title={layer.hint}
+                    />
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <p className={SECTION_TITLE}>Felling type</p>
+                <ul className="space-y-0.5">
+                  {ALL_WORK_CODE_FILTERS.map((code) => {
+                    const { name, sub } = fellingName(code);
+                    return (
+                      <CheckRow
+                        key={code}
+                        checked={selectedWorkCodes.includes(code)}
+                        onChange={() => onToggleWorkCode(code)}
+                        label={name}
+                        sub={sub}
+                        swatch={code === OTHER_WORK_CODE ? UNKNOWN_WORK_CODE_COLORS.fill : WORK_CODE_MAP_COLORS[code].fill}
+                      />
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div className="rounded-lg border border-fog-200 bg-fog-50/80 p-2.5">
+                <div className="mb-2 flex items-center justify-between gap-1">
+                  <p className="font-display text-[14px] font-medium tracking-tight text-fog-800">Watch</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !watch.enabled;
+                      if (next && 'Notification' in window && Notification.permission === 'default') {
+                        void Notification.requestPermission();
+                      }
+                      onWatchChange({ enabled: next });
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      watch.enabled ? 'bg-brand-100 text-brand-800' : 'bg-fog-100 text-fog-600'
+                    }`}
+                  >
+                    {watch.enabled ? <Bell className="h-3 w-3" /> : <BellOff className="h-3 w-3" />}
+                    {watch.enabled ? 'On' : 'Off'}
+                  </button>
+                </div>
+                {watch.enabled ? (
+                  <div className="mb-2 flex flex-wrap gap-1">
+                    {[5, 15, 30, 60].map((mins) => {
+                      const active = watch.pollMinutes === mins;
+                      return (
+                        <button
+                          key={mins}
+                          type="button"
+                          onClick={() => onWatchChange({ pollMinutes: mins })}
+                          className={`rounded border px-1.5 py-0.5 text-[10px] ${
+                            active ? 'border-brand-500 bg-brand-50 text-brand-800' : 'border-fog-300 text-fog-600'
+                          }`}
+                        >
+                          {mins} min
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={onRefresh}
+                  className="w-full rounded-md border border-brand-700 bg-brand-700 px-2 py-1.5 text-[11px] font-semibold text-white hover:bg-brand-600"
+                >
+                  {lastSyncedAt ? 'Refresh' : 'Syncing…'}
+                  {lastSyncedAt
+                    ? ` · ${new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                    : ''}
+                </button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div className={`${menuOpen ? 'flex' : 'hidden'} items-center gap-1.5 border-t border-fog-200 px-3.5 py-2 text-[10px] text-fog-500 lg:flex`}>
+          <StatusIcon status={overallStatus} />
+          <span>{statusLabel(overallStatus)}</span>
+        </div>
       </div>
     </aside>
   );
