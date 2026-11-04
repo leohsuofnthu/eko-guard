@@ -15,11 +15,11 @@ interface MapLegendProps {
 export function MapLegend({ mode = 'detail' }: MapLegendProps) {
   if (mode === 'overview') {
     return (
-      <div className="absolute bottom-3 left-3 z-[400] w-44 rounded-lg border border-gray-200 bg-white/95 px-2.5 py-2 shadow-md backdrop-blur-sm">
-        <h4 className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-gray-500">
+      <div className="absolute bottom-3 left-3 z-[400] w-44 rounded-xl border border-white/60 bg-white/90 px-3 py-2.5 shadow-float backdrop-blur-md [@media(max-height:560px)]:hidden">
+        <h4 className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-fog-500">
           Pressure heat
         </h4>
-        <div className="space-y-1 text-[11px] text-gray-600">
+        <div className="space-y-1 text-[11px] text-fog-600">
           <div className="flex items-center gap-2">
             <div className="h-2.5 w-2.5 rounded-full bg-rose-700/80" />
             High / conflicts
@@ -42,12 +42,12 @@ export function MapLegend({ mode = 'detail' }: MapLegendProps) {
   }
 
   return (
-    <details className="absolute bottom-3 left-3 z-[400] max-h-[min(50vh,360px)] w-52 overflow-y-auto rounded-lg border border-gray-200 bg-white/95 px-2.5 py-2 shadow-md backdrop-blur-sm">
-      <summary className="cursor-pointer text-[10px] font-bold uppercase tracking-wide text-gray-500">
+    <details className="absolute bottom-3 left-3 z-[400] max-h-[min(50vh,360px)] w-52 overflow-y-auto rounded-xl border border-white/60 bg-white/90 px-3 py-2.5 shadow-float backdrop-blur-md [@media(max-height:560px)]:hidden">
+      <summary className="cursor-pointer text-[10px] font-bold uppercase tracking-wide text-fog-500">
         Legend
       </summary>
-      <div className="mt-1.5 space-y-1 text-[10px] text-gray-600">
-        <p className="pt-0.5 font-semibold text-gray-400">Habitats</p>
+      <div className="mt-1.5 space-y-1 text-[10px] text-fog-600">
+        <p className="pt-0.5 font-semibold text-fog-400">Habitats</p>
         {HABITAT_LAYERS.map((layer) => (
           <div key={layer.id} className="flex items-center gap-1.5">
             <div
@@ -62,7 +62,7 @@ export function MapLegend({ mode = 'detail' }: MapLegendProps) {
             </span>
           </div>
         ))}
-        <p className="pt-1 font-semibold text-gray-400">Permits</p>
+        <p className="pt-1 font-semibold text-fog-400">Permits</p>
         {WORK_CODES.map((code) => {
           const colors = WORK_CODE_MAP_COLORS[code];
           return (
@@ -90,7 +90,7 @@ export function MapLegend({ mode = 'detail' }: MapLegendProps) {
           />
           <span>{OTHER_WORK_CODE}</span>
         </div>
-        <p className="pt-1 font-semibold text-gray-400">Focus</p>
+        <p className="pt-1 font-semibold text-fog-400">Focus</p>
         <div className="flex items-center gap-1.5">
           <div className="h-2.5 w-2.5 rounded-sm border-2 border-yellow-400 bg-red-500/40" />
           Yellow = selected

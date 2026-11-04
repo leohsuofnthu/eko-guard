@@ -1,45 +1,26 @@
-import { centroid } from '@turf/turf';
-import type { Popup as LeafletPopup } from 'leaflet';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Circle, CircleMarker, Popup, Tooltip } from 'react-leaflet';
+import { useMemo } from 'react';
+import { Circle, CircleMarker, Tooltip } from 'react-leaflet';
 
 import { PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
-import { assessImpact, computeAccumulatedImpact } from '../../services/accumulatedImpact';
-import { usePressureNearby } from '../../services/pressureLayers';
-import type { PermitFeature } from '../../types';
-import { ImpactDetail } from './ImpactDetail';
+import type { OverlayKey } from '../../config/basemaps';
+import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
+import { resultImageUrl } from '../../services/treeCover';
+import { ClippedImageOverlay } from './ClippedImageOverlay';
 
 const COLOR = Object.fromEntries(PRESSURE_SOURCES.map((s) => [s.id, s.color]));
 const MAX_DOTS_PER_SOURCE = 120;
+/** Stacking order of the satellite layers: trees at the bottom, notice outlines on top. */
+const SATELLITE_LAYERS: Exclude<OverlayKey, 'dots'>[] = ['trees', 'open_notice', 'open_free', 'outlines'];
 
 interface Props {
-  focus: PermitFeature;
+  analysis: FocusAnalysis;
   settings: ImpactSettings;
-  onSettingsChange: (next: ImpactSettings) => void;
 }
 
-/** Radius ring, nearby-activity dots and the detail popup, all anchored to the selected permit. */
-export function FocusImpactLayer({ focus, settings, onSettingsChange }: Props) {
-  const popupRef = useRef<LeafletPopup | null>(null);
-  // Open the popup after the fly-to animation (0.65 s) so auto-pan sees the final view.
-  const [popupOpen, setPopupOpen] = useState(false);
-  useEffect(() => {
-    const t = window.setTimeout(() => setPopupOpen(true), 900);
-    return () => window.clearTimeout(t);
-  }, []);
-  const pressure = usePressureNearby(focus, settings.radiusKm);
-  const [lon, lat] = useMemo(() => centroid(focus).geometry.coordinates, [focus]);
-
-  const assessment = useMemo(() => {
-    if (pressure.status !== 'ready') return null;
-    const impact = computeAccumulatedImpact(focus, pressure.data.items, settings);
-    return assessImpact(focus, impact, settings, pressure.data);
-  }, [pressure, focus, settings]);
-
-  // The popup grows once data arrives; let Leaflet re-measure and pan it fully into view.
-  useEffect(() => {
-    popupRef.current?.update();
-  }, [assessment, settings]);
+/** Radius ring, satellite layers and nearby-activity dots for the selected permit. The details live in the side panel. */
+export function FocusImpactLayer({ analysis, settings }: Props) {
+  const { lon, lat, assessment, tree, layers } = analysis;
+  const meta = tree.state.status === 'ready' ? tree.state.meta : null;
 
   // Heaviest items per source, so hundreds of notices cannot hide mining, peat or species.
   const dots = useMemo(() => {
@@ -53,49 +34,61 @@ export function FocusImpactLayer({ focus, settings, onSettingsChange }: Props) {
 
   return (
     <>
+      {meta
+        ? meta.layers
+          ? SATELLITE_LAYERS.map((key, i) =>
+              layers[key] && meta.layers?.[key] ? (
+                <ClippedImageOverlay
+                  key={key}
+                  url={resultImageUrl(meta, meta.layers[key]!)}
+                  bounds={meta.bounds}
+                  zIndex={10 + i}
+                  className="layer-fade"
+                  lat={lat}
+                  lon={lon}
+                  radiusKm={settings.radiusKm}
+                />
+              ) : null,
+            )
+          : layers.trees
+            ? // older result: one combined image, shown with the "Trees now" toggle
+              [
+                <ClippedImageOverlay
+                  key="legacy"
+                  url={resultImageUrl(meta, 'overlay.png')}
+                  bounds={meta.bounds}
+                  zIndex={10}
+                  opacity={0.9}
+                  lat={lat}
+                  lon={lon}
+                  radiusKm={settings.radiusKm}
+                />,
+              ]
+            : null
+        : null}
       <Circle
         center={[lat, lon]}
         radius={settings.radiusKm * 1000}
-        pathOptions={{ color: '#111827', weight: 1.5, dashArray: '6 6', fillOpacity: 0.03 }}
+        pathOptions={{ color: '#ffffff', weight: 2, dashArray: '7 6', fillOpacity: 0 }}
         interactive={false}
       />
-      {dots.map((r, i) => (
-        <CircleMarker
-          key={i}
-          center={[r.item.lat, r.item.lon]}
-          radius={r.item.source === 'permit' || r.item.source === 'clearcut' ? 3.5 : 5.5}
-          pathOptions={{
-            color: '#fff',
-            weight: 1,
-            fillColor: COLOR[r.item.source],
-            fillOpacity: 0.85,
-          }}
-        >
-          <Tooltip>{`${r.item.label} · ${r.km.toFixed(1)} km`}</Tooltip>
-        </CircleMarker>
-      ))}
-      {popupOpen ? (
-      <Popup
-        ref={popupRef}
-        position={[lat, lon]}
-        minWidth={280}
-        maxWidth={300}
-        closeOnClick={false}
-        autoPan
-        keepInView
-        autoPanPaddingTopLeft={[20, 70]}
-        autoPanPaddingBottomRight={[20, 20]}
-      >
-        <div className="max-h-[42vh] overflow-y-auto pr-1">
-          <ImpactDetail
-            focus={focus}
-            assessment={assessment}
-            settings={settings}
-            onSettingsChange={onSettingsChange}
-          />
-        </div>
-      </Popup>
-      ) : null}
+      {layers.dots
+        ? dots.map((r, i) => (
+            <CircleMarker
+              key={i}
+              center={[r.item.lat, r.item.lon]}
+              radius={r.item.source === 'permit' || r.item.source === 'clearcut' ? 3.5 : 5.5}
+              pathOptions={{
+                color: '#fff',
+                weight: 1,
+                fillColor: COLOR[r.item.source],
+                fillOpacity: 0.85,
+              }}
+            >
+              <Tooltip>{`${r.item.label} · ${r.km.toFixed(1)} km`}</Tooltip>
+            </CircleMarker>
+          ))
+        : null}
     </>
   );
 }

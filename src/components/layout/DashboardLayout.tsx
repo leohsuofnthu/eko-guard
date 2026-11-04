@@ -42,7 +42,7 @@ export function DashboardLayout({
   onRefresh,
 }: DashboardLayoutProps) {
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50 font-sans text-gray-800">
+    <div className="flex h-dvh flex-col overflow-hidden bg-fog-50 font-sans text-fog-800 lg:flex-row">
       <Sidebar
         sources={sources}
         conflictCount={conflictCount}
@@ -59,7 +59,7 @@ export function DashboardLayout({
         lastSyncedAt={lastSyncedAt}
         onRefresh={onRefresh}
       />
-      <main className="relative flex h-full flex-1 flex-col">
+      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         {children}
       </main>
     </div>

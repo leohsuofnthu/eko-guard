@@ -100,11 +100,11 @@ export function useWatchAlerts(criticalAlerts: Alert[], settings: WatchSettings)
 
     const sample = criticalAlerts.find((a) => a.id === fresh[0]);
     void notifyBrowser(
-      `EKO-Guard: ${fresh.length} new conflict${fresh.length > 1 ? 's' : ''}`,
+      `Cumulus: ${fresh.length} new conflict${fresh.length > 1 ? 's' : ''}`,
       sample?.title ?? 'New permit intersects a protected habitat',
     );
     void pingWebhook(settings.webhookUrl, {
-      event: 'eko_guard_new_conflicts',
+      event: 'cumulus_new_conflicts',
       count: fresh.length,
       ids: fresh,
       sample,

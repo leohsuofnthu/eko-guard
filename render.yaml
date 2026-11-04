@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: eko-guard
+    name: cumulus
     runtime: static
     buildCommand: npm install && npm run build
     staticPublishPath: dist

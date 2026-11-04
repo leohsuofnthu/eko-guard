@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { AlertPanel } from './components/alerts/AlertPanel';
+import { PermitPanel } from './components/alerts/PermitPanel';
+import { Intro, introAlreadySeen } from './components/brand/Intro';
+import { useFocusAnalysis } from './hooks/useFocusAnalysis';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { MapView, type MapMode } from './components/map/MapContainer';
 import {
@@ -43,6 +46,7 @@ export default function App() {
   const [focusToken, setFocusToken] = useState(0);
   const [mapMode, setMapMode] = useState<MapMode>('overview');
   const [activeCluster, setActiveCluster] = useState<HeatCluster | null>(null);
+  const [introDone, setIntroDone] = useState(introAlreadySeen);
 
   const setWatch = (patch: Partial<WatchSettings>) => {
     setWatchState((prev) => {
@@ -103,6 +107,14 @@ export default function App() {
 
   const region = REGION_PRESETS[query.regionId];
 
+  // One analysis for the selected permit, shared by the map (ring, overlay, dots) and the side panel.
+  const focusedFeature = useMemo(
+    () => (focusPermitId ? (filtered?.permits.features.find((f) => f.properties.id === focusPermitId) ?? null) : null),
+    [filtered, focusPermitId],
+  );
+  const analysis = useFocusAnalysis(focusedFeature, impactSettings);
+  const showPermitPanel = mapMode === 'detail' && focusedFeature != null;
+
   const enterDetailOnPermit = (permitId: string) => {
     setActiveCluster(null);
     setMapMode('detail');
@@ -140,6 +152,8 @@ export default function App() {
   }, [query.regionId]);
 
   return (
+    <>
+    {introDone ? null : <Intro onDone={() => setIntroDone(true)} />}
     <DashboardLayout
       sources={sources}
       conflictCount={criticalAlerts.length}
@@ -156,9 +170,9 @@ export default function App() {
       lastSyncedAt={lastSyncedAt}
       onRefresh={refresh}
     >
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
         {error && !filtered ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-gray-100 px-6 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-fog-100 px-6 text-center">
             <p className="text-red-600">Failed to load spatial data: {error}</p>
             <button
               type="button"
@@ -183,7 +197,7 @@ export default function App() {
             focusToken={focusToken}
             onSelectPermit={handleFocusAlert}
             impactSettings={impactSettings}
-            onImpactSettingsChange={setImpactSettings}
+            analysis={analysis}
             onClearFocus={() => setFocusPermitId(null)}
             mapCenter={region.center}
             mapZoom={region.zoom}
@@ -195,13 +209,23 @@ export default function App() {
           />
         )}
 
-        <AlertPanel
-          alerts={filtered?.alerts ?? []}
-          loading={loading}
-          focusedPermitId={focusPermitId}
-          onFocusAlert={handleFocusAlert}
-        />
+        {showPermitPanel ? (
+          <PermitPanel
+            analysis={analysis}
+            settings={impactSettings}
+            onSettingsChange={setImpactSettings}
+            onBack={() => setFocusPermitId(null)}
+          />
+        ) : (
+          <AlertPanel
+            alerts={filtered?.alerts ?? []}
+            loading={loading}
+            focusedPermitId={focusPermitId}
+            onFocusAlert={handleFocusAlert}
+          />
+        )}
       </div>
     </DashboardLayout>
+    </>
   );
 }

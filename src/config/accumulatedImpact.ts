@@ -53,7 +53,7 @@ export const PRESSURE_SOURCES: PressureSourceMeta[] = [
     label: 'Mining deposits / leases',
     halfLifeYears: null,
     color: '#6b7280',
-    provenance: 'Registered deposits and state leases; not proof of extraction.',
+    provenance: 'Registered deposits (counted at 30 %) and state leases (70 %); neither is proof that extraction has started.',
   },
   {
     id: 'peat',
@@ -109,6 +109,14 @@ export const FELLING_WEIGHT: Record<string, number> = {
 };
 export const UNKNOWN_FELLING_WEIGHT = 0.7;
 
+/**
+ * Mining weights on the item's area. Neither source says whether extraction has started, so a registered deposit
+ * counts a third as much as a same-size clearcut and a state lease 70 %. Heuristic, not verified against any source.
+ * Peat fields are base-map extraction fields (already disturbed land) and keep full weight.
+ */
+export const MINING_DEPOSIT_WEIGHT = 0.3;
+export const MINING_LEASE_WEIGHT = 0.7;
+
 /** A protected bird record this close to the permit raises sensitivity to high (eagle zones are ~200 m). */
 export const BIRD_FLAG_KM = 0.2;
 
@@ -117,6 +125,25 @@ export type Tier = 'high' | 'medium' | 'low';
 /** Pressure is rated against Estonian forest: High = busier than this share of sampled stands. */
 export const PRESSURE_HIGH_PERCENTILE = 90;
 export const PRESSURE_MEDIUM_PERCENTILE = 60;
+/**
+ * With a satellite reading, pressure is the average of two percentiles: what has been approved nearby (notices etc.)
+ * and how much forest is open now. Equal weights: neither source is validated against the other.
+ */
+export const SATELLITE_WEIGHT = 0.5;
+/** Sensitivity goes up one level when the circle has less mature forest than all but this share of sampled circles. */
+export const LOW_MATURE_FOREST_PERCENTILE = 10;
+/**
+ * Notices for final / regeneration felling that look old but still show trees on the satellite image lose weight:
+ * the trees may have regrown or the cut never happened. Thinning notices (HR, RR) are not adjusted, they never
+ * clear the ground. Notices newer than FRESH_NOTICE_MONTHS before the image keep full weight: they are about to be
+ * cut, or were cut too recently for the image to show it.
+ */
+export const FINAL_FELLING_CODES = ['LR', 'AR', 'VR', 'TR'];
+export const FRESH_NOTICE_MONTHS = 18;
+/** Weight of an old final-felling notice whose polygon shows no open land at all. */
+export const MIN_TREE_WEIGHT = 0.3;
+/** Open share of the polygon at which the notice counts in full again. */
+export const OPEN_FOR_FULL_WEIGHT = 0.5;
 /** Fallback fixed cut-offs, used only when no national baseline is available. */
 export const FALLBACK_HIGH_SCORE = 50;
 export const FALLBACK_MEDIUM_SCORE = 25;
