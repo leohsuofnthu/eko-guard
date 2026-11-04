@@ -51,8 +51,7 @@ def load_scenes(cache: str, ref: str, area: str, max_year: int):
         held = np.zeros((h, w), bool)
         for r_, c_ in HELD:
             held |= (brow == r_) & (bcol == c_)
-        tree_a, open_a = tc.anchor_masks(cls, src_tf, wd, ok & ~held)
-        scenes.append(dict(date=date, stack=stack, label=label, ok=ok, held=held, anchors=tc.anchor_means(stack, tree_a, open_a)))
+        scenes.append(dict(date=date, stack=stack, label=label, ok=ok, held=held))
     return scenes
 
 
@@ -66,19 +65,17 @@ def main() -> None:
     a = ap.parse_args()
     scenes = load_scenes(a.cache, a.ref, a.area, a.max_year)
     assert scenes, "no scenes found"
-    refT = np.mean([s["anchors"][0] for s in scenes], 0)
-    refO = np.mean([s["anchors"][1] for s in scenes], 0)
     rng = np.random.default_rng(0)
     Xs, ys = [], []
     for s in scenes:
-        X = tc.features(tc.calibrate(s["stack"], *s["anchors"], refT, refO))
+        X = tc.features(s["stack"])
         ii = np.flatnonzero((s["ok"] & ~s["held"]).ravel())
         ii = rng.choice(ii, size=min(15000, len(ii)), replace=False)
         Xs.append(X.reshape(-1, X.shape[-1])[ii])
         ys.append(s["label"].ravel()[ii])
     model = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.1, random_state=0).fit(np.concatenate(Xs), np.concatenate(ys))
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    joblib.dump(dict(version=tc.MODEL_VERSION, model=model, refT=refT, refO=refO, classes=tc.CLASS_NAMES, trained_on=[s["date"] for s in scenes]), a.out)
+    joblib.dump(dict(version=tc.MODEL_VERSION, model=model, calibration="none", classes=tc.CLASS_NAMES, trained_on=[s["date"] for s in scenes]), a.out)
     print(f"trained on {len(scenes)} scenes -> {a.out}")
 
 

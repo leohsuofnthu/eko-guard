@@ -1,7 +1,8 @@
 """Tree-state map from Sentinel-2: open (<2 m), young (2-6 m), mature (>=6 m).
 
 Shared helpers for train.py and predict_circle.py. Imagery: open AWS Earth Search STAC (no login).
-Calibration anchors: Land Board nDSM WMS (certain tree / certain open pixels near the circle).
+Forest-at-survey mask: Land Board nDSM WMS. There is deliberately no per-scene calibration: on held-out data it did
+not beat raw imagery (and was worse in a new region), and its reference pixels do not exist in dense forest.
 """
 from __future__ import annotations
 
@@ -29,8 +30,8 @@ CLASS_NAMES = ["open", "young", "mature"]
 # nDSM WMS legend colour -> height class index (0 = <2 m ... 9 = highest)
 NDSM_CLASS_RGB = {(255, 255, 255): 0, (128, 172, 89): 1, (159, 194, 89): 2, (195, 216, 89): 3, (234, 242, 89): 4,
                   (255, 241, 89): 5, (255, 210, 89): 6, (255, 183, 89): 7, (255, 153, 89): 8, (255, 111, 89): 9}
-MODEL_VERSION = "treecover-v3"
-ANCHOR_HALF_KM = 3.0  # the nDSM patch used to find calibration anchors is 6 x 6 km around the circle
+MODEL_VERSION = "treecover-v3.1"
+ANCHOR_HALF_KM = 3.0  # smallest nDSM patch fetched around a circle (for the forest-at-survey mask)
 
 
 # ---------------------------------------------------------------- imagery
@@ -82,7 +83,7 @@ def bad_share(scl: np.ndarray) -> float:
     return float(np.isin(scl, BAD_SCL).mean())
 
 
-# ---------------------------------------------------------------- nDSM anchors
+# ---------------------------------------------------------------- height map (forest mask)
 def fetch_ndsm(lon: float, lat: float, half_km: float = ANCHOR_HALF_KM, px: int = 3000) -> dict:
     """Land Board nDSM height classes around a point (the WMS only serves EPSG:3301)."""
     (x,), (y,) = rtransform("EPSG:4326", "EPSG:3301", [lon], [lat])
@@ -117,25 +118,6 @@ def to_scene_grid(a: np.ndarray, src_transform: Affine, wd: Window2D) -> np.ndar
     out = np.zeros((wd.h, wd.w), np.float32)
     reproject(a.astype(np.float32), out, src_transform=src_transform, src_crs="EPSG:3301", dst_transform=wd.transform, dst_crs=wd.crs, resampling=Resampling.average)
     return out
-
-
-def anchor_masks(cls: np.ndarray, src_transform: Affine, wd: Window2D, ok: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Certainly tree: >=80 % of the 10 m cell is nDSM class >=6 (15 m+). Certainly open: <=2 % of it is above 2 m."""
-    cov = to_scene_grid(cls >= 0, src_transform, wd)
-    tall = to_scene_grid(cls >= 6, src_transform, wd)
-    above2 = to_scene_grid(cls >= 1, src_transform, wd)
-    good = ok & (cov > 0.9)
-    return good & (tall >= 0.8), good & (above2 <= 0.02)
-
-
-def anchor_means(stack: np.ndarray, tree_a: np.ndarray, open_a: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    return (np.array([stack[..., b][tree_a].mean() for b in range(12)]), np.array([stack[..., b][open_a].mean() for b in range(12)]))
-
-
-def calibrate(stack: np.ndarray, T: np.ndarray, O: np.ndarray, refT: np.ndarray, refO: np.ndarray) -> np.ndarray:
-    """Two-anchor linear rescale per band so this scene's tree/open means match the training scenes'."""
-    gain = (refT - refO) / np.where(np.abs(T - O) < 1, 1, (T - O))
-    return refO + (stack - O) * gain
 
 
 # ---------------------------------------------------------------- features

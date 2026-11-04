@@ -3,7 +3,7 @@
 Usage: python predict_circle.py --id 12345 --lon 27.138 --lat 57.697 --radius-km 3 --out public/tree-cover
 
 Writes OUT/<id>/overlay.png (RGBA, EPSG:4326) and OUT/<id>/meta.json. Picks the newest clear June-August
-scene, calibrates it with Land Board nDSM anchors near the circle, classifies every 10 m pixel as
+scene and classifies every 10 m pixel as
 open / young / mature. Screening estimate only: see README "Tree cover".
 """
 from __future__ import annotations
@@ -25,7 +25,6 @@ import treecover as tc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLORS = {0: (255, 60, 40, 205), 1: (190, 205, 60, 150), 2: (20, 150, 50, 110)}  # open, young, mature
-MIN_ANCHOR_PX = 200
 MIN_NOTICE_PX = 30  # under 0.3 ha of usable pixels a notice's open share is too noisy to use
 
 
@@ -42,9 +41,8 @@ def pick_scene(lon: float, lat: float, year: int, half_km: float, scene_id: str 
     """Newest scene whose window is clear. Candidates are the `tries` lowest-cloud scenes from the STAC search.
     A circle on a tile edge has empty pixels (no mosaicking yet): allowed up to max_empty and left unclassified."""
     items = tc.search_scenes(lon, lat, f"{year}-06-01", f"{year}-08-31")
-    if scene_id:
-        items = [i for i in items if i["id"] == scene_id]
-    cands = sorted(items, key=lambda i: i["properties"].get("eo:cloud_cover", 100))[:tries]
+    pool = [i for i in items if i["id"] == scene_id] if scene_id else items  # `items` stays whole: neighbours are needed later
+    cands = sorted(pool, key=lambda i: i["properties"].get("eo:cloud_cover", 100))[:tries]
     good = []
     for it in cands:
         try:
@@ -59,7 +57,7 @@ def pick_scene(lon: float, lat: float, year: int, half_km: float, scene_id: str 
     if not good:
         raise SystemExit(f"no clear June-August {year} scene over {lon:.4f},{lat:.4f}")
     _, it, wd, scl, bad = max(good, key=lambda g: g[0])
-    return it, wd, scl, bad
+    return it, wd, scl, bad, items
 
 
 def write_overlay(path: str, cls: np.ndarray, wd: tc.Window2D) -> list[list[float]]:
@@ -78,6 +76,35 @@ def write_overlay(path: str, cls: np.ndarray, wd: tc.Window2D) -> list[list[floa
     west, north = dst_tf * (0, 0)
     east, south = dst_tf * (w, h)
     return [[south, west], [north, east]]
+
+
+def _epsg(item: dict):
+    p = item["properties"]
+    return p.get("proj:epsg") or p.get("proj:code")
+
+
+def fill_from_neighbours(stack: np.ndarray, scl: np.ndarray, item: dict, found: list[dict], wd: tc.Window2D):
+    """A circle on an image border has no-data strips; the same pass over the neighbouring tile (same day, same map
+    projection, so the pixel grids line up) has them. Returns the filled arrays and the ids of the tiles used."""
+    day = item["properties"]["datetime"][:10]
+    used: list[str] = []
+    for other in found:
+        if other["id"] == item["id"] or other["properties"]["datetime"][:10] != day or _epsg(other) != _epsg(item):
+            continue
+        hole = stack[..., 3] <= 0
+        if hole.mean() < 0.005:
+            break
+        try:
+            s2, sc2 = tc.read_stack(other, wd), tc.read_scl(other, wd)
+        except Exception as e:  # neighbour not readable: the strip just stays unclassified
+            print("neighbour tile unreadable", other["id"], e)
+            continue
+        take = hole & (s2[..., 3] > 0)
+        if take.any():
+            stack[take] = s2[take]
+            scl[take] = sc2[take]
+            used.append(other["id"])
+    return stack, scl, used
 
 
 LAYER_COLORS = {
@@ -131,27 +158,24 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
     year = year or default_year(dt.date.today())
     half_km = radius_km + 0.6
     report(10, "Searching for a clear satellite image")
-    item, wd, scl, bad = pick_scene(lon, lat, year, half_km, scene_id)
+    item, wd, scl, bad, found = pick_scene(lon, lat, year, half_km, scene_id)
     report(35, f"Downloading image from {item['properties']['datetime'][:10]}")
     stack = tc.read_stack(item, wd)
-    report(60, "Calibrating against the height map")
+    stack, scl, extra_tiles = fill_from_neighbours(stack, scl, item, found, wd)
+    bad = tc.bad_share(scl)
+    report(60, "Reading the height map")
     ok = ~np.isin(scl, tc.BAD_SCL) & (stack[..., 3] > 0)
 
-    # Calibration anchors from the nDSM near the circle; without enough anchors the scene is used as is (flagged).
-    calibrated, n_tree, n_open = False, 0, 0
-    forest = None  # land that was forest (nDSM >= 6 m) at the height survey; fields, bogs and water stay uncoloured
+    # Forest at the height survey (nDSM >= 6 m); fields, bogs and water stay uncoloured. No per-scene calibration:
+    # it did not beat raw imagery on held-out data (see README), and a common drift mostly cancels when circles are
+    # ranked against a baseline made with the same model and imagery year.
+    forest = None
     try:
         half_nd = min(max(tc.ANCHOR_HALF_KM, radius_km + 0.2), 5.2)
         nd = tc.fetch_ndsm(lon, lat, half_km=half_nd, px=min(4000, int(half_nd * 1000)))
         forest = (tc.to_scene_grid(nd["cls"] >= 2, nd["transform"], wd) >= 0.5) & (tc.to_scene_grid(nd["cls"] >= 0, nd["transform"], wd) > 0.9)
-        tree_a, open_a = tc.anchor_masks(nd["cls"], nd["transform"], wd, ok)
-        n_tree, n_open = int(tree_a.sum()), int(open_a.sum())
-        if n_tree >= MIN_ANCHOR_PX and n_open >= MIN_ANCHOR_PX:
-            T, O = tc.anchor_means(stack, tree_a, open_a)
-            stack = tc.calibrate(stack, T, O, bundle["refT"], bundle["refO"])
-            calibrated = True
     except Exception as e:
-        print("nDSM anchors unavailable:", e)
+        print("forest mask unavailable:", e)
 
     report(80, "Classifying trees and open land")
     X = tc.features(stack)
@@ -235,8 +259,8 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
     meta = {
         "id": pid, "lon": lon, "lat": lat, "radiusKm": radius_km, "bounds": bounds,
         "scene": {"id": item["id"], "date": props["datetime"][:10], "platform": props.get("platform"), "baseline": props.get("s2:processing_baseline"),
-                  "cloudCover": props.get("eo:cloud_cover"), "maskedShare": round(bad, 3)},
-        "model": {"version": bundle["version"], "calibrated": calibrated, "anchorPixels": {"tree": n_tree, "open": n_open}},
+                  "cloudCover": props.get("eo:cloud_cover"), "maskedShare": round(bad, 3), "alsoUsedTiles": extra_tiles},
+        "model": {"version": bundle["version"], "calibrated": False},
         "shares": {tc.CLASS_NAMES[k]: round(float((cls[valid] == k).sum()) / n, 4) for k in range(3)},
         "sharesByRadiusKm": by_radius,
         "layers": layers,

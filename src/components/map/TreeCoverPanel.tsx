@@ -89,7 +89,8 @@ function Result({ state, radiusKm }: { state: Extract<TreeCoverState, { status: 
         {platform}
       </p>
       <p className="text-[10.5px] leading-snug text-fog-400">
-        Turn the colours on and off in the Layers box on the map. A screening estimate, about ±10 points. Open land can be a cut, a meadow or a bog edge.
+        Turn the colours on and off in the Layers box on the map. A screening estimate, about ±10 points, and it can run higher in some years when the
+        satellite's processing changes: read it against the ranking above rather than as an exact share. Open land can be a cut, a meadow or a bog edge.
         Fields and bogs are not counted. This is the state on the image date, not on the permit date.
       </p>
     </div>

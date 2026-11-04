@@ -105,6 +105,21 @@ def run_one(i: int, s: dict, out: str, year: int | None) -> dict | None:
     return {"i": i, **s, "scene": meta["scene"]["date"], "coverage": meta["coverage"], "by": meta["sharesByRadiusKm"]}
 
 
+def load_finished(work: str) -> list[dict]:
+    """Samples whose meta.json and sample.json are both on disk, so a run can be stopped early and still summarised."""
+    out = []
+    for d in sorted(os.listdir(work)):
+        if not re.fullmatch(r"b\d+", d):
+            continue
+        try:
+            meta = json.load(open(os.path.join(work, d, "meta.json")))
+            s = json.load(open(os.path.join(work, d, "sample.json")))
+        except (OSError, ValueError):
+            continue  # still running
+        out.append({"i": int(d[1:]), **s, "scene": meta["scene"]["date"], "coverage": meta["coverage"], "by": meta["sharesByRadiusKm"]})
+    return out
+
+
 def deciles(vals: list[float]) -> list[float]:
     return [round(float(v), 4) for v in np.percentile(vals, range(0, 101, 10))]
 
@@ -117,12 +132,16 @@ def main() -> None:
     ap.add_argument("--year", type=int)
     ap.add_argument("--out", default="baseline_observed.json")
     ap.add_argument("--work", help="keep each sample's meta.json, notices.json and sample.json here (default: a temp folder)")
+    ap.add_argument("--aggregate-only", action="store_true", help="skip sampling and running; summarise the samples already finished in --work")
     a = ap.parse_args()
     tmp = a.work or tempfile.mkdtemp(prefix="cumulus-baseline-")
     os.makedirs(tmp, exist_ok=True)
-    picked = sample_notices(a.n, a.seed)
-    with ThreadPoolExecutor(a.workers) as ex:
-        res = [r for r in ex.map(lambda t: run_one(t[0], t[1], tmp, a.year), enumerate(picked)) if r]
+    if a.aggregate_only:
+        res = load_finished(tmp)
+    else:
+        picked = sample_notices(a.n, a.seed)
+        with ThreadPoolExecutor(a.workers) as ex:
+            res = [r for r in ex.map(lambda t: run_one(t[0], t[1], tmp, a.year), enumerate(picked)) if r]
     keep = [r for r in res if r["coverage"] >= 0.85 and r["by"]["3"]["forestHa"] >= 300]
     print(f"{len(res)} runs, {len(keep)} kept (coverage >= 85 %, >= 300 ha of forest at 3 km)")
     out = {"generated": dt.date.today().isoformat(), "population": "random valid felling notices", "sampleSize": len(keep),
