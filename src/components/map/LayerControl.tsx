@@ -43,7 +43,7 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
                 title={b.hint}
                 onClick={() => onBasemapChange(b.id)}
                 className={`flex-1 rounded-md px-1.5 py-1 transition-all duration-200 ${
-                  basemap === b.id ? 'wood-surface' : 'text-fog-600 hover:text-fog-800'
+                  basemap === b.id ? 'bg-white text-brand-800 shadow-sm' : 'text-fog-600 hover:text-fog-800'
                 }`}
               >
                 {b.label}

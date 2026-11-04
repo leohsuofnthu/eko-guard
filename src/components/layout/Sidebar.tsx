@@ -76,7 +76,7 @@ function statusLabel(status: ApiSourceStatus): string {
 
 const SECTION_TITLE = 'mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fog-500';
 
-/** One checkable row: a custom box (wood when ticked), an optional colour dot, the full name, an optional small line. */
+/** One checkable row: a custom box (green when ticked), an optional colour dot, the full name, an optional small line. */
 function CheckRow({
   checked,
   onChange,
@@ -99,7 +99,7 @@ function CheckRow({
         <span
           aria-hidden
           className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 ${
-            checked ? 'wood-surface border-wood-700' : 'border-fog-300 bg-white'
+            checked ? 'border-brand-600 bg-brand-600 text-white' : 'border-fog-300 bg-white'
           }`}
         >
           {checked ? <Check className="h-2.5 w-2.5" strokeWidth={3.5} /> : null}
@@ -244,7 +244,7 @@ export function Sidebar({
         <div className="flex items-center gap-2.5 border-b border-fog-200/80 bg-gradient-to-b from-brand-50/70 to-white px-3.5 py-2 lg:py-3.5">
           <CumulusMark size={32} className="shrink-0 drop-shadow-[0_6px_14px_rgb(10_51_41/0.28)]" />
           <div className="min-w-0 leading-tight">
-            <h1 className="wood-text font-display text-[21px] font-medium tracking-tight">Cumulus</h1>
+            <h1 className="font-display text-[21px] font-medium tracking-tight text-brand-900">Cumulus</h1>
             <p className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-brand-700">Impact atlas</p>
           </div>
           {conflictCount > 0 ? (
@@ -284,7 +284,7 @@ export function Sidebar({
                     onClick={() => onDateWindowChange(d.id)}
                     aria-pressed={active}
                     className={`whitespace-nowrap rounded-md border px-0.5 py-1.5 text-[10.5px] font-semibold tracking-tight transition-colors ${
-                      active ? 'wood-surface border-wood-700' : 'border-fog-300 bg-white/70 text-fog-600 hover:bg-fog-100'
+                      active ? 'border-brand-700 bg-brand-700 text-white' : 'border-fog-300 bg-white/70 text-fog-600 hover:bg-fog-100'
                     }`}
                   >
                     {d.label.replace('Last ', '')}
@@ -376,7 +376,7 @@ export function Sidebar({
                 <button
                   type="button"
                   onClick={onRefresh}
-                  className="wood-surface w-full rounded-md border border-wood-700 px-2 py-1.5 text-[11px] font-semibold"
+                  className="w-full rounded-md border border-brand-700 bg-brand-700 px-2 py-1.5 text-[11px] font-semibold text-white hover:bg-brand-600"
                 >
                   {lastSyncedAt ? 'Refresh' : 'Syncing…'}
                   {lastSyncedAt

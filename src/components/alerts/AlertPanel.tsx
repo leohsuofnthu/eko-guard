@@ -41,7 +41,7 @@ export function AlertPanel({
         <div className="border-b border-fog-200/80 bg-gradient-to-b from-brand-50/70 to-white px-4 py-3.5">
           <h3 className="flex items-center gap-2 font-display text-[21px] font-medium leading-tight tracking-tight">
             <Shield className="h-4 w-4 text-brand-600" />
-            <span className="wood-text">What to check</span>
+            <span className="text-fog-900">What to check</span>
             {!loading && queue > 0 ? (
               <span className="rounded-full bg-fog-100 px-2 py-0.5 font-sans text-[11px] font-semibold tabular-nums text-fog-600">{queue}</span>
             ) : null}

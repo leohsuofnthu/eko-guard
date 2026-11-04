@@ -38,7 +38,7 @@ export function PermitPanel({ analysis, settings, onSettingsChange, onBack }: Pr
           All alerts
         </button>
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="wood-text font-display text-[19px] font-medium leading-tight tracking-tight">Permit {p.id}</h3>
+          <h3 className="font-display text-[19px] font-medium leading-tight tracking-tight text-fog-900">Permit {p.id}</h3>
           <span className="shrink-0 rounded-full bg-fog-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-fog-600">{p.area}</span>
         </div>
         <p className="mt-0.5 text-[11.5px] text-fog-500">
