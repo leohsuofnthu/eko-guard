@@ -1,6 +1,8 @@
 # Tree-cover job server. Build from the repo root:  docker build -f pipeline/Dockerfile -t cumulus-tree .
 FROM python:3.12-slim
 WORKDIR /app
+# rasterio's bundled GDAL needs libexpat, which the slim image leaves out (found on the first deploy).
+RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 && rm -rf /var/lib/apt/lists/*
 COPY pipeline/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY pipeline/*.py ./
