@@ -27,3 +27,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Tree-cover job output and Python caches
+public/tree-cover/
+__pycache__/
+*.pyc

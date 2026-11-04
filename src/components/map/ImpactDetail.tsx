@@ -11,7 +11,9 @@ import {
 import { WORK_TYPE_LABELS } from '../../config/fellingTypes';
 import type { Assessment } from '../../services/accumulatedImpact';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
+import type { TreeCoverState } from '../../services/treeCover';
 import type { PermitFeature } from '../../types';
+import { TreeCoverPanel } from './TreeCoverPanel';
 
 const TIER_STYLE: Record<Tier | 'none', string> = {
   high: 'bg-red-100 text-red-700 border-red-200',
@@ -88,9 +90,15 @@ interface Props {
   assessment: Assessment | null;
   settings: ImpactSettings;
   onSettingsChange: (next: ImpactSettings) => void;
+  treeCover: {
+    state: TreeCoverState;
+    analyze: () => void;
+    show: boolean;
+    onShowChange: (show: boolean) => void;
+  };
 }
 
-export function ImpactDetail({ focus, assessment, settings, onSettingsChange }: Props) {
+export function ImpactDetail({ focus, assessment, settings, onSettingsChange, treeCover }: Props) {
   const p = focus.properties;
   const felling = WORK_TYPE_LABELS[p.workCode as keyof typeof WORK_TYPE_LABELS]?.split(' (')[0];
 
@@ -203,6 +211,14 @@ export function ImpactDetail({ focus, assessment, settings, onSettingsChange }: 
           </div>
         </>
       )}
+
+      <TreeCoverPanel
+        state={treeCover.state}
+        onAnalyze={treeCover.analyze}
+        radiusKm={settings.radiusKm}
+        show={treeCover.show}
+        onShowChange={treeCover.onShowChange}
+      />
 
       <DecisionReason permitId={p.id} />
       <p className="text-[10px] leading-snug text-gray-400">

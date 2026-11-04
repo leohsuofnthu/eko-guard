@@ -1,11 +1,12 @@
 import { centroid } from '@turf/turf';
 import type { Popup as LeafletPopup } from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Circle, CircleMarker, Popup, Tooltip } from 'react-leaflet';
+import { Circle, CircleMarker, ImageOverlay, Popup, Tooltip } from 'react-leaflet';
 
 import { PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
 import { assessImpact, computeAccumulatedImpact } from '../../services/accumulatedImpact';
 import { usePressureNearby } from '../../services/pressureLayers';
+import { overlayUrl, useTreeCover } from '../../services/treeCover';
 import type { PermitFeature } from '../../types';
 import { ImpactDetail } from './ImpactDetail';
 
@@ -29,6 +30,8 @@ export function FocusImpactLayer({ focus, settings, onSettingsChange }: Props) {
   }, []);
   const pressure = usePressureNearby(focus, settings.radiusKm);
   const [lon, lat] = useMemo(() => centroid(focus).geometry.coordinates, [focus]);
+  const tree = useTreeCover(focus.properties.id, lon, lat);
+  const [showTrees, setShowTrees] = useState(true);
 
   const assessment = useMemo(() => {
     if (pressure.status !== 'ready') return null;
@@ -53,6 +56,9 @@ export function FocusImpactLayer({ focus, settings, onSettingsChange }: Props) {
 
   return (
     <>
+      {tree.state.status === 'ready' && showTrees ? (
+        <ImageOverlay url={overlayUrl(tree.state.meta)} bounds={tree.state.meta.bounds} opacity={0.9} interactive={false} />
+      ) : null}
       <Circle
         center={[lat, lon]}
         radius={settings.radiusKm * 1000}
@@ -92,6 +98,7 @@ export function FocusImpactLayer({ focus, settings, onSettingsChange }: Props) {
             assessment={assessment}
             settings={settings}
             onSettingsChange={onSettingsChange}
+            treeCover={{ state: tree.state, analyze: tree.analyze, show: showTrees, onShowChange: setShowTrees }}
           />
         </div>
       </Popup>

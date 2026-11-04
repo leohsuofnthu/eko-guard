@@ -1,0 +1,174 @@
+"""Tree-state overlay for one permit circle.
+
+Usage: python predict_circle.py --id 12345 --lon 27.138 --lat 57.697 --radius-km 3 --out public/tree-cover
+
+Writes OUT/<id>/overlay.png (RGBA, EPSG:4326) and OUT/<id>/meta.json. Picks the newest clear June-August
+scene, calibrates it with Land Board nDSM anchors near the circle, classifies every 10 m pixel as
+open / young / mature. Screening estimate only: see README "Tree cover".
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+
+import joblib
+import numpy as np
+import rasterio
+from rasterio.transform import from_bounds as tf_from_bounds
+from rasterio.warp import Resampling, calculate_default_transform, reproject, transform as rtransform
+
+import treecover as tc
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+COLORS = {0: (255, 60, 40, 205), 1: (190, 205, 60, 150), 2: (20, 150, 50, 110)}  # open, young, mature
+MIN_ANCHOR_PX = 200
+
+
+def safe_id(pid: str) -> str:
+    """Directory name for a notice id; src/services/treeCover.ts applies the same rule."""
+    return re.sub(r"[^A-Za-z0-9._-]", "_", pid)
+
+
+def default_year(today: dt.date) -> int:
+    return today.year if today >= dt.date(today.year, 7, 1) else today.year - 1
+
+
+def pick_scene(lon: float, lat: float, year: int, half_km: float, scene_id: str | None, max_bad: float = 0.10, max_empty: float = 0.15, tries: int = 12):
+    """Newest scene whose window is clear. Candidates are the `tries` lowest-cloud scenes from the STAC search.
+    A circle on a tile edge has empty pixels (no mosaicking yet): allowed up to max_empty and left unclassified."""
+    items = tc.search_scenes(lon, lat, f"{year}-06-01", f"{year}-08-31")
+    if scene_id:
+        items = [i for i in items if i["id"] == scene_id]
+    cands = sorted(items, key=lambda i: i["properties"].get("eo:cloud_cover", 100))[:tries]
+    good = []
+    for it in cands:
+        try:
+            wd = tc.scene_window(it, lon, lat, half_km)
+            scl = tc.read_scl(it, wd)
+        except Exception as e:  # unreadable COG: try the next scene
+            print("skip", it["id"], e)
+            continue
+        bad, empty = tc.bad_share(scl), float((scl == 0).mean())
+        if empty < max_empty and bad - empty < max_bad:
+            good.append((it["properties"]["datetime"], it, wd, scl, bad))
+    if not good:
+        raise SystemExit(f"no clear June-August {year} scene over {lon:.4f},{lat:.4f}")
+    _, it, wd, scl, bad = max(good, key=lambda g: g[0])
+    return it, wd, scl, bad
+
+
+def write_overlay(path: str, cls: np.ndarray, wd: tc.Window2D) -> list[list[float]]:
+    """Reproject the class raster to lon/lat and write a transparent RGBA PNG. Returns [[south, west], [north, east]]."""
+    left, bottom, right, top = wd.bounds
+    dst_tf, w, h = calculate_default_transform(wd.crs, "EPSG:4326", wd.w, wd.h, left, bottom, right, top)
+    out = np.full((h, w), 255, np.uint8)
+    reproject(cls, out, src_transform=wd.transform, src_crs=wd.crs, dst_transform=dst_tf, dst_crs="EPSG:4326", resampling=Resampling.nearest, src_nodata=255, dst_nodata=255)
+    rgba = np.zeros((4, h, w), np.uint8)
+    for k, c in COLORS.items():
+        m = out == k
+        for b in range(4):
+            rgba[b][m] = c[b]
+    with rasterio.open(path, "w", driver="PNG", height=h, width=w, count=4, dtype="uint8") as d:
+        d.write(rgba)
+    west, north = dst_tf * (0, 0)
+    east, south = dst_tf * (w, h)
+    return [[south, west], [north, east]]
+
+
+def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: int | None, scene_id: str | None, model_path: str) -> dict:
+    pid = safe_id(pid)
+    os.makedirs(os.path.join(out_dir, pid), exist_ok=True)
+
+    def report(percent: int, label: str, state: str = "running") -> None:
+        """progress.json is polled by the UI; written atomically so a poll never sees half a file."""
+        path = os.path.join(out_dir, pid, "progress.json")
+        json.dump({"state": state, "percent": percent, "label": label}, open(path + ".tmp", "w"))
+        os.replace(path + ".tmp", path)
+
+    report(3, "Loading model")
+    bundle = joblib.load(model_path)
+    year = year or default_year(dt.date.today())
+    half_km = radius_km + 0.6
+    report(10, "Searching for a clear satellite image")
+    item, wd, scl, bad = pick_scene(lon, lat, year, half_km, scene_id)
+    report(35, f"Downloading image from {item['properties']['datetime'][:10]}")
+    stack = tc.read_stack(item, wd)
+    report(60, "Calibrating against the height map")
+    ok = ~np.isin(scl, tc.BAD_SCL) & (stack[..., 3] > 0)
+
+    # Calibration anchors from the nDSM near the circle; without enough anchors the scene is used as is (flagged).
+    calibrated, n_tree, n_open = False, 0, 0
+    forest = None  # land that was forest (nDSM >= 6 m) at the height survey; fields, bogs and water stay uncoloured
+    try:
+        half_nd = min(max(tc.ANCHOR_HALF_KM, radius_km + 0.2), 5.2)
+        nd = tc.fetch_ndsm(lon, lat, half_km=half_nd, px=min(4000, int(half_nd * 1000)))
+        forest = (tc.to_scene_grid(nd["cls"] >= 2, nd["transform"], wd) >= 0.5) & (tc.to_scene_grid(nd["cls"] >= 0, nd["transform"], wd) > 0.9)
+        tree_a, open_a = tc.anchor_masks(nd["cls"], nd["transform"], wd, ok)
+        n_tree, n_open = int(tree_a.sum()), int(open_a.sum())
+        if n_tree >= MIN_ANCHOR_PX and n_open >= MIN_ANCHOR_PX:
+            T, O = tc.anchor_means(stack, tree_a, open_a)
+            stack = tc.calibrate(stack, T, O, bundle["refT"], bundle["refO"])
+            calibrated = True
+    except Exception as e:
+        print("nDSM anchors unavailable:", e)
+
+    report(80, "Classifying trees and open land")
+    X = tc.features(stack)
+    pred = bundle["model"].predict(X.reshape(-1, X.shape[-1])).reshape(wd.h, wd.w).astype(np.uint8)
+
+    (cx,), (cy,) = rtransform("EPSG:4326", wd.crs, [lon], [lat])
+    rows, cols = np.mgrid[0:wd.h, 0:wd.w]
+    xs, ys = wd.transform * (cols + 0.5, rows + 0.5)
+    in_circle = (xs - cx) ** 2 + (ys - cy) ** 2 <= (radius_km * 1000) ** 2
+    valid = in_circle & ok & (forest if forest is not None else True)
+    cls = np.where(valid, pred, 255).astype(np.uint8)
+
+    report(92, "Drawing the map")
+    bounds = write_overlay(os.path.join(out_dir, pid, "overlay.png"), cls, wd)
+    n = max(int(valid.sum()), 1)
+    # Shares for every radius the UI slider offers, so the popup can follow the slider without recomputing.
+    d2 = (xs - cx) ** 2 + (ys - cy) ** 2
+    by_radius = {}
+    for r in np.arange(0.5, radius_km + 1e-6, 0.5):
+        m = valid & (d2 <= (r * 1000) ** 2)
+        k = max(int(m.sum()), 1)
+        by_radius[f"{r:g}"] = {"forestHa": round(int(m.sum()) / 100, 1), **{tc.CLASS_NAMES[c]: round(float((cls[m] == c).sum()) / k, 4) for c in range(3)}}
+    props = item["properties"]
+    meta = {
+        "id": pid, "lon": lon, "lat": lat, "radiusKm": radius_km, "bounds": bounds,
+        "scene": {"id": item["id"], "date": props["datetime"][:10], "platform": props.get("platform"), "baseline": props.get("s2:processing_baseline"),
+                  "cloudCover": props.get("eo:cloud_cover"), "maskedShare": round(bad, 3)},
+        "model": {"version": bundle["version"], "calibrated": calibrated, "anchorPixels": {"tree": n_tree, "open": n_open}},
+        "shares": {tc.CLASS_NAMES[k]: round(float((cls[valid] == k).sum()) / n, 4) for k in range(3)},
+        "sharesByRadiusKm": by_radius,
+        "forestMask": forest is not None,
+        "forestHa": round(float(valid.sum()) / 100, 1),
+        "coverage": round(float((in_circle & ok).sum() / max(in_circle.sum(), 1)), 3),
+        "generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "note": "Screening estimate (about +/-10 points). Shares cover land that was forest at the 2020-23 height survey (forestMask true); the young-forest class is not reliable.",
+    }
+    json.dump(meta, open(os.path.join(out_dir, pid, "meta.json"), "w"), indent=1)
+    report(100, "Done", "done")
+    return meta
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--id", required=True)
+    ap.add_argument("--lon", type=float, required=True)
+    ap.add_argument("--lat", type=float, required=True)
+    ap.add_argument("--radius-km", type=float, default=5.0, help="overlay extent; the UI slider tops out at 5 km")
+    ap.add_argument("--out", default=os.path.join(HERE, "..", "public", "tree-cover"))
+    ap.add_argument("--year", type=int)
+    ap.add_argument("--scene-id", help="use this exact scene (testing, reproducibility)")
+    ap.add_argument("--model", default=os.path.join(HERE, "model", f"{tc.MODEL_VERSION}.joblib"))
+    a = ap.parse_args()
+    meta = run(a.id, a.lon, a.lat, a.radius_km, a.out, a.year, a.scene_id, a.model)
+    print(json.dumps({k: meta[k] for k in ("scene", "model", "shares", "coverage")}))
+
+
+if __name__ == "__main__":
+    main()

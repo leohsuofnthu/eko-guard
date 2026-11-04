@@ -70,10 +70,34 @@ To regenerate the baseline after changing the scoring or layers, sample random s
 
 Code: scoring and tiers in `src/services/accumulatedImpact.ts`, layer fetching in `src/services/pressureLayers.ts`, popup in `src/components/map/ImpactDetail.tsx` and `FocusImpactLayer.tsx`.
 
+## Tree cover (satellite)
+
+Click **Analyze tree cover** in a permit popup. A small Python job reads the latest clear June–August Sentinel-2 image (open AWS Earth Search, no login), rescales it with Land Board height-map pixels that are certainly tree or certainly open, and classifies each 10 m pixel as open (<2 m), young (2–6 m) or mature (≥6 m). The popup shows the share of forest within the radius that has no trees now, with the image date. Takes 1–3 minutes (almost all of it downloading imagery); results are cached for 30 days.
+
+**What it is.** A gradient-boosted tree classifier (scikit-learn `HistGradientBoosting`, about 2 MB, `pipeline/model/treecover-v3.joblib`) on 12 bands, 4 indices and texture, trained on Haanja 2020–2023 against the Land Board nDSM. Held-out blocks: about 86 % accuracy; a different region (Alutaguse): about 81 %; the 2025 imagery: about 74 %. Treat it as a screening estimate of about ±10 points.
+
+**What it is not.** The young-forest class is not learned (recall about 2 %), so the popup shows trees and open only. "Open" can be a cut, a meadow or a bog edge. The map shows the state on the image date, not on the permit date. Circles on a tile edge have unclassified strips (no tile mosaicking yet). Only checked against 20 hand-inspected patches in one region.
+
+```bash
+pip install -r pipeline/requirements.txt
+python pipeline/server.py --out public/tree-cover      # job server on :8000; `npm run dev` proxies to it
+python pipeline/predict_circle.py --id demo --lon 27.138 --lat 57.697   # or run one circle from the command line
+python pipeline/train.py --cache DIR/cache --ref DIR/ref --area haanja  # retrain (needs cached scenes + nDSM PNGs)
+```
+
+**Cheap deployment.** The front end stays on Vercel. The job server runs from `pipeline/Dockerfile` on Fly.io (`fly.toml`: 2 GB machine that stops when idle, results on a small volume; roughly $0–5 a month). The queue is capped and each visitor gets 6 new analyses an hour (`MAX_QUEUE`, `MAX_JOBS_PER_IP_HOUR`). Then set `VITE_TREECOVER_API` to the Fly URL in Vercel. Without that variable the button is hidden in production. Not yet build-tested in Docker.
+
+```bash
+fly launch --no-deploy --copy-config && fly volumes create treecover_data --size 1 && fly deploy
+```
+
+Code: `pipeline/` (worker, trainer, server), `src/services/treeCover.ts`, `src/components/map/TreeCoverPanel.tsx`.
+
 ## Deploy your copy
 
 1. [vercel.com/new](https://vercel.com/new) → import `leohsuofnthu/eko-guard`
 2. Deploy (no keys) · rewrites already in `vercel.json`
+3. Optional tree cover: deploy `pipeline/` (see above) and set `VITE_TREECOVER_API`.
 
 Also: Render via `render.yaml`.
 
