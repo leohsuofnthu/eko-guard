@@ -1,63 +1,108 @@
-"""National baseline for the satellite signals: how much forest is open now, and how much mature forest is left,
-around typical Estonian forest. The popup rates a circle against these deciles, like the notice-pressure baseline.
+"""Baselines for what the popup compares a permit with: other valid felling notices.
 
-Usage: python baseline.py --n 60 --workers 3 --out baseline_observed.json
-Samples random points that were forest at the height survey, runs the same worker the popup uses on each
-(about 2-3 minutes each), keeps circles with enough clear coverage, and writes deciles per radius.
-Regenerate when the model, the survey or the imagery year changes.
+Rating a notice against random forest makes every notice look busy, because notices sit where cutting is approved.
+So the sample is a set of randomly chosen valid Metsaregister notices: the circle around each is scored the same way
+the popup scores a permit (satellite open share, mature forest left, pending final felling), and the deciles are what
+the popup rates against.
+
+Usage: python baseline.py --n 140 --workers 6 --work /tmp/base --out baseline_observed.json
+Each sample runs pipeline/predict_circle.py in fast mode (fewer candidate scenes, no layer images); about 1-2 minutes
+each. Circles are kept when at least 85 % is clear and at least 300 ha at 3 km was forest at the height survey, and
+sample centres are at least 3 km apart. Regenerate when the model, the survey or the imagery year changes.
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
+import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-import treecover as tc
-
 HERE = os.path.dirname(os.path.abspath(__file__))
-BOX = (21.9, 57.6, 28.0, 59.6)  # lon/lat box around mainland Estonia; sea and bogs are rejected by the forest check
+WFS = "https://gsavalik.envir.ee/geoserver/ows"
+LAYER = "metsaregister:teatis"  # valid notices
 RADII = ("1", "3", "5")
+MIN_SEPARATION_KM = 3.0
 
 
-def forest_here(lon: float, lat: float) -> bool:
-    """True when most of a 300 m patch was >= 6 m tall at the height survey."""
-    try:
-        nd = tc.fetch_ndsm(lon, lat, half_km=0.15, px=150)
-    except Exception:
-        return False
-    return float((nd["cls"] >= 2).mean()) >= 0.7
+def _wfs(params: dict, timeout: int = 90) -> bytes:
+    q = {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": LAYER, **params}
+    return urllib.request.urlopen(f"{WFS}?{urllib.parse.urlencode(q)}", timeout=timeout).read()
 
 
-def sample_points(n: int, seed: int) -> list[tuple[float, float]]:
-    rng, pts = random.Random(seed), []
-    while len(pts) < n:
-        lon, lat = rng.uniform(BOX[0], BOX[2]), rng.uniform(BOX[1], BOX[3])
-        if forest_here(lon, lat):
-            pts.append((round(lon, 5), round(lat, 5)))
-            print(f"point {len(pts)}/{n}: {lon:.4f},{lat:.4f}", flush=True)
-    return pts
+def km_between(a: tuple[float, float], b: tuple[float, float]) -> float:
+    dlat = (a[1] - b[1]) * 111.0
+    dlon = (a[0] - b[0]) * 111.0 * math.cos(math.radians((a[1] + b[1]) / 2))
+    return math.hypot(dlat, dlon)
 
 
-def run_one(i: int, lon: float, lat: float, out: str, year: int | None) -> dict | None:
-    cmd = [sys.executable, os.path.join(HERE, "predict_circle.py"), "--id", f"b{i}", "--lon", str(lon), "--lat", str(lat), "--out", out]
+def centre(geom: dict) -> tuple[float, float]:
+    """Middle of the geometry's bounding box (good enough to centre a 1-5 km circle)."""
+    pts: list = []
+
+    def walk(c):
+        if c and isinstance(c[0], (int, float)):
+            pts.append(c)
+        else:
+            for x in c:
+                walk(x)
+
+    walk(geom["coordinates"])
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+
+
+def sample_notices(n: int, seed: int) -> list[dict]:
+    """n randomly chosen valid notices, at least MIN_SEPARATION_KM apart."""
+    hits = _wfs({"resultType": "hits"})
+    total = int(re.search(rb'numberMatched="(\d+)"', hits).group(1))
+    rng, picked, tried = random.Random(seed), [], set()
+    while len(picked) < n and len(tried) < total:
+        i = rng.randrange(total)
+        if i in tried:
+            continue
+        tried.add(i)
+        try:
+            data = json.loads(_wfs({"count": 1, "startIndex": i, "outputFormat": "application/json", "srsName": "EPSG:4326",
+                                    "propertyName": "shape,teatise_nr,too_kood,otsus_kinnitatud_kp"}))
+            f = data["features"][0]
+            lon, lat = centre(f["geometry"])
+        except Exception as e:  # a bad page is skipped, the sample just draws another
+            print("skip index", i, e, flush=True)
+            continue
+        if any(km_between((lon, lat), (p["lon"], p["lat"])) < MIN_SEPARATION_KM for p in picked):
+            continue
+        p = f["properties"]
+        picked.append({"lon": round(lon, 5), "lat": round(lat, 5), "nr": str(p.get("teatise_nr")), "code": p.get("too_kood"),
+                       "date": str(p.get("otsus_kinnitatud_kp") or "")[:10]})
+        print(f"notice {len(picked)}/{n}: {picked[-1]['nr']} {picked[-1]['code']} at {lon:.4f},{lat:.4f}", flush=True)
+    return picked
+
+
+def run_one(i: int, s: dict, out: str, year: int | None) -> dict | None:
+    cmd = [sys.executable, os.path.join(HERE, "predict_circle.py"), "--id", f"b{i}", "--lon", str(s["lon"]), "--lat", str(s["lat"]), "--out", out]
     if year:
         cmd += ["--year", str(year)]
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    path = os.path.join(out, f"b{i}", "meta.json")
+    r = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "EKO_FAST": "1"})
+    folder = os.path.join(out, f"b{i}")
+    path = os.path.join(folder, "meta.json")
     if r.returncode != 0 or not os.path.exists(path):
         print(f"sample {i} failed: {(r.stderr or r.stdout).strip().splitlines()[-1:]}", flush=True)
         return None
+    json.dump(s, open(os.path.join(folder, "sample.json"), "w"))  # which notice this circle is centred on
     meta = json.load(open(path))
-    print(f"sample {i} done: {meta['scene']['date']} open@3km {meta['sharesByRadiusKm']['3']['open']}", flush=True)
-    return {"i": i, "lon": lon, "lat": lat, "scene": meta["scene"]["date"], "coverage": meta["coverage"], "by": meta["sharesByRadiusKm"]}
+    print(f"sample {i} done: {s['nr']} {meta['scene']['date']} open@3km {meta['sharesByRadiusKm']['3']['open']}", flush=True)
+    return {"i": i, **s, "scene": meta["scene"]["date"], "coverage": meta["coverage"], "by": meta["sharesByRadiusKm"]}
 
 
 def deciles(vals: list[float]) -> list[float]:
@@ -66,21 +111,22 @@ def deciles(vals: list[float]) -> list[float]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, default=60)
-    ap.add_argument("--workers", type=int, default=3)
-    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--n", type=int, default=140, help="notices to sample; about a third fail the coverage filter")
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--year", type=int)
     ap.add_argument("--out", default="baseline_observed.json")
-    ap.add_argument("--work", help="keep each sample's meta.json and notices.json here (default: a temp folder)")
+    ap.add_argument("--work", help="keep each sample's meta.json, notices.json and sample.json here (default: a temp folder)")
     a = ap.parse_args()
-    tmp = a.work or tempfile.mkdtemp(prefix="eko-baseline-")
+    tmp = a.work or tempfile.mkdtemp(prefix="cumulus-baseline-")
     os.makedirs(tmp, exist_ok=True)
-    pts = sample_points(a.n, a.seed)
+    picked = sample_notices(a.n, a.seed)
     with ThreadPoolExecutor(a.workers) as ex:
-        res = [r for r in ex.map(lambda t: run_one(t[0], t[1][0], t[1][1], tmp, a.year), enumerate(pts)) if r]
+        res = [r for r in ex.map(lambda t: run_one(t[0], t[1], tmp, a.year), enumerate(picked)) if r]
     keep = [r for r in res if r["coverage"] >= 0.85 and r["by"]["3"]["forestHa"] >= 300]
     print(f"{len(res)} runs, {len(keep)} kept (coverage >= 85 %, >= 300 ha of forest at 3 km)")
-    out = {"generated": dt.date.today().isoformat(), "sampleSize": len(keep), "radiiKm": [float(r) for r in RADII], "samples": keep,
+    out = {"generated": dt.date.today().isoformat(), "population": "random valid felling notices", "sampleSize": len(keep),
+           "radiiKm": [float(r) for r in RADII], "samples": keep,
            "open": {r: deciles([k["by"][r]["open"] for k in keep]) for r in RADII},
            "matureOfCircle": {r: deciles([k["by"][r]["matureOfCircle"] for k in keep]) for r in RADII},
            # valid final-felling notices still under trees, as a share of the forest in the circle

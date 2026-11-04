@@ -15,7 +15,8 @@ interface Props {
 
 /** Imagery choice and checkable layers, one frosted card in the bottom-right corner of the map. */
 export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChange, satelliteReady }: Props) {
-  const [open, setOpen] = useState(true);
+  // Open on wide screens; folded on narrow ones, where the map is small and the box would cover it.
+  const [open, setOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 1024);
 
   return (
     <div className="absolute bottom-8 right-3 z-[450] w-[216px] overflow-hidden rounded-xl border border-white/60 bg-white/90 text-[11px] shadow-float backdrop-blur-md">

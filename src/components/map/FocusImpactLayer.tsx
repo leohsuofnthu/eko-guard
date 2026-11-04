@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { Circle, CircleMarker, ImageOverlay, Tooltip } from 'react-leaflet';
+import { Circle, CircleMarker, Tooltip } from 'react-leaflet';
 
 import { PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
 import type { OverlayKey } from '../../config/basemaps';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import { resultImageUrl } from '../../services/treeCover';
+import { ClippedImageOverlay } from './ClippedImageOverlay';
 
 const COLOR = Object.fromEntries(PRESSURE_SOURCES.map((s) => [s.id, s.color]));
 const MAX_DOTS_PER_SOURCE = 120;
@@ -37,12 +38,32 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
         ? meta.layers
           ? SATELLITE_LAYERS.map((key, i) =>
               layers[key] && meta.layers?.[key] ? (
-                <ImageOverlay key={key} url={resultImageUrl(meta, meta.layers[key]!)} bounds={meta.bounds} opacity={1} zIndex={10 + i} interactive={false} className="layer-fade" />
+                <ClippedImageOverlay
+                  key={key}
+                  url={resultImageUrl(meta, meta.layers[key]!)}
+                  bounds={meta.bounds}
+                  zIndex={10 + i}
+                  className="layer-fade"
+                  lat={lat}
+                  lon={lon}
+                  radiusKm={settings.radiusKm}
+                />
               ) : null,
             )
           : layers.trees
             ? // older result: one combined image, shown with the "Trees now" toggle
-              [<ImageOverlay key="legacy" url={resultImageUrl(meta, 'overlay.png')} bounds={meta.bounds} opacity={0.9} interactive={false} />]
+              [
+                <ClippedImageOverlay
+                  key="legacy"
+                  url={resultImageUrl(meta, 'overlay.png')}
+                  bounds={meta.bounds}
+                  zIndex={10}
+                  opacity={0.9}
+                  lat={lat}
+                  lon={lon}
+                  radiusKm={settings.radiusKm}
+                />,
+              ]
             : null
         : null}
       <Circle

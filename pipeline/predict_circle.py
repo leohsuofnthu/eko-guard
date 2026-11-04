@@ -38,7 +38,7 @@ def default_year(today: dt.date) -> int:
     return today.year if today >= dt.date(today.year, 7, 1) else today.year - 1
 
 
-def pick_scene(lon: float, lat: float, year: int, half_km: float, scene_id: str | None, max_bad: float = 0.10, max_empty: float = 0.15, tries: int = 12):
+def pick_scene(lon: float, lat: float, year: int, half_km: float, scene_id: str | None, max_bad: float = 0.10, max_empty: float = 0.15, tries: int = 5 if os.environ.get("EKO_FAST") else 12):
     """Newest scene whose window is clear. Candidates are the `tries` lowest-cloud scenes from the STAC search.
     A circle on a tile edge has empty pixels (no mosaicking yet): allowed up to max_empty and left unclassified."""
     items = tc.search_scenes(lon, lat, f"{year}-06-01", f"{year}-08-31")
@@ -201,6 +201,8 @@ def run(pid: str, lon: float, lat: float, radius_km: float, out_dir: str, year: 
     json.dump(notice_stats, open(os.path.join(out_dir, pid, "notices.json"), "w"))
     layers: dict[str, str] = {}
     try:  # separate toggleable layers; a failure here must not lose the rest of the result
+        if os.environ.get("EKO_FAST"):  # baseline runs only need the numbers
+            raise RuntimeError("skipped in fast mode")
         layers = write_mask_layers(os.path.join(out_dir, pid), {
             "trees": valid & (pred >= 1),
             "open_notice": valid & (pred == 0) & any_notice,

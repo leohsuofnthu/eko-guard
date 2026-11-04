@@ -24,7 +24,7 @@ export function PermitPanel({ analysis, settings, onSettingsChange, onBack }: Pr
   const fill = ((settings.radiusKm - 0.5) / (MAX_RADIUS_KM - 0.5)) * 100;
 
   return (
-    <div key={p.id} className="panel-in z-10 flex h-full w-[340px] shrink-0 flex-col border-l border-fog-200 bg-white shadow-[-12px_0_32px_-24px_rgb(10_51_41/0.5)]">
+    <div key={p.id} className="panel-in z-10 flex h-[52%] min-h-0 w-full shrink-0 flex-col border-t border-fog-200 bg-white shadow-[0_-12px_32px_-24px_rgb(10_51_41/0.5)] lg:h-full lg:w-[340px] lg:border-l lg:border-t-0 lg:shadow-[-12px_0_32px_-24px_rgb(10_51_41/0.5)]">
       <div className="border-b border-fog-200/80 bg-gradient-to-b from-brand-50/70 to-white px-4 pb-3.5 pt-3">
         <button
           type="button"

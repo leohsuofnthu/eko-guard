@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Loader2,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -193,6 +194,8 @@ export function Sidebar({
   lastSyncedAt,
   onRefresh,
 }: SidebarProps) {
+  // Below the large breakpoint the controls fold into a menu so the map keeps the width.
+  const [menuOpen, setMenuOpen] = useState(false);
   const states = [sources.metsaregister, sources.eelis];
   const overallStatus: ApiSourceStatus = states.includes('error')
     ? 'error'
@@ -204,8 +207,8 @@ export function Sidebar({
           ? 'live'
           : 'idle';
   return (
-    <aside className="relative z-20 flex h-full w-60 shrink-0 flex-col bg-gradient-to-b from-brand-900 via-brand-900 to-brand-950 text-white shadow-[4px_0_24px_-12px_rgb(6_34_25/0.6)]">
-      <div className="flex items-center gap-2.5 border-b border-white/10 px-3.5 py-3">
+    <aside className="relative z-20 flex w-full shrink-0 flex-col bg-gradient-to-b from-brand-900 via-brand-900 to-brand-950 text-white shadow-[0_4px_24px_-12px_rgb(6_34_25/0.6)] lg:h-full lg:w-60 lg:shadow-[4px_0_24px_-12px_rgb(6_34_25/0.6)]">
+      <div className="flex items-center gap-2.5 border-b border-white/10 px-3.5 py-2 lg:py-3">
         <CumulusMark size={32} className="shrink-0 drop-shadow-[0_6px_14px_rgb(0_0_0/0.35)]" />
         <div className="min-w-0 leading-tight">
           <h1 className="font-display text-[19px] font-medium tracking-tight">Cumulus</h1>
@@ -219,9 +222,18 @@ export function Sidebar({
             {conflictCount}
           </span>
         ) : null}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          aria-label="Monitor area and filters"
+          className={`${conflictCount > 0 ? '' : 'ml-auto'} rounded-lg border border-white/15 p-1.5 text-brand-100 transition-colors hover:bg-white/10 lg:hidden`}
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+        </button>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3">
+      <div className={`${menuOpen ? 'block max-h-[55vh]' : 'hidden'} min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 lg:block lg:max-h-none`}>
         <div>
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-brand-100">
             Monitor
@@ -397,7 +409,7 @@ export function Sidebar({
         </details>
       </div>
 
-      <div className="flex items-center gap-1.5 border-t border-brand-700 px-3 py-2 text-[10px] text-brand-100">
+      <div className={`${menuOpen ? 'flex' : 'hidden'} items-center gap-1.5 border-t border-brand-700 px-3 py-2 text-[10px] text-brand-100 lg:flex`}>
         <StatusIcon status={overallStatus} />
         <span>{statusLabel(overallStatus)}</span>
       </div>

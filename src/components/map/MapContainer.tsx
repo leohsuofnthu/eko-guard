@@ -42,6 +42,18 @@ const EMPTY_ZONES: ProtectedZoneCollection = {
   features: [],
 };
 
+/** Leaflet only re-measures on window resizes; panels and menus change the map's own box, so watch that too. */
+function MapResizeWatcher() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [map]);
+  return null;
+}
+
 /** Fly back to the monitor-area frame when Reset view is clicked. */
 function RegionFrameController({
   center,
@@ -150,6 +162,7 @@ export function MapView({
         style={{ height: '100%', width: '100%' }}
       >
         <ZoomControl position="topleft" />
+        <MapResizeWatcher />
         <RegionFrameController
           center={frameCenter}
           zoom={frameZoom}

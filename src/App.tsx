@@ -170,7 +170,7 @@ export default function App() {
       lastSyncedAt={lastSyncedAt}
       onRefresh={refresh}
     >
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
         {error && !filtered ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-fog-100 px-6 text-center">
             <p className="text-red-600">Failed to load spatial data: {error}</p>

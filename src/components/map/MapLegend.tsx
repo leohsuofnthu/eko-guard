@@ -15,7 +15,7 @@ interface MapLegendProps {
 export function MapLegend({ mode = 'detail' }: MapLegendProps) {
   if (mode === 'overview') {
     return (
-      <div className="absolute bottom-3 left-3 z-[400] w-44 rounded-lg border border-fog-200 bg-white/95 px-2.5 py-2 shadow-md backdrop-blur-sm">
+      <div className="absolute bottom-3 left-3 z-[400] w-44 rounded-xl border border-white/60 bg-white/90 px-3 py-2.5 shadow-float backdrop-blur-md [@media(max-height:560px)]:hidden">
         <h4 className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-fog-500">
           Pressure heat
         </h4>
@@ -42,7 +42,7 @@ export function MapLegend({ mode = 'detail' }: MapLegendProps) {
   }
 
   return (
-    <details className="absolute bottom-3 left-3 z-[400] max-h-[min(50vh,360px)] w-52 overflow-y-auto rounded-lg border border-fog-200 bg-white/95 px-2.5 py-2 shadow-md backdrop-blur-sm">
+    <details className="absolute bottom-3 left-3 z-[400] max-h-[min(50vh,360px)] w-52 overflow-y-auto rounded-xl border border-white/60 bg-white/90 px-3 py-2.5 shadow-float backdrop-blur-md [@media(max-height:560px)]:hidden">
       <summary className="cursor-pointer text-[10px] font-bold uppercase tracking-wide text-fog-500">
         Legend
       </summary>
