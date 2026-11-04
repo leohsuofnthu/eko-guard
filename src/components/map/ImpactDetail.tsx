@@ -137,11 +137,11 @@ export function ImpactDetail({ permitId, assessment, settings, treeCover }: Prop
               note={
                 assessment.pressurePercentile == null ? undefined : assessment.pressureBasis === 'notices+satellite' ? (
                   <>
-                    Busier than {pct(assessment.pressurePercentile)}% of Estonian forest (notices {pct(assessment.noticePercentile)}%, satellite{' '}
-                    {pct(assessment.satellite?.openPercentile)}%)
+                    Busier than {pct(assessment.pressurePercentile)}% of sampled felling notices (nearby activity {pct(assessment.noticePercentile)}%,
+                    satellite {pct(assessment.satellite?.openPercentile)}%)
                   </>
                 ) : (
-                  <>Busier than {pct(assessment.pressurePercentile)}% of Estonian forest, from notices only</>
+                  <>Busier than {pct(assessment.pressurePercentile)}% of sampled felling notices, from records only</>
                 )
               }
             />

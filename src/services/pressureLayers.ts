@@ -6,6 +6,8 @@ import {
   FELLING_WEIGHT,
   UNKNOWN_FELLING_WEIGHT,
   FETCH_RADII_KM,
+  MINING_DEPOSIT_WEIGHT,
+  MINING_LEASE_WEIGHT,
   fetchRadiusFor,
   type PressureSource,
 } from '../config/accumulatedImpact';
@@ -105,6 +107,8 @@ const LAYERS: LayerSpec[] = [
     label: (p) => `Deposit ${str(p.nimetus)}`.trim(),
     year: () => null,
     keep: (p) => str(p.seisund_nimetus) === 'Kehtiv',
+    // A registered resource is not an extraction: it counts for a third of a same-size clearcut.
+    weight: () => MINING_DEPOSIT_WEIGHT,
   },
   {
     name: 'Mining leases',
@@ -113,6 +117,8 @@ const LAYERS: LayerSpec[] = [
     count: 100,
     label: (p) => `Mining lease ${str(p.kasutusse_votja)}`.trim(),
     year: () => null,
+    // A granted right to extract is closer to real disturbance, but still not proof that digging has started.
+    weight: () => MINING_LEASE_WEIGHT,
   },
   {
     name: 'Peat fields',

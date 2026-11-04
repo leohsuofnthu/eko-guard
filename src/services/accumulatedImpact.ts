@@ -443,7 +443,7 @@ export function assessImpact(
   if (satellite?.maturePercentile != null && satellite.maturePercentile <= LOW_MATURE_FOREST_PERCENTILE) {
     sensitivity = sensitivity === 'none' ? 'medium' : 'high';
     reasons.push(
-      `Only ${Math.round(satellite.matureOfCircle * 100)}% of the circle is mature forest now, less than in ${100 - satellite.maturePercentile}% of sampled Estonian forest`,
+      `Only ${Math.round(satellite.matureOfCircle * 100)}% of the circle is mature forest now, less than in ${100 - satellite.maturePercentile}% of sampled felling-notice circles`,
     );
   }
   if (sensitivity === 'none') reasons.push('No protected habitat overlap and few or no species records');

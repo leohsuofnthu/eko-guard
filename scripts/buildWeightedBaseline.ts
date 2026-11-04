@@ -30,10 +30,10 @@ const dir = process.argv[2];
 const outPath = process.argv[3] ?? 'weighted_baseline.json';
 if (!dir) throw new Error('usage: buildWeightedBaseline.ts <work folder> [out.json]');
 
-const focusAt = (lon: number, lat: number): PermitFeature => {
+const focusAt = (lon: number, lat: number, id: string): PermitFeature => {
   const d = 0.0005;
   const geometry: Polygon = { type: 'Polygon', coordinates: [[[lon - d, lat - d], [lon + d, lat - d], [lon + d, lat + d], [lon - d, lat + d], [lon - d, lat - d]]] };
-  return { type: 'Feature', geometry, properties: { id: 'baseline-sample' } } as unknown as Feature<Polygon> as PermitFeature;
+  return { type: 'Feature', geometry, properties: { id } } as unknown as Feature<Polygon> as PermitFeature;
 };
 
 const deciles = (v: number[]) => {
@@ -52,12 +52,14 @@ let used = 0;
 
 const main = async () => {
   const samples = readdirSync(dir).filter((d) => /^b\d+$/.test(d));
-  const rows: { lon: number; lat: number; date: string; notices: Record<string, { open: number; px: number }> }[] = [];
+  const rows: { nr: string; lon: number; lat: number; date: string; notices: Record<string, { open: number; px: number }> }[] = [];
   for (const d of samples) {
     try {
       const meta = JSON.parse(readFileSync(join(dir, d, 'meta.json'), 'utf8'));
       if (meta.coverage < 0.85 || meta.sharesByRadiusKm['3'].forestHa < 300) continue; // same filter as baseline.py
-      rows.push({ lon: meta.lon, lat: meta.lat, date: meta.scene.date, notices: JSON.parse(readFileSync(join(dir, d, 'notices.json'), 'utf8')) });
+      // sample.json names the notice this circle is centred on, so it is left out of its own score like in the popup
+      const nr = String(JSON.parse(readFileSync(join(dir, d, 'sample.json'), 'utf8')).nr);
+      rows.push({ nr, lon: meta.lon, lat: meta.lat, date: meta.scene.date, notices: JSON.parse(readFileSync(join(dir, d, 'notices.json'), 'utf8')) });
     } catch {
       /* unfinished sample */
     }
@@ -72,7 +74,7 @@ const main = async () => {
       continue;
     }
     used += 1;
-    const focus = focusAt(row.lon, row.lat);
+    const focus = focusAt(row.lon, row.lat, row.nr);
     const reweighted = applyNoticeTreeWeights(data.items, row.notices, row.date);
     for (const r of RADII) {
       for (const w of WINDOW_YEAR_OPTIONS) {

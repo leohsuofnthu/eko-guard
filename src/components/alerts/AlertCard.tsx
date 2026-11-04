@@ -40,6 +40,20 @@ export function AlertCard({ alert, selected = false, onFocus }: AlertCardProps) 
       <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-fog-800">
         {isCritical ? `Near ${place}` : 'No habitat overlap'}
       </span>
+      {isCritical && alert.daysLeftToDispute != null ? (
+        <span
+          title="Days left to challenge this approval"
+          className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums ${
+            alert.daysLeftToDispute <= 0
+              ? 'bg-fog-100 text-fog-500'
+              : alert.daysLeftToDispute <= 7
+                ? 'bg-[#fdece8] text-[#9c2d17]'
+                : 'bg-[#fdf3e0] text-[#80540a]'
+          }`}
+        >
+          {alert.daysLeftToDispute <= 0 ? 'closed' : `${alert.daysLeftToDispute}d`}
+        </span>
+      ) : null}
       {alert.area ? (
         <span className="shrink-0 rounded-full bg-fog-100 px-1.5 py-0.5 text-[10.5px] font-medium tabular-nums text-fog-600">{alert.area}</span>
       ) : null}

@@ -53,7 +53,7 @@ export const PRESSURE_SOURCES: PressureSourceMeta[] = [
     label: 'Mining deposits / leases',
     halfLifeYears: null,
     color: '#6b7280',
-    provenance: 'Registered deposits and state leases; not proof of extraction.',
+    provenance: 'Registered deposits (counted at 30 %) and state leases (70 %); neither is proof that extraction has started.',
   },
   {
     id: 'peat',
@@ -108,6 +108,14 @@ export const FELLING_WEIGHT: Record<string, number> = {
   RR: 0.4,
 };
 export const UNKNOWN_FELLING_WEIGHT = 0.7;
+
+/**
+ * Mining weights on the item's area. Neither source says whether extraction has started, so a registered deposit
+ * counts a third as much as a same-size clearcut and a state lease 70 %. Heuristic, not verified against any source.
+ * Peat fields are base-map extraction fields (already disturbed land) and keep full weight.
+ */
+export const MINING_DEPOSIT_WEIGHT = 0.3;
+export const MINING_LEASE_WEIGHT = 0.7;
 
 /** A protected bird record this close to the permit raises sensitivity to high (eagle zones are ~200 m). */
 export const BIRD_FLAG_KM = 0.2;
