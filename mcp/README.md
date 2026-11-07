@@ -17,3 +17,24 @@ npm run smoke            # in a second shell; needs network access to the public
 ```
 
 Connect from claude.ai as a custom connector once the server has a public HTTPS URL.
+
+## Deploy (Fly.io)
+
+The MCP runs as its own Fly app, next to the tree-cover job server. Calls can take 10 to 60 s, so a
+long-running server fits better than serverless functions. Build context is the repo root because the
+server bundles `../src`.
+
+```
+fly auth login
+fly apps create cumulus-mcp --org personal
+fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false
+curl https://cumulus-mcp.fly.dev/healthz                      # ok
+(cd mcp && npm run smoke -- https://cumulus-mcp.fly.dev/mcp)   # same checks against the live URL
+```
+
+Limits: 60 requests a minute per client IP (`RATE_PER_MIN` to change). No sign-in: the server only reads public data.
+
+## Connect from claude.ai
+
+Settings, Connectors, Add custom connector, URL `https://cumulus-mcp.fly.dev/mcp`. Then ask, for example:
+"What was approved near Haanja in the last 30 days that is worth a look?"

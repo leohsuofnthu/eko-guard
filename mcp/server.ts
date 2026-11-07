@@ -350,9 +350,21 @@ function buildServer() {
 
 
 const app = express();
+app.set('trust proxy', true); // Fly terminates TLS in front of us
 app.use(express.json({ limit: '100kb' }));
+
+// Public URL: a small per-IP limit so one client cannot hammer the public GeoServer through us.
+const RATE_PER_MIN = Number(process.env.RATE_PER_MIN ?? 60);
+const hits = new Map<string, { n: number; reset: number }>();
+setInterval(() => { const t = Date.now(); for (const [k, v] of hits) if (v.reset < t) hits.delete(k); }, 60_000).unref();
+function limited(ip: string): boolean {
+  const t = Date.now(); const h = hits.get(ip);
+  if (!h || h.reset < t) { hits.set(ip, { n: 1, reset: t + 60_000 }); return false; }
+  return ++h.n > RATE_PER_MIN;
+}
 // stateless: a fresh server + transport per request, nothing kept between calls
 app.post('/mcp', async (req, res) => {
+  if (limited(req.get('fly-client-ip') ?? req.ip ?? 'unknown')) return void res.status(429).set('Retry-After', '60').json({ jsonrpc: '2.0', error: { code: -32029, message: 'Too many requests: wait a minute and try again.' }, id: null });
   const server = buildServer();
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on('close', () => { transport.close(); server.close(); });

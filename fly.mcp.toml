@@ -1,0 +1,26 @@
+# Fly.io config for the Cumulus MCP server (separate app from the tree-cover job server in fly.toml).
+# Deploy from the repo root:  fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false
+# Idle machines stop themselves; the first request after a stop takes a few seconds longer.
+app = "cumulus-mcp"
+primary_region = "arn" # Stockholm, closest to Estonia
+
+[build]
+  dockerfile = "mcp/Dockerfile"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
