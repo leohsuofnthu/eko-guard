@@ -77,8 +77,10 @@ export function designationConcentration(
         inside = false;
       }
       if (!inside) continue;
-      ha2018 += it.areaHa;
       const t = it.date ? Date.parse(it.date) : NaN;
+      // As of `now`: a notice approved later did not exist yet (matters when replaying an old permit).
+      if (Number.isFinite(t) && t > now) continue;
+      ha2018 += it.areaHa;
       if (Number.isFinite(t)) {
         if (now - t <= 183 * DAY_MS) ha6m += it.areaHa;
         if (now - t <= 90 * DAY_MS) n90 += 1;

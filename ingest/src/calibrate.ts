@@ -24,7 +24,7 @@ async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Prom
   return out;
 }
 
-type Row = { id: string; label: string; kind: 'case' | 'control'; expect?: string; rank?: number; sens?: string; tier?: string; missing?: boolean; inside?: number; error?: string };
+type Row = { id: string; label: string; kind: 'case' | 'control'; expect?: string; rank?: number; sens?: string; tier?: string; missing?: boolean; inside?: number; conc?: number; why?: string; error?: string };
 
 (async () => {
   const cases: { id: string; name: string; expect: string }[] = JSON.parse(readFileSync(arg('cases', 'cases/contested.json'), 'utf8')).cases;
@@ -39,11 +39,12 @@ type Row = { id: string; label: string; kind: 'case' | 'control'; expect?: strin
   const todo: Row[] = [...cases.map((c): Row => ({ id: c.id, label: c.name, kind: 'case', expect: c.expect })), ...controls.map((c): Row => ({ ...c, kind: 'control' }))];
   console.log(`scoring ${cases.length} known cases and ${controls.length} random controls, 3 at a time...`);
   const rows = await pool(todo, 3, async (r) => {
-    try { const x = await scoreNotice(null as never, r.id, { dry: true, live: true }); return { ...r, rank: x.rank, sens: x.sensitivity, tier: x.tier, missing: x.missing, inside: x.inside }; }
+    try { const x = await scoreNotice(null as never, r.id, { dry: true, live: true }); return { ...r, rank: x.rank, sens: x.sensitivity, tier: x.tier, missing: x.missing, inside: x.inside, conc: x.conc, why: x.concDetail.join(' | ') }; }
     catch (e) { return { ...r, error: String((e as Error).message ?? e).slice(0, 80) }; }
   });
   const ok = rows.filter((r) => r.rank !== undefined), c = ok.filter((r) => r.kind === 'case'), k = ok.filter((r) => r.kind === 'control');
-  console.table(rows.map((r) => ({ id: r.id, kind: r.kind, rank: r.rank, sens: r.sens, tier: r.tier, missing: r.missing, inside: r.inside, what: r.label.slice(0, 44), error: r.error })));
+  console.table(rows.map((r) => ({ id: r.id, kind: r.kind, rank: r.rank, sens: r.sens, tier: r.tier, missing: r.missing, inside: r.inside, conc: r.conc, what: r.label.slice(0, 44), error: r.error })));
+  for (const r of c) console.log(`case ${r.id}: ${r.why || 'no designated area measured'}`);
   console.log(`\nscored ${ok.length} of ${rows.length}; failed ${rows.length - ok.length}`);
   const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : 'n/a');
   console.table(THRESHOLDS.map((t) => ({ 'flag if rank >=': t, 'known cases flagged (recall)': `${c.filter((r) => r.rank! >= t).length}/${c.length} ${pct(c.filter((r) => r.rank! >= t).length, c.length)}`, 'random notices flagged': `${k.filter((r) => r.rank! >= t).length}/${k.length} ${pct(k.filter((r) => r.rank! >= t).length, k.length)}` })));

@@ -12,7 +12,7 @@ import { loadPermit } from './permitFeature';
 import { wfs } from './wfs';
 
 /** Bump when a scoring rule changes: every notice is then scored again by the next run. */
-export const SCORE_VERSION = 'v1';
+export const SCORE_VERSION = 'v2';
 export const RADIUS_KM = 3;
 export const WINDOW_YEARS = 10;
 
@@ -76,8 +76,18 @@ const PRESS_POINTS: Record<string, number> = { high: 4, medium: 2, low: 0 };
  * Triage order, not a risk measure: sensitivity and pressure tiers, overlap with designated areas, a red nesting-peace
  * permit valid across the nesting season whose decision sets no nesting condition of its own, and clear-felling.
  */
-export function rankScore(p: { sensitivity: string; pressure: string; inside: number; missingCondition: boolean; clearFelling: boolean }): number {
-  return (SENS_POINTS[p.sensitivity] ?? 0) + (PRESS_POINTS[p.pressure] ?? 0) + Math.min(p.inside, 3) * 1.5 + (p.missingCondition ? 3 : 0) + (p.clearFelling ? 1 : 0);
+/** Points for how much of a designated area (compensation area, Natura, old-forest...) is already under notices. First guesses: tune with `npm run calibrate`. */
+export function concentrationPoints(zones: { share2018: number; share6m: number; n90: number }[]): number {
+  let best = 0;
+  for (const z of zones) {
+    const p = (z.share2018 >= 0.3 ? 4 : z.share2018 >= 0.15 ? 2.5 : z.share2018 >= 0.05 ? 1 : 0) + (z.share6m >= 0.05 ? 2 : z.share6m >= 0.02 ? 1 : 0) + (z.n90 >= 10 ? 1.5 : 0);
+    best = Math.max(best, p);
+  }
+  return Math.min(best, 7);
+}
+
+export function rankScore(p: { sensitivity: string; pressure: string; inside: number; missingCondition: boolean; clearFelling: boolean; concentration?: number }): number {
+  return (SENS_POINTS[p.sensitivity] ?? 0) + (PRESS_POINTS[p.pressure] ?? 0) + Math.min(p.inside, 3) * 1.5 + (p.missingCondition ? 3 : 0) + (p.clearFelling ? 1 : 0) + (p.concentration ?? 0);
 }
 
 export interface ScoreOptions {
@@ -100,7 +110,8 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
   const items = [...pressure.items, ...near];
   const impact = computeAccumulatedImpact(focus, items, settings);
   const ctx = readContext(focus, context, RADIUS_KM, focus.properties.reason);
-  const conc = designationConcentration(focus, { type: 'FeatureCollection', features: zones } as any, items, boxKm);
+  const asOf = Number(focus.properties.approvedAtMs) || Date.now(); // a fresh notice: now; an old one: replayed as of its approval
+  const conc = designationConcentration(focus, { type: 'FeatureCollection', features: zones } as any, items, boxKm, asOf);
   const a = assessImpact(focus, impact, settings, { failed: pressure.failed, truncated: pressure.truncated }, null, false, ctx, conc);
 
   const pt = point([lon, lat]);
@@ -110,14 +121,16 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
   const red = ctx.nesting && ctx.nesting.protectedShare < 0.9 * ctx.nesting.redShare ? ctx.nesting.redShare : 0;
   const missingCondition = !!spans && red >= 0.1 && cond?.kind !== 'specific';
   const clearFelling = /LR/.test(String(focus.properties.workCode ?? ''));
-  const rank = rankScore({ sensitivity: a.sensitivity, pressure: a.pressure, inside: inside.length, missingCondition, clearFelling });
+  const concentration = concentrationPoints(conc.zones);
+  const rank = rankScore({ sensitivity: a.sensitivity, pressure: a.pressure, inside: inside.length, missingCondition, clearFelling, concentration });
   const detail = {
+    concentration: conc.zones, concentration_points: concentration, concentration_not_measured: conc.tooLarge,
     inside, red_share: ctx.nesting?.redShare ?? null, protected_share: ctx.nesting?.protectedShare ?? null,
     decision: cond ? { kind: cond.kind, text: cond.text } : null, decision_loaded: !!focus.properties.reason, spans_nesting_season: spans,
     missing_condition: missingCondition, clear_felling: clearFelling, nearby_notices_from_db: near.length,
     failed: [...pressure.failed, ...context.failed], truncated: [...pressure.truncated, ...context.truncated],
   };
-  if (opts.dry) return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling };
+  if (opts.dry) return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling, conc: concentration, concDetail: conc.zones.map((z) => `${z.name}: ${Math.round(z.share2018 * 100)}% since 2018, ${Math.round(z.share6m * 100)}% last 6 mo, ${z.n90} notices/90d`) };
   await db.query(
     `INSERT INTO score (notice_id, version, status, error, scored_at, radius_km, window_years, pressure_tier, pressure_percentile, pressure_score,
                         sensitivity, sensitivity_reasons, facts, gaps, action, days_left, rank_score, detail)
@@ -129,7 +142,7 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
     [id, SCORE_VERSION, RADIUS_KM, WINDOW_YEARS, a.pressure, a.pressurePercentile, impact.score, a.sensitivity, JSON.stringify(a.sensitivityReasons), JSON.stringify(a.facts),
      JSON.stringify(a.gaps), a.action, a.daysLeftToDispute, rank, JSON.stringify(detail)],
   );
-  return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling };
+  return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling, conc: concentration, concDetail: conc.zones.map((z) => `${z.name}: ${Math.round(z.share2018 * 100)}% since 2018, ${Math.round(z.share6m * 100)}% last 6 mo, ${z.n90} notices/90d`) };
 }
 
 export interface BatchOptions { ids?: string[]; limit?: number; since?: string; mkood?: string; concurrency?: number; log?: (s: string) => void }
