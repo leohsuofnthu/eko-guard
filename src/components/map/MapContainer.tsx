@@ -30,7 +30,6 @@ import { FocusImpactLayer } from './FocusImpactLayer';
 import { LayerControl } from './LayerControl';
 import { FocusPermitController } from './FocusPermitController';
 import { HeatOverviewLayer } from './HeatOverviewLayer';
-import { MapLegend } from './MapLegend';
 import { PermitsLayer } from './PermitsLayer';
 import { ProtectedZoneLayer } from './ProtectedZoneLayer';
 
@@ -310,8 +309,6 @@ export function MapView({
         onOverlayChange={analysis.setLayer}
         satelliteReady={analysis.tree.state.status === 'ready'}
       />
-
-      <MapLegend mode={mode} />
     </div>
   );
 }

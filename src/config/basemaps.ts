@@ -48,19 +48,48 @@ export const DEFAULT_BASEMAP: BasemapId = 'esri';
 export const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places_Alternate/MapServer/tile/{z}/{y}/{x}';
 export const LABELS_ATTRIBUTION = 'Labels © Esri';
 
-/** Layers drawn over the imagery for the selected permit. The first four come from the satellite check. */
-export type OverlayKey = 'trees' | 'open_notice' | 'open_free' | 'outlines' | 'dots';
+/** Layers drawn over the imagery for the selected permit. */
+export type OverlayKey = 'trees' | 'open_notice' | 'open_free' | 'outlines' | 'dots' | 'nesting' | 'roads' | 'water';
 
-export const OVERLAYS: { key: OverlayKey; label: string; color: string; hint: string; needsSatellite: boolean }[] = [
-  { key: 'trees', label: 'Trees now', color: '#46eb64', hint: 'Forest that still has trees on the image date', needsSatellite: true },
-  { key: 'open_notice', label: 'No trees, inside a notice', color: '#ff8c00', hint: 'Open land within a forest notice since 2018: most likely cut', needsSatellite: true },
-  { key: 'open_free', label: 'No trees, no notice', color: '#ff1e3c', hint: 'Older cuts, meadows, bog edges, or model errors', needsSatellite: true },
-  { key: 'outlines', label: 'Notice outlines (2018 on)', color: '#fff000', hint: 'Valid and archived Metsaregister notices', needsSatellite: true },
-  { key: 'dots', label: 'Nearby activity dots', color: '#b45309', hint: 'Notices, clearcuts, mining, peat and species records', needsSatellite: false },
+/** The Layers menu is grouped, so three kinds of layer do not read as one long list. */
+export type OverlayGroup = 'satellite' | 'nearby' | 'context';
+
+export const OVERLAY_GROUPS: { id: OverlayGroup; label: string; hint?: string }[] = [
+  { id: 'satellite', label: 'Satellite check' },
+  { id: 'nearby', label: 'Nearby activity' },
+  { id: 'context', label: 'Context', hint: 'Public registers, within 2–5 km' },
+];
+
+export const OVERLAYS: {
+  key: OverlayKey;
+  group: OverlayGroup;
+  label: string;
+  color: string;
+  hint: string;
+  needsSatellite: boolean;
+}[] = [
+  { key: 'trees', group: 'satellite', label: 'Trees now', color: '#46eb64', hint: 'Forest that still has trees on the image date', needsSatellite: true },
+  { key: 'open_notice', group: 'satellite', label: 'No trees, inside a notice', color: '#ff8c00', hint: 'Open land within a forest notice since 2018: most likely cut', needsSatellite: true },
+  { key: 'open_free', group: 'satellite', label: 'No trees, no notice', color: '#ff1e3c', hint: 'Older cuts, meadows, bog edges, or model errors', needsSatellite: true },
+  { key: 'outlines', group: 'satellite', label: 'Notice outlines (2018 on)', color: '#fff000', hint: 'Valid and archived Metsaregister notices', needsSatellite: true },
+  { key: 'dots', group: 'nearby', label: 'Notices, mining, peat, species', color: '#b45309', hint: 'Nearby notices, clearcuts, mining, peat and species records', needsSatellite: false },
+  { key: 'nesting', group: 'context', label: 'Nesting peace (red, yellow)', color: '#e11d48', hint: 'Metsaregister nesting-peace matrix, within 2 km. Colour comes from site type and stand age, not from observed nests', needsSatellite: false },
+  { key: 'roads', group: 'context', label: 'Roads and tracks', color: '#cbd5e1', hint: 'Land Board ETAK roads. New forest roads are not in public data', needsSatellite: false },
+  { key: 'water', group: 'context', label: 'Shore and water zones', color: '#38bdf8', hint: 'Shore restriction and water protection zones', needsSatellite: false },
 ];
 
 export type OverlayToggles = Record<OverlayKey, boolean>;
-export const DEFAULT_OVERLAYS: OverlayToggles = { trees: true, open_notice: true, open_free: true, outlines: true, dots: true };
+export const DEFAULT_OVERLAYS: OverlayToggles = {
+  trees: true,
+  open_notice: true,
+  open_free: true,
+  outlines: true,
+  dots: true,
+  // Context layers start off: they sit on top of the imagery and the satellite colours.
+  nesting: false,
+  roads: false,
+  water: false,
+};
 
 const STORAGE_KEY = 'eko-guard-basemap';
 

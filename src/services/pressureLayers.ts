@@ -139,7 +139,7 @@ const LAYERS: LayerSpec[] = [
   },
 ];
 
-function bboxParam(lon: number, lat: number, boxKm: number): string {
+export function bboxParam(lon: number, lat: number, boxKm: number): string {
   const dLat = boxKm / 111;
   const dLon = boxKm / (111 * Math.cos((lat * Math.PI) / 180));
   return [lon - dLon, lat - dLat, lon + dLon, lat + dLat].join(',') + ',EPSG:4326';

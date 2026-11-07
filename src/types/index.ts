@@ -10,7 +10,8 @@ export type HabitatLayerId =
   | 'vep'
   | 'natura'
   | 'protected'
-  | 'hoiuala';
+  | 'hoiuala'
+  | 'compensation';
 
 export type PolygonGeometry = Polygon | MultiPolygon;
 

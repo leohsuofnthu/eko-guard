@@ -150,3 +150,48 @@ export const FALLBACK_MEDIUM_SCORE = 25;
 /** Sensitivity "medium" needs more than one stray record: this many distinct species, or a bird this close. */
 export const SENSITIVITY_MEDIUM_SPECIES = 5;
 export const SENSITIVITY_MEDIUM_BIRD_KM = 1;
+
+/**
+ * Nesting-peace matrix (Metsaregister). Colour is calculated from site type and stand age, not from observed nests.
+ * Replaying 70 random notices showed red stands (10 % or more of the area) in about 1 of 4 and any red or yellow in
+ * about 9 of 10, so the colour cannot carry a high rating on its own. Rules: red inside a protected area adds nothing
+ * (the habitat overlap already counts it); red elsewhere is Medium at most; yellow is a fact only. Shares under
+ * NESTING_SLIVER_SHARE are polygon-edge noise and are ignored. Screening judgment, not a legal threshold.
+ */
+export const NESTING_RED_MIN_SHARE = 0.1;
+export const NESTING_SLIVER_SHARE = 0.02;
+/** Peak nesting period used to check the notice window: 15 April to 15 July. */
+export const NESTING_PEAK = { from: [3, 15], to: [6, 15] } as const; // [monthIndex, day]
+
+/** Evidence lines that are not pressure sources: colour for the dot and the hover text. */
+export const CONTEXT_FACT_META = {
+  nesting: {
+    color: '#e11d48',
+    provenance:
+      'Metsaregister nesting-peace matrix (CC BY 4.0). Red and yellow come from site type and stand age, not from observed nests, and are only as current as the stand inventory.',
+  },
+  roads: {
+    color: '#94a3b8',
+    provenance:
+      'Land Board ETAK road lines, mostly edited 2024. Shows existing roads and tracks only: new forest roads and temporary restrictions are not in public data.',
+  },
+  water: {
+    color: '#0ea5e9',
+    provenance: 'Shore restriction and water protection zones (Keskkonnaamet, via the national GeoServer).',
+  },
+  designation: {
+    color: '#7c3aed',
+    provenance:
+      'Forest notices (Metsaregister, since 2018) whose centre lies inside the protected area, Natura site or compensation area the permit overlaps, as a share of that area. Notices can overlap and an edge notice counts whole, so shares are upper-end figures.',
+  },
+} as const;
+export type ContextFactSource = keyof typeof CONTEXT_FACT_META;
+
+/**
+ * Concentration of notices inside a designated area the permit overlaps (protected area, Natura site, compensation
+ * area ...). Reiu compensation areas (Jan 2024): 30 % of the 450 ha under notices since 2018, 8 % in three months, while
+ * the 3 km pressure tier read "Typical". The two cut-offs below only decide when the line gets a "Dense approvals" label;
+ * they come from that single case and are NOT validated. The label never changes a tier.
+ */
+export const DENSE_SHARE_SINCE_2018 = 0.25;
+export const DENSE_SHARE_LAST_6_MONTHS = 0.05;

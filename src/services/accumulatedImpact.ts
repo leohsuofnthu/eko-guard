@@ -3,6 +3,8 @@ import { centroid } from '@turf/turf';
 import {
   BIRD_FLAG_KM,
   BIRD_HA_EQ,
+  DENSE_SHARE_LAST_6_MONTHS,
+  DENSE_SHARE_SINCE_2018,
   FALLBACK_HIGH_SCORE,
   FALLBACK_MEDIUM_SCORE,
   FINAL_FELLING_CODES,
@@ -10,6 +12,9 @@ import {
   LOW_MATURE_FOREST_PERCENTILE,
   MAX_ITEM_HA,
   MIN_TREE_WEIGHT,
+  NESTING_RED_MIN_SHARE,
+  NESTING_PEAK,
+  NESTING_SLIVER_SHARE,
   OPEN_FOR_FULL_WEIGHT,
   PRESSURE_HIGH_PERCENTILE,
   PRESSURE_MEDIUM_PERCENTILE,
@@ -20,6 +25,7 @@ import {
   SENSITIVITY_MEDIUM_SPECIES,
   SOURCE_DENSITY_SCALE,
   SPECIES_HA_EQ,
+  type ContextFactSource,
   type ImpactSettings,
   type PressureSource,
   type Tier,
@@ -33,6 +39,8 @@ import {
 } from '../config/nationalBaseline';
 import type { PermitFeature } from '../types';
 import { buildTimeline } from './riskScorecard';
+import type { ContextReading } from './contextLayers';
+import type { DesignationReading } from './designationConcentration';
 import type { PressureItem } from './pressureLayers';
 import type { NoticeOpen, TreeCoverMeta } from './treeCover';
 
@@ -300,7 +308,7 @@ function readSatellite(tree: TreeCoverMeta, radiusKm: number): SatelliteReading 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export interface Fact {
-  source: PressureSource;
+  source: PressureSource | ContextFactSource;
   text: string;
 }
 
@@ -323,6 +331,17 @@ export interface Assessment {
   daysLeftToDispute: number | null;
 }
 
+/** True when the notice's validity window includes part of the 15 April to 15 July nesting peak; null without dates. */
+function crossesNestingPeak(startMs: number | undefined, endMs: number | undefined): boolean | null {
+  if (startMs == null || endMs == null || endMs < startMs) return null;
+  const [fm, fd] = NESTING_PEAK.from;
+  const [tm, td] = NESTING_PEAK.to;
+  for (let y = new Date(startMs).getUTCFullYear(); y <= new Date(endMs).getUTCFullYear(); y++) {
+    if (startMs <= Date.UTC(y, tm, td, 23, 59, 59) && endMs >= Date.UTC(y, fm, fd)) return true;
+  }
+  return false;
+}
+
 /** Turns the numbers into tiers, plain-language facts, blind spots and a suggested next step. */
 export function assessImpact(
   focus: PermitFeature,
@@ -332,6 +351,10 @@ export function assessImpact(
   tree: TreeCoverMeta | null = null,
   /** True when the notice items were re-weighted by applyNoticeTreeWeights, so the matching baseline is used. */
   weighted = false,
+  /** Nesting peace, roads and water; null until they have loaded. */
+  context: ContextReading | null = null,
+  /** Notice concentration inside the designated areas the permit overlaps; null when not computed. */
+  designations: DesignationReading | null = null,
 ): Assessment {
   const row = (id: PressureSource) => impact.bySource.find((r) => r.source === id)!;
   const inRange = (id: PressureSource) => impact.inRange.filter((r) => r.item.source === id);
@@ -411,6 +434,73 @@ export function assessImpact(
     });
   }
 
+  if (context) {
+    const pctOf = (x: number) => Math.round(x * 100);
+    const nest = context.nesting;
+    const red = nest && nest.redShare >= NESTING_SLIVER_SHARE ? nest.redShare : 0;
+    const yellow = nest && nest.yellowShare >= NESTING_SLIVER_SHARE ? nest.yellowShare : 0;
+    const inProtected = !!nest && nest.protectedShare >= NESTING_SLIVER_SHARE && nest.protectedShare >= 0.9 * nest.redShare;
+    if (yellow) {
+      facts.push({
+        source: 'nesting',
+        text: `${pctOf(yellow)}% of the permit lies in yellow nesting-peace stands (context only, it does not change the tier)`,
+      });
+    }
+    // The Board's own words beat the calendar: show the nesting condition it set, or say that it set none.
+    const p = focus.properties;
+    if (context.decision.loaded) {
+      const cond = context.decision.condition;
+      if (cond?.kind === 'specific') {
+        facts.push({ source: 'nesting', text: `Decision text sets a nesting condition: “${cond.text}”` });
+      } else if (red && !inProtected && crossesNestingPeak(p.approvedAtMs, p.validUntilMs)) {
+        facts.push({
+          source: 'nesting',
+          text:
+            'The notice is valid across 15 Apr to 15 Jul and the permit lies in red nesting-peace stands, but the decision text ' +
+            (cond ? 'only quotes the general nesting-protection law, not a condition on this felling' : 'sets no nesting condition'),
+        });
+      }
+    }
+    if (context.roads) {
+      const r = context.roads;
+      const where = r.touchesPermit
+        ? 'a road touches the permit'
+        : r.nearestM != null
+          ? `nearest road ${r.nearestM} m from the permit centre`
+          : '';
+      facts.push({
+        source: 'roads',
+        text: r.segments
+          ? `${plural(r.segments, 'road or track segment')} ${scope}, up to ${r.km.toFixed(1)} km (${r.kmPerKm2.toFixed(1)} km per km²)${where ? `; ${where}` : ''}`
+          : `No mapped road or track ${scope}${where ? `; ${where}` : ''}`,
+      });
+    }
+    if (context.water) {
+      const w = context.water;
+      const parts = [
+        w.shoreShare >= NESTING_SLIVER_SHARE ? `${pctOf(w.shoreShare)}% in a shore restriction zone` : '',
+        w.waterShare >= NESTING_SLIVER_SHARE ? `${pctOf(w.waterShare)}% in a water protection zone` : '',
+      ].filter(Boolean);
+      if (parts.length) facts.push({ source: 'water', text: `Water: ${parts.join(', ')} of the permit area` });
+    }
+  }
+
+  for (const d of designations?.zones ?? []) {
+    if (d.share2018 < 0.01) continue; // nothing to report: a 0% line would only add noise
+    const pct = (x: number) => Math.round(x * 100);
+    const dense = d.share2018 >= DENSE_SHARE_SINCE_2018 || d.share6m >= DENSE_SHARE_LAST_6_MONTHS;
+    facts.push({
+      source: 'designation',
+      text:
+        `${dense ? 'Dense approvals: ' : ''}${d.name} (${Math.round(d.zoneHa)} ha): notices since 2018 cover up to ${pct(d.share2018)}% ` +
+        `(${Math.round(d.ha2018)} ha), ${pct(d.share6m)}% in the last 6 months` +
+        `${d.n90 ? `, ${plural(d.n90, 'notice')} approved in the last 90 days` : ''}` +
+        (dense
+          ? `. Pattern label only, no tier change${pressure === 'low' ? '; pressure reads Typical against Estonian notices, but this area is dense' : ''}`
+          : ''),
+    });
+  }
+
   // --- sensitivity: rules, not a blended number
   const reasons: string[] = [];
   let sensitivity: Assessment['sensitivity'] = 'none';
@@ -448,6 +538,20 @@ export function assessImpact(
       `Only ${Math.round(satellite.matureOfCircle * 100)}% of the circle is mature forest now, less than in ${100 - satellite.maturePercentile}% of sampled felling-notice circles`,
     );
   }
+  if (context?.nesting) {
+    const { redShare, protectedShare } = context.nesting;
+    // Stands inside a protected area are always red, so there the colour repeats the habitat overlap and adds nothing.
+    const repeats = protectedShare >= NESTING_SLIVER_SHARE && protectedShare >= 0.9 * redShare;
+    // Red elsewhere is Medium at most: red covers a tenth of the notice in about 1 of 4 notices, so it cannot carry High.
+    // Yellow is a fact only (see above).
+    if (redShare >= NESTING_RED_MIN_SHARE && !repeats) {
+      if (sensitivity === 'none') sensitivity = 'medium';
+      reasons.push(
+        `${Math.round(redShare * 100)}% of the permit lies in red nesting-peace stands, the register's highest nesting class. ` +
+          'About 1 in 4 notices has this, so it is a weak signal on its own',
+      );
+    }
+  }
   if (sensitivity === 'none') reasons.push('No protected habitat overlap and few or no species records');
 
   // --- blind spots, always stated
@@ -455,8 +559,22 @@ export function assessImpact(
     'Nest sites of the most protected species (eagles, black stork) are hidden from public data',
     'Notices show intent, not proof of felling; suspended or annulled notices are not in public data',
     'Stand age and key habitats outside the checked layers are not covered',
-    ...(load.failed.length ? [`Could not load: ${load.failed.join(', ')}`] : []),
-    ...(load.truncated.length ? [`Only partly loaded: ${load.truncated.join(', ')}`] : []),
+    ...(context?.nesting
+      ? ['Nesting-peace colour is calculated from site type and stand age, not from observed nests, and is only as current as the stand inventory']
+      : []),
+    ...(context?.nesting && context.nesting.staleShare >= NESTING_SLIVER_SHARE
+      ? [`Nesting colour was not used for ${Math.round(context.nesting.staleShare * 100)}% of the permit: those stands were inventoried after the notice, so the colour describes the stand after cutting`]
+      : []),
+    ...(designations?.tooLarge.length
+      ? [`Notice concentration was not measured for ${designations.tooLarge.join(', ')}: the area reaches beyond what is loaded around the permit`]
+      : []),
+    ...(context?.roads ? ['New forest roads, landings and temporary road restrictions are not in public data'] : []),
+    ...(load.failed.length || context?.failed.length
+      ? [`Could not load: ${[...load.failed, ...(context?.failed ?? [])].join(', ')}`]
+      : []),
+    ...(load.truncated.length || context?.truncated.length
+      ? [`Only partly loaded: ${[...load.truncated, ...(context?.truncated ?? [])].join(', ')}`]
+      : []),
   ];
 
   const daysLeftToDispute = buildTimeline(focus.properties).daysLeftToDispute;
