@@ -117,7 +117,7 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
     missing_condition: missingCondition, clear_felling: clearFelling, nearby_notices_from_db: near.length,
     failed: [...pressure.failed, ...context.failed], truncated: [...pressure.truncated, ...context.truncated],
   };
-  if (opts.dry) return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length };
+  if (opts.dry) return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling };
   await db.query(
     `INSERT INTO score (notice_id, version, status, error, scored_at, radius_km, window_years, pressure_tier, pressure_percentile, pressure_score,
                         sensitivity, sensitivity_reasons, facts, gaps, action, days_left, rank_score, detail)
@@ -129,7 +129,7 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
     [id, SCORE_VERSION, RADIUS_KM, WINDOW_YEARS, a.pressure, a.pressurePercentile, impact.score, a.sensitivity, JSON.stringify(a.sensitivityReasons), JSON.stringify(a.facts),
      JSON.stringify(a.gaps), a.action, a.daysLeftToDispute, rank, JSON.stringify(detail)],
   );
-  return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length };
+  return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling };
 }
 
 export interface BatchOptions { ids?: string[]; limit?: number; since?: string; mkood?: string; concurrency?: number; log?: (s: string) => void }

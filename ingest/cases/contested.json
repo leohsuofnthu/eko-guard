@@ -1,0 +1,9 @@
+{
+  "note": "Notices tied to a public dispute. Each entry must say where the link comes from. This starter set is small on purpose: grow it to 30+ with notices from court documents, NGO complaints and news, and record the source for each. 'expect' is what a screening tool SHOULD do: 'flag' = should rank high enough to be looked at.",
+  "cases": [
+    { "id": "50000678409", "name": "Reiu grouse compensation area, Jan 2024", "expect": "flag", "source": "Reiu notices discussed in this project; part of the 31 notices approved in a month in the compensation area" },
+    { "id": "50000678441", "name": "Reiu grouse compensation area, Jan 2024", "expect": "flag", "source": "as above" },
+    { "id": "50000678417", "name": "Reiu grouse compensation area, Jan 2024", "expect": "flag", "source": "as above" },
+    { "id": "50000436647", "name": "Ikla-Häädemeeste coastal old pine, Nov 2020", "expect": "flag", "source": "candidate found by search for the Nov 2020 court suspension; confirm against the court document" }
+  ]
+}
