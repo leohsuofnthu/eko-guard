@@ -7,6 +7,7 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY mcp/package.json mcp/package-lock.json mcp/
 RUN cd mcp && npm ci --ignore-scripts --no-audit --no-fund
 COPY src src
+COPY ingest/src/queries.ts ingest/src/queries.ts
 COPY mcp mcp
 RUN cd mcp && npm run build
 

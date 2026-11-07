@@ -20,6 +20,7 @@ import { computeAccumulatedImpact, assessImpact } from '../src/services/accumula
 import { fetchContext, readContext, findNestingCondition } from '../src/services/contextLayers';
 import { designationConcentration } from '../src/services/designationConcentration';
 import { DEFAULT_IMPACT_SETTINGS } from '../src/config/accumulatedImpact';
+import { registerStoredTools, storedPool } from './stored';
 
 const UA = 'cumulus-mcp/0.1 (public-data screening)';
 const ZONE_LAYERS: [string, string][] = [
@@ -193,6 +194,8 @@ const BLIND_SPOTS = [
   'The scores are screening aids for prioritising a human look. They are not legal findings and not proof of harm or of lawfulness.',
 ];
 
+const stored = storedPool(); // null without DATABASE_URL: the stored-copy tools are then not offered
+
 function buildServer() {
   const s = new McpServer({ name: 'cumulus-forest-screening', version: '0.1.0' });
 
@@ -341,6 +344,8 @@ function buildServer() {
       read_blind_spots_resource: 'forestry://meta/blind-spots', licence: LICENCE,
     });
   });
+
+  if (stored) registerStoredTools(s as any, stored);
 
   s.registerResource('blind-spots', 'forestry://meta/blind-spots', { title: 'What this screening cannot see', description: 'Read before writing any conclusion. List of data gaps and limits that every answer should carry.', mimeType: 'text/markdown' },
     async (uri) => ({ contents: [{ uri: uri.href, text: '# What this screening cannot see\n\n' + BLIND_SPOTS.map((b) => `- ${b}`).join('\n') + '\n' }] }));

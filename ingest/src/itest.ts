@@ -1,9 +1,11 @@
 // Integration test against a throwaway embedded Postgres and the live public GeoServer:  npm run itest
 import EmbeddedPostgres from 'embedded-postgres';
-import { rmSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, rmSync } from 'node:fs';
 
 import { connect, migrate, saveRegions } from './db';
 import { backfill, loadRange, nightly, taggerFromDb } from './pipeline';
+import { coverage, findArea, rankNotices, regionSummary } from './queries';
 import { fetchRegions } from './regions';
 import { SCORE_VERSION, scoreBatch, topNotices } from './score';
 
@@ -52,6 +54,39 @@ const check = (ok: boolean, what: string) => { console.log(`${ok ? 'PASS' : 'FAI
     check(again.queued === 0, 'a second run scores nothing that is already current');
     const top = await topNotices(db, { mkood: rows[0].mkood, days: 5000, limit: 5 });
     check(top.length === 3 && Number(top[0].rank) >= Number(top[top.length - 1].rank), 'top returns the scored notices, highest rank first');
+
+    // questions over the stored copy (what the MCP tools use)
+    const pa = await findArea(db, 'pärnu'), pb = await findArea(db, 'Pärnu maakond'), nx = await findArea(db, 'Atlantis');
+    check(pa.area?.kind === 'county' && pa.area.code === pb.area?.code && !nx.area, 'findArea resolves a county by name, with or without "maakond", and rejects an unknown one');
+    const parish = await findArea(db, 'Kuusalu vald');
+    check(parish.area?.kind === 'municipality' && /Kuusalu/.test(parish.area.name), 'findArea resolves a municipality');
+    const ranked = await rankNotices(db, { area: pa.area, days: 5000, limit: 5 });
+    check(ranked.length === 3 && ranked.every((r: any) => r.county === 'Pärnu maakond') && ranked[0].rank >= ranked[2].rank, 'rankNotices returns the scored Pärnu notices, highest first');
+    const none = await rankNotices(db, { area: pa.area, days: 5000, onlyMissingCondition: true });
+    check(none.every((r: any) => r.missing_condition === true) && none.length <= ranked.length, `only-missing-condition filter returns a subset (${none.length})`);
+    const cov = await coverage(db, undefined, 5000);
+    check(cov.scored === 3 && cov.unscored > 100, `coverage says how much is not scored yet (${cov.scored} scored, ${cov.unscored} not)`);
+    const sum = await regionSummary(db, pa.area, 5000);
+    check(sum.totals.notices >= 3 && Object.values(sum.pressure_tiers).reduce((a: number, b: any) => a + b, 0) === 3, 'regionSummary counts notices and only the scored ones in tiers');
+
+    const bundle = process.env.MCP_BUNDLE;
+    if (bundle && existsSync(bundle)) {
+      const srv = spawn('node', [bundle], { env: { ...process.env, DATABASE_URL: 'postgres://cumulus:cumulus@127.0.0.1:54329/cumulus', PORT: '8791' }, stdio: 'ignore' });
+      try {
+        for (let i = 0; i < 40; i++) { try { if ((await fetch('http://127.0.0.1:8791/healthz')).ok) break; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 250)); }
+        const call = async (name: string, args: object) => {
+          const r = await fetch('http://127.0.0.1:8791/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) });
+          const t = await r.text(); const line = t.split('\n').find((l) => l.startsWith('data:')) ?? t;
+          return JSON.parse(JSON.parse(line.replace(/^data:\s*/, '')).result.content[0].text);
+        };
+        const rn = await call('rank_notices', { area: 'Pärnu', days: 4000, limit: 5 });
+        check(rn.ranked.length === 3 && /not scored yet/.test(rn.coverage.note) && rn.ranked[0].id && rn.ranked[0].map, 'MCP rank_notices answers over HTTP with coverage and links');
+        const rs = await call('region_summary', { area: 'Pärnu', days: 4000 });
+        check(rs.totals.notices >= 3 && rs.coverage.scored === 3, 'MCP region_summary answers over HTTP');
+        const bad = await fetch('http://127.0.0.1:8791/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'rank_notices', arguments: { area: 'Atlantis' } } }) });
+        check(/No county or municipality/.test(await bad.text()), 'MCP says plainly when the area is unknown');
+      } finally { srv.kill(); }
+    } else console.log('SKIP  MCP over HTTP (set MCP_BUNDLE to mcp/dist/server.cjs)');
 
     const logs: string[] = [];
     await backfill(db, tag, '2024-02', '2024-02', false, (s) => logs.push(s));
