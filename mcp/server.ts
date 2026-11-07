@@ -20,6 +20,7 @@ import { computeAccumulatedImpact, assessImpact } from '../src/services/accumula
 import { fetchContext, readContext, findNestingCondition } from '../src/services/contextLayers';
 import { designationConcentration } from '../src/services/designationConcentration';
 import { DEFAULT_IMPACT_SETTINGS } from '../src/config/accumulatedImpact';
+import { platform } from './links';
 import { registerStoredTools, storedPool } from './stored';
 
 const UA = 'cumulus-mcp/0.1 (public-data screening)';
@@ -219,7 +220,7 @@ function buildServer() {
     if (!f) return text(`No notice ${permit_id} found in the valid or archived register.`);
     const [lon, lat] = centroid(f).geometry.coordinates;
     const { reason, ...p } = f.properties;
-    return text({ ...p, centre: { lat: +lat.toFixed(5), lon: +lon.toFixed(5) }, map: osm(lat, lon), decision_text_excerpt: reason?.slice(0, 400), licence: LICENCE });
+    return text({ ...p, centre: { lat: +lat.toFixed(5), lon: +lon.toFixed(5) }, map: osm(lat, lon), open_in_platform: platform(String(p.id ?? permit_id)), decision_text_excerpt: reason?.slice(0, 400), licence: LICENCE });
   });
 
   s.registerTool('assess_permit', {
@@ -230,7 +231,7 @@ function buildServer() {
     if (!r) return text(`No notice ${permit_id} found.`);
     const { a, focus, lat, lon } = r;
     return text({
-      permit: { id: focus.properties.id, type: focus.properties.type, area: focus.properties.area, approved: focus.properties.approvedAt, valid_until: focus.properties.validUntil, centre: { lat: +lat.toFixed(5), lon: +lon.toFixed(5) }, map: osm(lat, lon) },
+      permit: { id: focus.properties.id, type: focus.properties.type, area: focus.properties.area, approved: focus.properties.approvedAt, valid_until: focus.properties.validUntil, centre: { lat: +lat.toFixed(5), lon: +lon.toFixed(5) }, map: osm(lat, lon), open_in_platform: platform(String(focus.properties.id)) },
       settings: { radius_km, window_years },
       pressure_tier: a.pressure, pressure_percentile: a.pressurePercentile, pressure_score: Math.round(r.impact.score), basis: a.pressureBasis,
       sensitivity: a.sensitivity, sensitivity_reasons: a.sensitivityReasons,
@@ -289,7 +290,7 @@ function buildServer() {
     return text({
       searched: { where, box, date_from: a.date_from, date_to: a.date_to, felling_types: a.felling_types },
       notices_found: sorted.length, shown: Math.min(sorted.length, a.limit),
-      rows: sorted.slice(0, a.limit).map((x) => ({ ...x, map: osm(x.centre.lat, x.centre.lon) })),
+      rows: sorted.slice(0, a.limit).map((x) => ({ ...x, map: osm(x.centre.lat, x.centre.lon), open_in_platform: platform(x.id) })),
       warnings: [...notes, r.truncated ? 'Result hit the 2000-stand cap: narrow the dates, area or place.' : null, r.failed.length ? `Layer failed: ${r.failed.join(', ')}` : null, 'Candidates only. Confirm against the news or court document before treating one as the case.'].filter(Boolean),
       licence: LICENCE,
     });
@@ -338,7 +339,7 @@ function buildServer() {
     return text({
       scanned: { where, days: a.days, from: iso(start), to: iso(end), box },
       notices_in_window: ranked.length, inside_designated_areas: withFlags, zone_polygons_used: zones.length,
-      ranked: ranked.slice(0, 15).map((n) => ({ id: n.id, approved: n.approved, types: n.types, area_ha: n.area_ha, stands: n.stands, owner: n.owner, inside: n.inside, rank_score: n.score, days_left_to_dispute: n.days_left_to_dispute, map: osm(n.centre.lat, n.centre.lon), full_assessment: deep.get(n.id) ?? null })),
+      ranked: ranked.slice(0, 15).map((n) => ({ id: n.id, approved: n.approved, types: n.types, area_ha: n.area_ha, stands: n.stands, owner: n.owner, inside: n.inside, rank_score: n.score, days_left_to_dispute: n.days_left_to_dispute, map: osm(n.centre.lat, n.centre.lon), open_in_platform: platform(n.id), full_assessment: deep.get(n.id) ?? null })),
       how_ranked: 'Stage 1 score = 3 per designated-area overlap + 2 for clear-felling + 2 for bird area or old-forest overlap + size (max 2). It is a triage order, not a risk measure.',
       warnings: [...notes, found.truncated ? 'Notice cap hit: narrow the area or days.' : null, found.failed.length ? `Layer failed: ${found.failed.join(', ')}` : null, 'Dispute window assumed 30 days from approval: check the real deadline in the decision.'].filter(Boolean),
       read_blind_spots_resource: 'forestry://meta/blind-spots', licence: LICENCE,

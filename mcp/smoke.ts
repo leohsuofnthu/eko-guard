@@ -23,6 +23,10 @@ const check = (ok: boolean, what: string) => { console.log(`${ok ? 'PASS' : 'FAI
   const ids = new Set<string>(j.rows.map((x: any) => x.id));
   for (const id of ['50000678409', '50000678441', '50000678417']) check(ids.has(id), `search finds known Reiu notice ${id}`);
 
+  check(j.rows.every((x: any) => /\/\?permit=\d+$/.test(x.open_in_platform)), 'every search result links to the platform');
+  const gp: any = await c.callTool({ name: 'get_permit', arguments: { permit_id: '50000678441' } });
+  check(/\/\?permit=50000678441$/.test(JSON.parse(gp.content[0].text).open_in_platform), 'get_permit links to the platform');
+
   const bad: any = await c.callTool({ name: 'search_notices_by_criteria', arguments: {} });
   check(/Too broad|Give a place/.test(bad.content[0].text), 'search with no filters is refused politely');
   await c.close();
