@@ -1,4 +1,4 @@
-import { centroid } from '@turf/turf';
+import { bbox as turfBbox, centroid } from '@turf/turf';
 
 import type { Db } from './db';
 import type { RegionTag } from './regions';
@@ -8,15 +8,17 @@ export interface StandRow {
   notice_id: string; katastri_nr: string; eraldise_nr: number; register: 'valid' | 'archive';
   approved: string | null; valid_until: string | null; felling_type: string | null; area_ha: number | null; volume_m3: number | null;
   decision: string | null; owner: string | null; lon: number; lat: number; version: number | null;
+  bbox_w: number; bbox_s: number; bbox_e: number; bbox_n: number;
 }
 
 const day = (v: unknown) => (v ? String(v).slice(0, 10) : null);
 const num = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 const PROPS = 'shape,teatise_nr,katastri_nr,eraldise_nr,pindala,too_kood,raiutav_maht,otsus,otsus_kinnitatud_kp,kinnistu_nimetus,metskond';
 
-/** Stands of notices approved in [from, to] (YYYY-MM-DD, inclusive), from the valid and the archive layer. */
-export async function readStands(from: string, to: string, layers: ('valid' | 'archive')[] = ['valid', 'archive']): Promise<StandRow[]> {
-  const cql = `otsus_kinnitatud_kp >= '${from}T00:00:00Z' AND otsus_kinnitatud_kp <= '${to}T23:59:59Z'`;
+/** Stands of notices approved in [from, to] (YYYY-MM-DD, inclusive), from the valid and the archive layer; optionally only inside a box (w,s,e,n). */
+export async function readStands(from: string, to: string, layers: ('valid' | 'archive')[] = ['valid', 'archive'], box?: [number, number, number, number]): Promise<StandRow[]> {
+  const dates = `otsus_kinnitatud_kp >= '${from}T00:00:00Z' AND otsus_kinnitatud_kp <= '${to}T23:59:59Z'`;
+  const cql = box ? `BBOX(shape,${box.join(',')},'EPSG:4326') AND ${dates}` : dates;
   const out = new Map<string, StandRow>();
   for (const reg of layers) {
     const name = reg === 'valid' ? 'teatis' : 'teatis_arhiiv';
@@ -26,10 +28,12 @@ export async function readStands(from: string, to: string, layers: ('valid' | 'a
       if (!f.geometry || !f.properties.teatise_nr) continue;
       const p = f.properties;
       const [lon, lat] = centroid(f).geometry.coordinates as [number, number];
+      const [bw, bs, be, bn] = turfBbox(f);
       const row: StandRow = {
         notice_id: String(p.teatise_nr), katastri_nr: String(p.katastri_nr ?? ''), eraldise_nr: Number(p.eraldise_nr ?? 0), register: reg,
         approved: day(p.otsus_kinnitatud_kp), valid_until: day(p.kehtiv_kuni), felling_type: p.too_kood ?? null, area_ha: num(p.pindala), volume_m3: num(p.raiutav_maht),
         decision: p.otsus ?? null, owner: p.kinnistu_nimetus || p.metskond || null, lon, lat, version: num(p.versioon),
+        bbox_w: bw, bbox_s: bs, bbox_e: be, bbox_n: bn,
       };
       const k = `${row.notice_id}|${row.katastri_nr}|${row.eraldise_nr}`;
       const old = out.get(k);
@@ -46,7 +50,7 @@ export async function storeStands(db: Db, rows: StandRow[], tag: (lon: number, l
   const c = await db.connect();
   try {
     await c.query('BEGIN');
-    const cols = ['notice_id', 'katastri_nr', 'eraldise_nr', 'register', 'approved', 'valid_until', 'felling_type', 'area_ha', 'volume_m3', 'decision', 'owner', 'lon', 'lat', 'version'] as const;
+    const cols = ['notice_id', 'katastri_nr', 'eraldise_nr', 'register', 'approved', 'valid_until', 'felling_type', 'area_ha', 'volume_m3', 'decision', 'owner', 'lon', 'lat', 'version', 'bbox_w', 'bbox_s', 'bbox_e', 'bbox_n'] as const;
     for (let i = 0; i < rows.length; i += 500) {
       const chunk = rows.slice(i, i + 500);
       const values: unknown[] = [];
@@ -55,7 +59,8 @@ export async function storeStands(db: Db, rows: StandRow[], tag: (lon: number, l
         `INSERT INTO stand (${cols.join(',')}) VALUES ${tuples.join(',')}
          ON CONFLICT (notice_id, katastri_nr, eraldise_nr) DO UPDATE SET register=EXCLUDED.register, approved=EXCLUDED.approved, valid_until=EXCLUDED.valid_until,
            felling_type=EXCLUDED.felling_type, area_ha=EXCLUDED.area_ha, volume_m3=EXCLUDED.volume_m3, decision=EXCLUDED.decision, owner=EXCLUDED.owner,
-           lon=EXCLUDED.lon, lat=EXCLUDED.lat, version=EXCLUDED.version`,
+           lon=EXCLUDED.lon, lat=EXCLUDED.lat, version=EXCLUDED.version,
+           bbox_w=EXCLUDED.bbox_w, bbox_s=EXCLUDED.bbox_s, bbox_e=EXCLUDED.bbox_e, bbox_n=EXCLUDED.bbox_n`,
         values,
       );
     }

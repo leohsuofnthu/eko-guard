@@ -332,7 +332,7 @@ export interface Assessment {
 }
 
 /** True when the notice's validity window includes part of the 15 April to 15 July nesting peak; null without dates. */
-function crossesNestingPeak(startMs: number | undefined, endMs: number | undefined): boolean | null {
+export function crossesNestingPeak(startMs: number | undefined, endMs: number | undefined): boolean | null {
   if (startMs == null || endMs == null || endMs < startMs) return null;
   const [fm, fd] = NESTING_PEAK.from;
   const [tm, td] = NESTING_PEAK.to;

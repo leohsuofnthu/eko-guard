@@ -11,9 +11,11 @@ CREATE TABLE IF NOT EXISTS stand (
   register text NOT NULL CHECK (register IN ('valid','archive')),
   approved date, valid_until date, felling_type text, area_ha numeric, volume_m3 numeric, decision text, owner text,
   lon double precision NOT NULL, lat double precision NOT NULL, version numeric,
+  bbox_w double precision, bbox_s double precision, bbox_e double precision, bbox_n double precision,
   PRIMARY KEY (notice_id, katastri_nr, eraldise_nr)
 );
 CREATE INDEX IF NOT EXISTS stand_approved_idx ON stand (approved);
+CREATE INDEX IF NOT EXISTS stand_lat_lon_idx ON stand (lat, lon);
 
 -- one row per notice, rebuilt from its stands
 CREATE TABLE IF NOT EXISTS notice (
@@ -32,4 +34,15 @@ CREATE TABLE IF NOT EXISTS run (
   started_at timestamptz NOT NULL DEFAULT now(), finished_at timestamptz,
   stands_read int, notices_touched int, untagged int, status text NOT NULL DEFAULT 'running', error text
 );
+
+-- the result of scoring one notice (same rules as the map and the MCP); rebuilt when SCORE_VERSION changes
+CREATE TABLE IF NOT EXISTS score (
+  notice_id text PRIMARY KEY REFERENCES notice(id) ON DELETE CASCADE,
+  version text NOT NULL, status text NOT NULL DEFAULT 'ok', error text, scored_at timestamptz NOT NULL DEFAULT now(),
+  radius_km numeric, window_years int,
+  pressure_tier text, pressure_percentile int, pressure_score numeric, county_percentile int,
+  sensitivity text, sensitivity_reasons jsonb, facts jsonb, gaps jsonb, action text, days_left int,
+  rank_score numeric, detail jsonb
+);
+CREATE INDEX IF NOT EXISTS score_rank_idx ON score (rank_score DESC);
 `;

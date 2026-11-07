@@ -16,10 +16,23 @@ node dist/cli.cjs regions                        # boundaries, about 12 s; refre
 node dist/cli.cjs backfill --from 2018-01        # history, month by month, newest first, resumable
 node dist/cli.cjs nightly                        # the last 3 days, overlapping on purpose
 node dist/cli.cjs status                         # notices per county, last runs
+node dist/cli.cjs score --county 0068 --limit 200  # score notices that have no current score (newest first)
+node dist/cli.cjs top --county 0068 --days 7       # the triage list: highest rank first
 ```
 
+`score` runs the same assessment as the map (`assessImpact`), but reads the neighbouring notices from our
+copy instead of the public server (one fetch fewer, no 5-15 s wait). Other pressure sources and the
+ecological context are still fetched live. Each result is stored with its version (`v1`), facts, gaps,
+a percentile among the notices of its own county, and a triage rank. The rank orders a work list; it is not
+a measure of risk. Failed notices are retried after an hour.
+
+Check against the live path: `npm run compare -- <notice> [<notice> ...]` loads a notice's whole
+neighbourhood into a throwaway Postgres and scores it both ways. On three notices tiers and sensitivity
+were identical and scores differed by at most 1 point (percentile by at most 3); the stored copy sees about
+10-30% fewer neighbours because it counts one entry per notice and only notices with a stand in the box.
+
 Tables: `county`, `municipality`, `settlement` (boundaries), `stand` (one row per stand on a notice),
-`notice` (one row per notice, rebuilt from its stands), `run` (every load, so a failed night is visible).
+`notice` (one row per notice, rebuilt from its stands), `score` (latest result per notice), `run` (every load, so a failed night is visible).
 
 Tests: `npm run itest` starts a throwaway Postgres (embedded, no Docker) and loads real notices from the
 public server. It checks the 15 counties, that the known Reiu notices are loaded and tagged Pärnu county,
@@ -30,15 +43,3 @@ Known limits: nightly sees notices by approval date, so a notice changed or annu
 yet (the archive layer's `arhiveerimise_aeg` can be used for that). Decision text (`reason`) is filled later,
 for notices that get scored. Stand shapes are not stored; shares of nesting colour and the like are computed
 from live layers around a notice when it is scored.
-
-## Nightly schedule (GitHub Actions)
-
-`nightly-ingest.workflow.yml` runs the nightly load at 01:41 UTC. It must live in `.github/workflows/`,
-which tools like Claude cannot write to, so move it yourself once:
-
-```
-mkdir -p .github/workflows && git mv ingest/nightly-ingest.workflow.yml .github/workflows/nightly-ingest.yml
-```
-
-Then add the repository secret `DATABASE_URL`. Until it is set the workflow skips quietly. Scheduled runs
-only start from the default branch. Run `regions` and `backfill` by hand once before the first nightly.

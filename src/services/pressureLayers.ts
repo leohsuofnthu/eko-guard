@@ -215,9 +215,12 @@ export async function fetchPressureNear(
   lat: number,
   boxKm: number,
   signal: AbortSignal,
+  /** Sources to leave out, e.g. 'permit' when the caller already holds its own copy of the notices. */
+  exclude: PressureSource[] = [],
 ): Promise<PressureData> {
+  const layers = LAYERS.filter((spec) => !exclude.includes(spec.source));
   const results = await Promise.allSettled(
-    LAYERS.map((spec) => fetchLayer(spec, lon, lat, boxKm, signal)),
+    layers.map((spec) => fetchLayer(spec, lon, lat, boxKm, signal)),
   );
   const data: PressureData = { items: [], failed: [], truncated: [] };
   const seen = new Set<string>();
@@ -231,9 +234,9 @@ export async function fetchPressureNear(
         }
         data.items.push(item);
       }
-      if (r.value.truncated) data.truncated.push(LAYERS[i].name);
+      if (r.value.truncated) data.truncated.push(layers[i].name);
     } else {
-      data.failed.push(LAYERS[i].name);
+      data.failed.push(layers[i].name);
     }
   });
   return data;
