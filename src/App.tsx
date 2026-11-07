@@ -112,7 +112,7 @@ export default function App() {
     () => (focusPermitId ? (filtered?.permits.features.find((f) => f.properties.id === focusPermitId) ?? null) : null),
     [filtered, focusPermitId],
   );
-  const analysis = useFocusAnalysis(focusedFeature, impactSettings);
+  const analysis = useFocusAnalysis(focusedFeature, impactSettings, filtered?.protectedZones);
   const showPermitPanel = mapMode === 'detail' && focusedFeature != null;
 
   const enterDetailOnPermit = (permitId: string) => {

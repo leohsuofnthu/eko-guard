@@ -1,0 +1,28 @@
+import { wfs } from './wfs';
+
+/** One notice with its geometry, valid layer first and then the archive, in the shape the scoring code expects. */
+export async function loadPermit(id: string): Promise<any | null> {
+  const safe = id.replace(/[^0-9A-Za-z_-]/g, '');
+  for (const layer of ['metsaregister:teatis', 'metsaregister:teatis_arhiiv']) {
+    const j = await wfs('metsaregister', { typeNames: layer, count: '1', CQL_FILTER: `teatise_nr='${safe}'` });
+    const f = j.features?.[0];
+    if (f?.geometry) {
+      const p = f.properties ?? {};
+      const ms = (v: any) => { const t = Date.parse(String(v ?? '')); return Number.isFinite(t) ? t : undefined; };
+      return {
+        type: 'Feature', id: f.id, geometry: f.geometry,
+        properties: {
+          id: String(p.teatise_nr ?? safe), status: 'safe', type: String(p.too_kood ?? ''), workCode: p.too_kood || undefined,
+          area: p.pindala != null ? `${p.pindala} ha` : 'n/a', applicant: p.kinnistu_nimetus || p.metskond || 'Unknown',
+          decision: p.otsus ? String(p.otsus) : undefined,
+          reason: typeof p.otsuse_pohjendus === 'string' ? p.otsuse_pohjendus.trim() : undefined,
+          volumeM3: p.raiutav_maht != null ? Number(p.raiutav_maht) : undefined,
+          approvedAt: String(p.otsus_kinnitatud_kp ?? '').slice(0, 10), approvedAtMs: ms(p.otsus_kinnitatud_kp),
+          validUntil: String(p.kehtiv_kuni ?? '').slice(0, 10), validUntilMs: ms(p.kehtiv_kuni),
+          _layer: layer.split(':')[1],
+        },
+      };
+    }
+  }
+  return null;
+}

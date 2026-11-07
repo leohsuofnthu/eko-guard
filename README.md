@@ -27,7 +27,7 @@ Cumulus is a screening aid for people who watch forest felling notices (for exam
 2. Pick an area and a time window in the left bar (behind the menu button on a narrow screen).
 3. The right panel is a **queue**: permits on protected habitat in three groups, soonest challenge deadline first. *Closing soon* is 7 days or fewer left, *Open to challenge* is the rest of the window, *Window closed* is folded away, as is a small sample of permits with no habitat overlap. The deadline assumes a 30-day challenge period from approval (`DISPUTE_DAYS` in `src/services/riskScorecard.ts`); check the law before relying on it.
 4. Tap a permit in the queue, or its polygon on the map. The map frames the whole radius and the panel shows the two tiers, a suggested next step, the evidence, the Board's reason and what the screen cannot see. **Radius and look-back are pinned at the top of the panel.**
-5. Optional: **Analyze tree cover**. The Layers box (bottom right of the map) switches the imagery (Satellite or Estonian aerial) and the layers: trees now, open land inside a notice, open land with no notice, notice outlines, nearby activity dots. Every layer is cut to the radius.
+5. Optional: **Analyze tree cover**. The Layers menu (top right of the map, folded until you tap it) switches the imagery (Satellite or Estonian aerial) and the layers, in groups: satellite check (trees now, open land inside a notice, open land with no notice, notice outlines), nearby activity dots, and public-register context (nesting-peace stands, roads and tracks, shore and water zones; off by default). Every layer is cut to the radius; nesting peace is fetched within 2 km only.
 
 Left = area and filters · Centre = map · Right = queue and permit panel (below the map on a narrow screen).
 
@@ -51,6 +51,11 @@ The two tiers are never added together: a quiet landscape with a nest next to it
 - **Medium** if a protected bird is recorded within 1 km, or five or more protected species within the radius.
 - **None on record** otherwise. This is *not* "safe": exact sites of the most protected species (categories I–II) are hidden from public data.
 - With a satellite result and a baseline, one level up when little mature forest is left in the circle (below the 10th percentile of sampled circles).
+- **Nesting-peace stands** (Metsaregister matrix, colour from site type and stand age, not from observed nests): red on a tenth or more of the permit raises *None* to *Medium*, never to *High*, because about 1 in 4 notices has it. Red inside a protected area adds nothing (the habitat overlap already counts it). Yellow is shown as a fact only. Stands inventoried after the notice was approved are ignored. The Board's decision text is searched for a nesting condition and the line says what it sets, or that it sets none. See `docs/spikes/controversial-cases.md`.
+
+### Notice concentration in designated areas
+
+When the permit lies inside a protected area, Natura site or compensation area that fits within the loaded surroundings, the evidence list says how much of that area is already under notices: since 2018, in the last 6 months and in the last 90 days (a centre-in-polygon count, so an upper-end figure). Past 25% since 2018 or 5% in six months the line is labelled "Dense approvals". The labels come from one case (Reiu compensation areas, Jan 2024: about 22% since 2018 and 5% in six months at approval, 27% today) and are **not validated**; they never change a tier. Larger areas are listed in the blind spots instead. The compensation-area layer (`eelis:kr_hyvitusala`, 110 areas) is also part of the habitat overlap check.
 
 ### Pressure tier
 
@@ -171,7 +176,7 @@ src/                      React + TypeScript + Tailwind v4 + Leaflet, static bui
   services/               accumulatedImpact (scoring), pressureLayers (WFS), treeCover (job client), triage (queue),
                           spatialEngine, riskScorecard, heatClusters
   components/alerts       the queue and the permit panel
-  components/map          map, layers box, clipped satellite layers, legend
+  components/map          map, layers menu, clipped satellite layers
   components/brand        mark and animated intro
   config/                 weights and tiers, baselines, basemaps, regions, habitat layers
 pipeline/                 Python: treecover.py (library), predict_circle.py (one circle), server.py (job API),

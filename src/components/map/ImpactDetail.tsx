@@ -1,7 +1,7 @@
 import { ChevronRight, Loader2 } from 'lucide-react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 
-import { PRESSURE_SOURCES, type ImpactSettings, type Tier } from '../../config/accumulatedImpact';
+import { CONTEXT_FACT_META, PRESSURE_SOURCES, type ImpactSettings, type Tier } from '../../config/accumulatedImpact';
 import type { Assessment } from '../../services/accumulatedImpact';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
 import type { TreeCoverState } from '../../services/treeCover';
@@ -22,7 +22,13 @@ const TIER_LABEL: Record<Tier | 'none', string> = {
   none: 'None on record',
 };
 
-const COLOR = Object.fromEntries(PRESSURE_SOURCES.map((s) => [s.id, s.color]));
+const COLOR: Record<string, string> = {
+  ...Object.fromEntries(PRESSURE_SOURCES.map((s) => [s.id, s.color])),
+  ...Object.fromEntries(Object.entries(CONTEXT_FACT_META).map(([id, m]) => [id, m.color])),
+};
+
+const provenanceFor = (source: string): string | undefined =>
+  PRESSURE_SOURCES.find((s) => s.id === source)?.provenance ?? (CONTEXT_FACT_META as Record<string, { provenance: string }>)[source]?.provenance;
 
 /** Pressure is relative to Estonian forest, so "low" would wrongly suggest little cutting. */
 const PRESSURE_LABEL: Record<Tier, string> = {
@@ -168,7 +174,7 @@ export function ImpactDetail({ permitId, assessment, settings, treeCover }: Prop
                 </li>
               ))}
               {assessment.facts.map((f) => (
-                <li key={f.source} className="flex gap-2" title={PRESSURE_SOURCES.find((s) => s.id === f.source)?.provenance}>
+                <li key={f.text} className="flex gap-2" title={provenanceFor(f.source)}>
                   <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: COLOR[f.source] }} />
                   {f.text}
                 </li>

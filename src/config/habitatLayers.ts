@@ -127,6 +127,24 @@ export const HABITAT_LAYERS: HabitatLayerDef[] = [
     },
     harmBoost: 10,
   },
+  {
+    id: 'compensation',
+    typeName: 'eelis:kr_hyvitusala',
+    short: 'HYV',
+    label: 'Compensation areas',
+    hint: 'Hüvitusalad: forest set aside to offset habitat lost elsewhere (for example capercaillie areas)',
+    category: 'Compensation area',
+    source: 'EELIS · Hüvitusala',
+    defaultName: 'Compensation area',
+    style: {
+      color: '#0f766e',
+      fillColor: '#5eead4',
+      weight: 1.5,
+      fillOpacity: 0.38,
+      opacity: 0.85,
+    },
+    harmBoost: 10,
+  },
 ];
 
 export const HABITAT_LAYER_IDS: HabitatLayerId[] = HABITAT_LAYERS.map((l) => l.id);

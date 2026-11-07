@@ -1,0 +1,21 @@
+{
+  "name": "cumulus-ingest",
+  "private": true,
+  "version": "0.1.0",
+  "description": "National pipeline: copy Estonian forest felling notices into Postgres, tag them with county and parish, score them nightly",
+  "scripts": {
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=cjs --outfile=dist/cli.cjs --log-level=warning",
+    "cli": "npm run build && node dist/cli.cjs",
+    "itest": "esbuild src/itest.ts --bundle --platform=node --format=cjs --external:embedded-postgres --external:@embedded-postgres/* --outfile=dist/itest.cjs --log-level=warning && node dist/itest.cjs",
+    "compare": "esbuild src/compare.ts --bundle --platform=node --format=cjs --external:embedded-postgres --external:@embedded-postgres/* --outfile=dist/compare.cjs --log-level=warning && node dist/compare.cjs",
+    "calibrate": "esbuild src/calibrate.ts --bundle --platform=node --format=cjs --external:embedded-postgres --external:@embedded-postgres/* --external:pg-native --outfile=dist/calibrate.cjs --log-level=warning && node dist/calibrate.cjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.0",
+    "embedded-postgres": "^18.0.0-beta.1",
+    "esbuild": "^0.28.2"
+  }
+}

@@ -1,16 +1,37 @@
+import { bbox as turfBbox } from '@turf/turf';
+import type { FeatureCollection, Geometry } from 'geojson';
+import type { PathOptions } from 'leaflet';
 import { useMemo } from 'react';
-import { Circle, CircleMarker, Tooltip } from 'react-leaflet';
+import { Circle, CircleMarker, GeoJSON, Pane, Tooltip } from 'react-leaflet';
 
 import { PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
 import type { OverlayKey } from '../../config/basemaps';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
+import { distanceToBoxKm } from '../../services/accumulatedImpact';
+import type { ContextFeature } from '../../services/contextLayers';
 import { resultImageUrl } from '../../services/treeCover';
 import { ClippedImageOverlay } from './ClippedImageOverlay';
 
 const COLOR = Object.fromEntries(PRESSURE_SOURCES.map((s) => [s.id, s.color]));
 const MAX_DOTS_PER_SOURCE = 120;
 /** Stacking order of the satellite layers: trees at the bottom, notice outlines on top. */
-const SATELLITE_LAYERS: Exclude<OverlayKey, 'dots'>[] = ['trees', 'open_notice', 'open_free', 'outlines'];
+const SATELLITE_LAYERS: Extract<OverlayKey, 'trees' | 'open_notice' | 'open_free' | 'outlines'>[] = ['trees', 'open_notice', 'open_free', 'outlines'];
+
+const toCollection = (features: ContextFeature[]): FeatureCollection<Geometry> => ({ type: 'FeatureCollection', features });
+
+const nestingStyle = (f?: ContextFeature): PathOptions => {
+  const red = f?.properties?.varv === 'punane';
+  const color = red ? '#e11d48' : '#facc15';
+  return { color, weight: 1.5, dashArray: '4 3', fillColor: color, fillOpacity: 0.14 };
+};
+const roadStyle = (f?: ContextFeature): PathOptions =>
+  f?.properties?.tyyp_tekst === 'Rada'
+    ? { color: '#e2e8f0', weight: 1.5, opacity: 0.9, dashArray: '3 4' }
+    : { color: '#e2e8f0', weight: 2.5, opacity: 0.95 };
+const waterStyle = (f?: ContextFeature): PathOptions =>
+  f?.properties?.zone === 'water'
+    ? { color: '#0ea5e9', weight: 1, fillColor: '#0ea5e9', fillOpacity: 0.3 }
+    : { color: '#38bdf8', weight: 1, fillColor: '#38bdf8', fillOpacity: 0.15 };
 
 interface Props {
   analysis: FocusAnalysis;
@@ -21,6 +42,20 @@ interface Props {
 export function FocusImpactLayer({ analysis, settings }: Props) {
   const { lon, lat, assessment, tree, layers } = analysis;
   const meta = tree.state.status === 'ready' ? tree.state.meta : null;
+  const focusId = analysis.focus?.properties.id ?? '';
+  const contextData = analysis.context.status === 'ready' ? analysis.context.data : null;
+
+  // Context layers are fetched for a box; show only what reaches into the radius circle.
+  const context = useMemo(() => {
+    if (!contextData) return null;
+    const within = (fs: ContextFeature[]) =>
+      fs.filter((f) => distanceToBoxKm(lon, lat, turfBbox(f) as [number, number, number, number]) <= settings.radiusKm);
+    return {
+      nesting: toCollection(within(contextData.nesting)),
+      roads: toCollection(within(contextData.roads)),
+      water: toCollection(within(contextData.water)),
+    };
+  }, [contextData, lon, lat, settings.radiusKm]);
 
   // Heaviest items per source, so hundreds of notices cannot hide mining, peat or species.
   const dots = useMemo(() => {
@@ -66,6 +101,20 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
               ]
             : null
         : null}
+      {context ? (
+        // Above the satellite images, below the dots; none of it takes clicks.
+        <Pane name="context-layers" style={{ zIndex: 450 }}>
+          {layers.water && context.water.features.length ? (
+            <GeoJSON key={`water|${focusId}|${settings.radiusKm}`} data={context.water} style={waterStyle} interactive={false} />
+          ) : null}
+          {layers.nesting && context.nesting.features.length ? (
+            <GeoJSON key={`nesting|${focusId}|${settings.radiusKm}`} data={context.nesting} style={nestingStyle} interactive={false} />
+          ) : null}
+          {layers.roads && context.roads.features.length ? (
+            <GeoJSON key={`roads|${focusId}|${settings.radiusKm}`} data={context.roads} style={roadStyle} interactive={false} />
+          ) : null}
+        </Pane>
+      ) : null}
       <Circle
         center={[lat, lon]}
         radius={settings.radiusKm * 1000}
