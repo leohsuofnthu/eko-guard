@@ -309,6 +309,29 @@ export async function fetchLoggingPermits(regionId: RegionId): Promise<{
   );
 }
 
+/**
+ * One notice by its number, from the valid register and then the archive. Used by deep links (?permit=...), which can
+ * point at a notice that is old, archived or outside the area the map has loaded.
+ */
+export async function fetchPermitById(teatiseNr: string): Promise<PermitFeature | null> {
+  const safe = teatiseNr.replace(/[^0-9A-Za-z_-]/g, '');
+  if (!safe) return null;
+  for (const layer of ['teatis', 'teatis_arhiiv']) {
+    const url =
+      `/api/metsaregister/ows?service=WFS&version=2.0.0&request=GetFeature` +
+      `&typeNames=metsaregister:${layer}` +
+      `&outputFormat=application/json&srsName=EPSG:4326&count=1` +
+      `&CQL_FILTER=${encodeURIComponent(`teatise_nr='${safe}'`)}`;
+    try {
+      const found = normalizePermits(await fetchGeoJSON(url)).features[0];
+      if (found?.geometry) return found;
+    } catch (error) {
+      console.warn(`Notice ${safe} not read from ${layer}`, error);
+    }
+  }
+  return null;
+}
+
 /** Lazy-load decision reason text (excluded from lean list fetch). */
 export async function fetchPermitDecisionReason(
   teatiseNr: string,

@@ -26,13 +26,23 @@ import {
   buildPermitRiskIndex,
   type HeatCluster,
 } from './services/heatClusters';
-import { applyHabitatLayerFilter, applyWorkCodeFilter } from './services/spatialEngine';
+import { applyHabitatLayerFilter, applyWorkCodeFilter, fetchPermitById } from './services/spatialEngine';
 import { HABITAT_LAYER_IDS } from './config/habitatLayers';
-import type { HabitatLayerId } from './types';
+import type { HabitatLayerId, PermitFeature } from './types';
 import { DEFAULT_IMPACT_SETTINGS, type ImpactSettings } from './config/accumulatedImpact';
 
 const DEFAULT_LAYERS: HabitatLayerId[] = [...HABITAT_LAYER_IDS];
 const EMPTY_RISK = new Map<string, { score: number; level: string }>();
+
+/** A deep link such as /?permit=50001249758 opens that notice. Only plain notice numbers are accepted. */
+function linkedPermitId(): string | null {
+  try {
+    const id = new URLSearchParams(window.location.search).get('permit');
+    return id && /^\d{6,14}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function App() {
   const [query, setQuery] = useState<AuditQuery>(DEFAULT_AUDIT_QUERY);
@@ -46,7 +56,11 @@ export default function App() {
   const [focusToken, setFocusToken] = useState(0);
   const [mapMode, setMapMode] = useState<MapMode>('overview');
   const [activeCluster, setActiveCluster] = useState<HeatCluster | null>(null);
-  const [introDone, setIntroDone] = useState(introAlreadySeen);
+  const [introDone, setIntroDone] = useState(() => introAlreadySeen() || linkedPermitId() != null);
+  const [linkedPermit, setLinkedPermit] = useState<PermitFeature | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
+  const [linkId] = useState(linkedPermitId);
+  const [linkSettled, setLinkSettled] = useState(linkId == null);
 
   const setWatch = (patch: Partial<WatchSettings>) => {
     setWatchState((prev) => {
@@ -108,10 +122,21 @@ export default function App() {
   const region = REGION_PRESETS[query.regionId];
 
   // One analysis for the selected permit, shared by the map (ring, overlay, dots) and the side panel.
-  const focusedFeature = useMemo(
-    () => (focusPermitId ? (filtered?.permits.features.find((f) => f.properties.id === focusPermitId) ?? null) : null),
-    [filtered, focusPermitId],
-  );
+  const focusedFeature = useMemo(() => {
+    if (!focusPermitId) return null;
+    return (
+      filtered?.permits.features.find((f) => f.properties.id === focusPermitId) ??
+      (linkedPermit?.properties.id === focusPermitId ? linkedPermit : null)
+    );
+  }, [filtered, focusPermitId, linkedPermit]);
+
+  // The map's notices, plus the linked one when it lies outside the loaded area or time window.
+  const mapPermits = useMemo(() => {
+    if (!linkedPermit) return filtered?.permits;
+    if (!filtered) return { type: 'FeatureCollection' as const, features: [linkedPermit] };
+    if (filtered.permits.features.some((f) => f.properties.id === linkedPermit.properties.id)) return filtered.permits;
+    return { ...filtered.permits, features: [...filtered.permits.features, linkedPermit] };
+  }, [filtered, linkedPermit]);
   const analysis = useFocusAnalysis(focusedFeature, impactSettings, filtered?.protectedZones);
   const showPermitPanel = mapMode === 'detail' && focusedFeature != null;
 
@@ -151,6 +176,42 @@ export default function App() {
     setMapMode(query.regionId === 'estonia' ? 'overview' : 'detail');
   }, [query.regionId]);
 
+  // Open the notice named in the link, once, after the region effect above has reset the view.
+  useEffect(() => {
+    const id = linkId;
+    if (!id) return;
+    let live = true;
+    fetchPermitById(id).then((f) => {
+      if (!live) return;
+      setLinkSettled(true);
+      if (!f) {
+        setLinkError(`Notice ${id} was not found in the Metsaregister.`);
+        return;
+      }
+      setLinkedPermit(f);
+      setActiveCluster(null);
+      setMapMode('detail');
+      setFocusPermitId(id);
+      setFocusToken((t) => t + 1);
+    });
+    return () => {
+      live = false;
+    };
+  }, [linkId]);
+
+  // Keep the address bar in step with the open notice, so the page can be copied as a link.
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (focusPermitId) url.searchParams.set('permit', focusPermitId);
+      else if (!linkSettled) return; // the linked notice is still loading: leave the link alone
+      else url.searchParams.delete('permit');
+      window.history.replaceState(null, '', url);
+    } catch {
+      /* an address bar we cannot write to is not a problem */
+    }
+  }, [focusPermitId, linkSettled]);
+
   return (
     <>
     {introDone ? null : <Intro onDone={() => setIntroDone(true)} />}
@@ -171,6 +232,11 @@ export default function App() {
       onRefresh={refresh}
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+        {linkError ? (
+          <div role="alert" className="absolute left-1/2 top-3 z-[1200] -translate-x-1/2 rounded-lg bg-white px-4 py-2 text-sm text-red-700 shadow">
+            {linkError}
+          </div>
+        ) : null}
         {error && !filtered ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-fog-100 px-6 text-center">
             <p className="text-red-600">Failed to load spatial data: {error}</p>
@@ -187,7 +253,7 @@ export default function App() {
             mode={mapMode}
             onModeChange={setMapMode}
             protectedZones={filtered?.protectedZones}
-            permits={filtered?.permits}
+            permits={mapPermits}
             clusters={clusters}
             riskById={riskIndex?.byId ?? EMPTY_RISK}
             activeCluster={activeCluster}
