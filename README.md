@@ -34,7 +34,7 @@ Quick start for the map:
 ```bash
 npm ci
 npm run dev      # http://127.0.0.1:5173
-npm test         # 38 unit tests
+npm test         # 39 unit tests
 npm run build    # type-check and build
 ```
 
@@ -92,11 +92,11 @@ One number, with its reasons listed, so you can see why a notice came up near th
 | Old pine or spruce stands (100+ years; 150+ adds 1) | up to 3 |
 | Sea-shore building-ban or water-protection zone within 500 m | 1.5 |
 
-The formula lives in `src/services/triageRank.ts` and is shared by the map, the MCP (`assess_permit`, `scan_recent_notices`) and the stored scores; the MCP and the stored scores reach it through one shared screen, `src/services/screenNotice.ts`. First check: 4 known contested notices against 48 random ones. At rank 6 or more, 3 of 4 known cases were flagged and about 38% of random notices were. That is a small sample, not an error rate.
+The formula lives in `src/services/triageRank.ts` and is shared by the map, the MCP (`assess_permit`, `scan_recent_notices`) and the stored scores; the MCP and the stored scores reach it through one shared screen, `src/services/screenNotice.ts`. Latest check (`npm run calibrate`, 8 Nov 2026, score version v4): 4 known contested notices against 48 random ones. The three Reiu notices rank 13.5 to 14.5; the Ikla notice ranks 3.5 (old pine and a sea-shore zone, no protected-area overlap). At rank 10 or more, 3 of 4 known cases are flagged and 4 of 48 random notices (8%); at rank 6 or more, 21 of 48 (44%). Random notices: median 5, 90th percentile 9. That is a small sample, not an error rate.
 
 ### Sensitivity rules (not a score)
 
-- **High** if the permit overlaps a protected habitat layer, **or** a protected bird record lies within 200 m (a typical eagle-zone distance, an approximation).
+- **High** if the permit overlaps a protected habitat layer, **or** a protected bird record lies within 200 m (a typical eagle-zone distance, an approximation). The overlap is checked for every notice, including one opened from a link or by the MCP and the stored scores, which load it on its own (`withHabitatOverlap`).
 - **Medium** if a protected bird is recorded within 1 km, or five or more protected species within the radius.
 - **None on record** otherwise. This is *not* "safe": exact sites of the most protected species (categories I–II) are hidden from public data.
 - With a satellite result and a baseline, one level up when little mature forest is left in the circle (below the 10th percentile of sampled circles).
@@ -274,7 +274,7 @@ A first request after the machine stops takes a few seconds longer. If an analys
 ```bash
 npm ci
 npm run dev        # http://127.0.0.1:5173
-npm test           # 38 unit tests (vitest): scoring rules, layer readings, rank, the shared notice screen
+npm test           # 39 unit tests (vitest): scoring rules, layer readings, rank, the shared notice screen
 npm run build      # type-check and build
 npm run lint       # oxlint
 ```

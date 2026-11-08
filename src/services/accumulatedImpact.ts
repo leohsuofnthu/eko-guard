@@ -593,18 +593,20 @@ export function assessImpact(
   ];
 
   const daysLeftToDispute = buildTimeline(focus.properties).daysLeftToDispute;
-  const action =
+  const baseAction =
     sensitivity === 'high' && pressure !== 'low'
       ? 'Priority: read the notice and the Board’s reason, then check the site.'
       : sensitivity === 'high'
         ? 'Read the notice and the Board’s reason; check the habitat overlap.'
         : pressure === 'high'
           ? 'Check the surrounding cutting on the map; ask whether the area can take more.'
-          : denseZone
-            ? `Look at how much of ${denseZone} is already under notices: the area is dense even where pressure reads typical.`
-            : sensitivity === 'medium' || pressure === 'medium'
+          : sensitivity === 'medium' || pressure === 'medium'
             ? 'Worth a quick look at the notice.'
-            : 'Nothing stands out in this screen.';
+            : null;
+  // A designated area already dense with notices is said in every case, so it is not lost behind a stronger action.
+  const action = denseZone
+    ? `${baseAction ?? 'Look at the notices around it.'} ${denseZone} is already dense with notices, even where pressure reads typical.`
+    : (baseAction ?? 'Nothing stands out in this screen.');
 
   return {
     impact,

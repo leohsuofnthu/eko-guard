@@ -17,7 +17,7 @@ React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres 
 - Coordinates are lon,lat. Use `propertyName` to limit payload.
 
 ## Commands
-- App: `npm ci`, `npx vitest run` (38 tests), `npx tsc --noEmit`, `npm run build`
+- App: `npm ci`, `npx vitest run` (39 tests), `npx tsc --noEmit`, `npm run build`
 - MCP: `npm ci` in the repo root first (the MCP bundles `src/`), then in `mcp/`: `npm ci`, `npm run build`, `npm start` (port 8787), `npm run smoke`
 - Ingest: root `npm ci`, then in `ingest/`: `npm ci`, `npm run build`, then `node dist/cli.cjs migrate | regions | backfill --from 2025-01 | score | top | status | nightly`; also `npm run calibrate`, `compare`, `itest`
 - Docs: `README.md` (overview and map), `mcp/README.md`, `ingest/README.md`; keep them short and in step with the code

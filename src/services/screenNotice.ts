@@ -7,7 +7,7 @@ import { assessImpact, computeAccumulatedImpact } from './accumulatedImpact';
 import { fetchContext, readContext, type ContextData } from './contextLayers';
 import { designationConcentration } from './designationConcentration';
 import { fetchPressureNear, type PressureData, type PressureItem } from './pressureLayers';
-import { fetchProtectedZonesAround } from './spatialEngine';
+import { fetchProtectedZonesAround, withHabitatOverlap } from './spatialEngine';
 import { computeTriage, insideZoneLabels, isMissingNestingCondition } from './triageRank';
 
 export interface ScreeningData {
@@ -50,7 +50,9 @@ export function screenNotice(
   // As of the approval date, so an old notice is judged by what stood then, not by what has happened since.
   const asOf = Number(focus.properties.approvedAtMs) || Date.now();
   const conc = designationConcentration(focus, zoneFc, items, boxKm, asOf);
-  const assessment = assessImpact(focus, impact, settings, data.pressure, null, false, ctx, conc);
+  // A notice loaded on its own has not been checked against protected areas yet; the sensitivity rule needs that.
+  const checked = withHabitatOverlap(focus, data.zones.zones);
+  const assessment = assessImpact(checked, impact, settings, data.pressure, null, false, ctx, conc);
   const inside = insideZoneLabels(focus, data.zones.zones);
   const missingCondition = isMissingNestingCondition(focus, ctx);
   const clearFelling = /LR/.test(String(focus.properties.workCode ?? ''));

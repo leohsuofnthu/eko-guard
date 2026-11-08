@@ -364,7 +364,8 @@ function buildServer() {
     const withFlags = ranked.filter((n) => n.inside.length).length;
     // fully assessed notices first, by the look-first rank (the map's rank); the rest keep the quick stage-1 order
     const lookFirst = (id: string) => deep.get(id)?.look_first_rank?.rank ?? -1;
-    const ordered = [...ranked.slice(0, top.length)].sort((x, y) => lookFirst(y.id) - lookFirst(x.id)).concat(ranked.slice(top.length));
+    // ties: a notice still open to dispute before one whose (assumed) window has closed
+    const ordered = [...ranked.slice(0, top.length)].sort((x, y) => lookFirst(y.id) - lookFirst(x.id) || y.days_left_to_dispute - x.days_left_to_dispute).concat(ranked.slice(top.length));
     return text({
       scanned: { where, days: a.days, from: iso(start), to: iso(end), box },
       notices_in_window: ranked.length, inside_designated_areas: withFlags, zone_polygons_used: zones.length,

@@ -55,6 +55,15 @@ describe('screenNotice', () => {
     expect(s.triage.rank).toBeGreaterThan(0);
   });
 
+  it('checks a notice loaded on its own against the protected areas (sensitivity high, with the reason)', () => {
+    // loadPermit returns status "safe"; without this check a notice inside a protected area read as "none"
+    const s = screenNotice(focus, data(), DEFAULT_IMPACT_SETTINGS);
+    expect(s.assessment.sensitivity).toBe('high');
+    expect(s.assessment.sensitivityReasons.join(' ')).toMatch(/overlaps.*Test hüvitusala/);
+    const outside = screenNotice(focus, data({ zones: { zones: [], failed: [] } }), DEFAULT_IMPACT_SETTINGS);
+    expect(outside.assessment.sensitivity).toBe('none');
+  });
+
   it('names the dense area in the suggested action instead of "nothing stands out"', () => {
     const s = screenNotice(focus, data(), DEFAULT_IMPACT_SETTINGS);
     expect(s.assessment.action).toMatch(/Test hüvitusala/);
