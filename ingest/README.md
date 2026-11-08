@@ -12,6 +12,12 @@ too many to assess live.
 Public data only (Metsaregister and EHAK boundaries through the public GeoServer). Plain Postgres, no
 extensions, so any managed host works (Supabase, Neon, Fly Postgres).
 
+**No database yet?** `npm run localdb` (in `ingest/`, after `npm ci`) starts a Postgres on your own computer, with
+the data kept in `~/.cumulus-pg`. Leave that window open and set `DATABASE_URL` to the address it prints. It is for
+trying things locally; use a managed Postgres for anything other people use. The full history from 2016 is about
+1-1.5 GB and takes a few hours to load (several `backfill --from A --to B` runs over different years can go side by
+side; loading a month twice changes nothing).
+
 ```
 cd ingest && npm ci && npm run build      # run `npm ci` in the repo root first: scoring reuses the map's code
 export DATABASE_URL=postgres://user:pass@host:5432/dbname
