@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+
+import { computeTriage, concentrationPoints, extraPoints, type TriageInput } from './triageRank';
+
+const base: TriageInput = { sensitivity: 'none', pressure: 'low', insideZones: [], missingCondition: false, clearFelling: false, concentration: [] };
+
+describe('triage rank', () => {
+  it('is zero for an ordinary notice and has no parts', () => {
+    expect(computeTriage(base)).toEqual({ rank: 0, parts: [], notMeasured: [] });
+  });
+
+  it('adds up exactly the parts it lists', () => {
+    const t = computeTriage({
+      ...base, sensitivity: 'medium', pressure: 'high', insideZones: ['natura: A', 'protected: B'], missingCondition: true, clearFelling: true,
+      concentration: [{ name: 'Reiu', layerId: 'compensation', zoneHa: 450, ha2018: 120, share2018: 0.27, ha6m: 0, share6m: 0, n90: 12 }],
+      oldStands: { conifer100: 1, conifer150: 0.6, capped: false }, seashore: { zones: ['shore restriction zone'] },
+    });
+    expect(t.rank).toBeCloseTo(t.parts.reduce((s, p) => s + p.points, 0));
+    // sensitivity 3 + pressure 4 + inside 3 + nesting 3 + clear 1 + concentration (2.5 + 1.5) + old stands (2 + 1) + shore 1.5
+    expect(t.rank).toBeCloseTo(3 + 4 + 3 + 3 + 1 + 4 + 3 + 1.5);
+    expect(t.parts.map((p) => p.key)).toEqual(['sensitivity', 'pressure', 'inside', 'nesting', 'clear', 'concentration', 'oldstands', 'seashore']);
+  });
+
+  it('counts at most three designated areas', () => {
+    expect(computeTriage({ ...base, insideZones: ['a', 'b', 'c', 'd', 'e'] }).rank).toBe(4.5);
+  });
+
+  it('takes the worst designated area, capped at 7', () => {
+    const z = (share2018: number, share6m: number, n90: number) => ({ share2018, share6m, n90 });
+    expect(concentrationPoints([z(0.05, 0, 0), z(0.4, 0.1, 20)])).toBe(7);
+    expect(concentrationPoints([])).toBe(0);
+  });
+
+  it('lists what could not be measured instead of reading it as nothing found', () => {
+    expect(computeTriage({ ...base, notMeasured: ['sea-shore zones'] }).notMeasured).toEqual(['sea-shore zones']);
+  });
+
+  it('gives no points for a layer that failed to load', () => {
+    expect(extraPoints(null, null)).toBe(0);
+    expect(extraPoints(undefined, undefined)).toBe(0);
+  });
+});

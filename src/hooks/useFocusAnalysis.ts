@@ -1,5 +1,5 @@
 import { centroid } from '@turf/turf';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { fetchRadiusFor, type ImpactSettings } from '../config/accumulatedImpact';
 import { DEFAULT_OVERLAYS, type OverlayKey, type OverlayToggles } from '../config/basemaps';
@@ -8,8 +8,10 @@ import { designationConcentration } from '../services/designationConcentration';
 import { applyNoticeTreeWeights, assessImpact, computeAccumulatedImpact } from '../services/accumulatedImpact';
 import { useContextLayers, useContextReading, useDecisionText } from '../services/contextLayers';
 import { usePressureNearby } from '../services/pressureLayers';
+import { fetchProtectedZonesAround } from '../services/spatialEngine';
+import { computeTriage, insideZoneLabels, isMissingNestingCondition } from '../services/triageRank';
 import { useTreeCover } from '../services/treeCover';
-import type { PermitFeature, ProtectedZoneCollection } from '../types';
+import type { PermitFeature, ProtectedZoneCollection, ProtectedZoneFeature } from '../types';
 
 /**
  * Everything the map and the side panel need to know about the selected permit, loaded once:
@@ -33,8 +35,40 @@ export function useFocusAnalysis(
   const [layers, setLayers] = useState<OverlayToggles>(DEFAULT_OVERLAYS);
   const setLayer = useCallback((key: OverlayKey, on: boolean) => setLayers((prev) => ({ ...prev, [key]: on })), []);
 
+  // Designated areas read around this permit itself: the map's own set only covers the loaded region and time window,
+  // so a notice opened from a link, or an old one, would otherwise be checked against nothing.
+  const [around, setAround] = useState<{ id: string; zones: ProtectedZoneFeature[]; failed: string[] } | null>(null);
+  const focusId = focus?.properties.id ?? null;
+  useEffect(() => {
+    if (!focusId) return;
+    let live = true;
+    void fetchProtectedZonesAround(lon, lat).then((r) => live && setAround({ id: focusId, zones: r.zones, failed: r.failed }));
+    return () => {
+      live = false;
+    };
+  }, [focusId, lon, lat]);
+  const aroundReady = around?.id === focusId;
+  const allZones = useMemo<ProtectedZoneCollection | null>(() => {
+    const seen = new Set<string>();
+    const features = [...(zones?.features ?? []), ...(aroundReady ? around.zones : [])].filter((f) => {
+      const k = `${f.properties.layerId}|${f.properties.name}|${f.properties.code ?? ''}`;
+      return seen.has(k) ? false : (seen.add(k), true);
+    });
+    return { type: 'FeatureCollection', features };
+  }, [zones, around, aroundReady]);
+
+  // Designated areas around the permit and how much of each is already under notices (also feeds the rank).
+  const designations = useMemo(
+    () =>
+      focus && aroundReady && pressure.status === 'ready'
+        ? // As of the approval date, so an old notice is judged by what stood then, not by what has happened since.
+          designationConcentration(focus, allZones, pressure.data.items, fetchRadiusFor(settings.radiusKm), focus.properties.approvedAtMs || Date.now())
+        : null,
+    [focus, aroundReady, allZones, pressure, settings.radiusKm],
+  );
+
   const assessment = useMemo(() => {
-    if (!focus || pressure.status !== 'ready') return null;
+    if (!focus || pressure.status !== 'ready' || !designations) return null;
     const ready = tree.state.status === 'ready' ? tree.state : null;
     // Old final-felling notices that still stand under trees count for less, but only when a baseline built the same
     // way exists; otherwise the percentile would compare a re-weighted score with an unweighted baseline.
@@ -45,11 +79,30 @@ export function useFocusAnalysis(
       Object.keys(ready.notices).length > 0;
     const items = weighted ? applyNoticeTreeWeights(pressure.data.items, ready.notices, ready.meta.scene.date) : pressure.data.items;
     const impact = computeAccumulatedImpact(focus, items, settings);
-    const designations = designationConcentration(focus, zones, pressure.data.items, fetchRadiusFor(settings.radiusKm));
     return assessImpact(focus, impact, settings, pressure.data, ready?.meta ?? null, weighted, contextReading, designations);
-  }, [focus, pressure, settings, tree.state, contextReading, zones]);
+  }, [focus, pressure, settings, tree.state, contextReading, designations]);
 
-  return { focus, lon, lat, pressure, tree, context, layers, setLayer, assessment };
+  // The same rank the stored scores and the MCP list use, with its parts, so the map can say why a notice ranks high.
+  const triage = useMemo(() => {
+    if (!focus || !assessment || !designations || !contextReading) return null;
+    return computeTriage({
+      sensitivity: assessment.sensitivity,
+      pressure: assessment.pressure,
+      insideZones: insideZoneLabels(focus, allZones?.features),
+      missingCondition: isMissingNestingCondition(focus, contextReading),
+      clearFelling: /LR/.test(String(focus.properties.workCode ?? '')),
+      concentration: designations.zones,
+      oldStands: contextReading.oldStands,
+      seashore: contextReading.seashore,
+      notMeasured: [
+        ...(around?.failed ?? []).map((l) => `designated areas (${l})`),
+        ...(contextReading.oldStands === null ? ['old pine and spruce stands'] : []),
+        ...(contextReading.seashore === null ? ['sea-shore zones'] : []),
+      ],
+    });
+  }, [focus, assessment, designations, contextReading, allZones, around]);
+
+  return { focus, lon, lat, pressure, tree, context, layers, setLayer, assessment, triage };
 }
 
 export type FocusAnalysis = ReturnType<typeof useFocusAnalysis>;

@@ -3,6 +3,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import { CONTEXT_FACT_META, PRESSURE_SOURCES, type ImpactSettings, type Tier } from '../../config/accumulatedImpact';
 import type { Assessment } from '../../services/accumulatedImpact';
+import type { Triage } from '../../services/triageRank';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
 import type { TreeCoverState } from '../../services/treeCover';
 import { CountUp } from '../ui/CountUp';
@@ -111,10 +112,45 @@ function DecisionReason({ permitId }: { permitId: string }) {
   );
 }
 
+/** The look-first rank and what it is made of: the same rank the MCP's rank_notices list uses. */
+function TriageCard({ triage }: { triage: Triage }) {
+  return (
+    <Section title="Look-first rank">
+      <div className="flex items-baseline gap-2">
+        <span className="font-display text-[26px] font-medium leading-none tracking-tight text-fog-900">{triage.rank.toFixed(1)}</span>
+        <span className="text-[11px] text-fog-500">points. Higher means look at it sooner.</span>
+      </div>
+      {triage.parts.length ? (
+        <ul className="mt-2.5 space-y-1.5 text-[11.5px] leading-snug text-fog-700">
+          {triage.parts.map((p) => (
+            <li key={p.key} className="flex gap-2">
+              <span className="w-9 shrink-0 text-right font-medium tabular-nums text-fog-900">+{p.points.toFixed(1)}</span>
+              <span>
+                <span className="font-medium text-fog-800">{p.label}.</span> {p.why}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-[11.5px] text-fog-600">Nothing here adds points.</p>
+      )}
+      {triage.notMeasured.length ? (
+        <p className="mt-2 rounded-lg bg-[#fdf3e0] px-2.5 py-1.5 text-[11px] leading-snug text-[#80540a]">
+          Not measured (could not be read): {triage.notMeasured.join(', ')}. The rank may be too low.
+        </p>
+      ) : null}
+      <p className="mt-2.5 text-[10.5px] leading-snug text-fog-400">
+        A way to order a work list. It is not a measure of risk and not a finding that a permit is unlawful. Point values are first guesses. Worked out live from what is loaded on this screen, so the stored list in the MCP can differ slightly.
+      </p>
+    </Section>
+  );
+}
+
 interface Props {
   permitId: string;
   /** null while the surrounding layers are still loading */
   assessment: Assessment | null;
+  triage?: Triage | null;
   settings: ImpactSettings;
   treeCover: {
     state: TreeCoverState;
@@ -123,7 +159,7 @@ interface Props {
 }
 
 /** Body of the permit side panel: verdict first, then the satellite check, evidence, and the fine print. */
-export function ImpactDetail({ permitId, assessment, settings, treeCover }: Props) {
+export function ImpactDetail({ permitId, assessment, triage, settings, treeCover }: Props) {
   const pct = (n: number | null | undefined) => (n == null ? null : <CountUp value={n} />);
   return (
     <div className="text-fog-800">
@@ -156,6 +192,12 @@ export function ImpactDetail({ permitId, assessment, settings, treeCover }: Prop
           <p className="rounded-xl bg-fog-100 px-3 py-2.5 text-[12.5px] font-medium leading-snug text-fog-800">{assessment.action}</p>
         </div>
       )}
+
+      {triage ? (
+        <div className="rise" style={step(1)}>
+          <TriageCard triage={triage} />
+        </div>
+      ) : null}
 
       <div className="rise" style={step(1)}>
         <Section title="Satellite check">
