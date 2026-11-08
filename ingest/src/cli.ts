@@ -12,7 +12,8 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
   load --from D --to D              load notices approved in a date range (YYYY-MM-DD)
   nightly [--days 3]                load the last days; run this every night
   backfill --from YYYY-MM [--to YYYY-MM] [--force]   load history month by month, newest first
-  score [--limit N] [--since D] [--county 0068] [--ids a,b]   score notices that have no current score
+  score [--limit N] [--since D] [--county 0068] [--ids a,b] [--live]   score notices that have no current score;
+                                    --live reads neighbouring notices from the public server (before the history is loaded)
   top [--county 0068] [--days 7] [--limit 10]                 the short list: what to look at first
   status                            counts per county and the last runs`;
 
@@ -37,7 +38,7 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
       if (!from) throw new Error('backfill needs --from YYYY-MM');
       await backfill(db, await taggerFromDb(db), from, opt('to') ?? iso(new Date()).slice(0, 7), has('force'));
     } else if (cmd === 'score') {
-      const r = await scoreBatch(db, { limit: Number(opt('limit') ?? 300), since: opt('since'), mkood: opt('county'), ids: opt('ids')?.split(','), log: console.log });
+      const r = await scoreBatch(db, { limit: Number(opt('limit') ?? 300), since: opt('since'), mkood: opt('county'), ids: opt('ids')?.split(','), live: has('live'), log: console.log });
       console.log(r);
     } else if (cmd === 'top') {
       console.table(await topNotices(db, { mkood: opt('county'), days: Number(opt('days') ?? 7), limit: Number(opt('limit') ?? 10) }));
