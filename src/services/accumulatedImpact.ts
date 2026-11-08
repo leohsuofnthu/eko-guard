@@ -475,6 +475,19 @@ export function assessImpact(
           : `No mapped road or track ${scope}${where ? `; ${where}` : ''}`,
       });
     }
+    const os = context.oldStands;
+    if (os && os.conifer100 >= 0.1) {
+      facts.push({
+        source: 'oldstands',
+        text:
+          `${pctOf(os.conifer100)}% of the permit lies on pine or spruce stands aged 100 or more years` +
+          `${os.conifer150 >= 0.1 ? ` (${pctOf(os.conifer150)}% aged 150+)` : ''}` +
+          ` (register snapshot Jan 2025; context only, it does not change the tier)${os.capped ? '; stand download capped, share may be higher' : ''}`,
+      });
+    }
+    if (context.seashore?.zones.length) {
+      facts.push({ source: 'seashore', text: `Within 500 m of: ${context.seashore.zones.join(', ')} (context only, it does not change the tier)` });
+    }
     if (context.water) {
       const w = context.water;
       const parts = [

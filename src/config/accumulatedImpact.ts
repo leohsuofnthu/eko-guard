@@ -175,6 +175,15 @@ export const CONTEXT_FACT_META = {
     provenance:
       'Land Board ETAK road lines, mostly edited 2024. Shows existing roads and tracks only: new forest roads and temporary restrictions are not in public data.',
   },
+  oldstands: {
+    color: '#b45309',
+    provenance:
+      'Metsaregister stand layer (CC BY 4.0): pine or spruce stands aged 100 years or more. A snapshot from January 2025, so a stand felled since then shows as young or missing. Age is the register\'s average, not a field survey.',
+  },
+  seashore: {
+    color: '#0284c7',
+    provenance: 'Sea-shore building-ban, restriction and water-protection zones (Keskkonnaamet, via the national GeoServer). Within 500 m of the permit.',
+  },
   water: {
     color: '#0ea5e9',
     provenance: 'Shore restriction and water protection zones (Keskkonnaamet, via the national GeoServer).',

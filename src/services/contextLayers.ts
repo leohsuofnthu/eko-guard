@@ -2,6 +2,7 @@ import {
   area,
   bbox as turfBbox,
   booleanIntersects,
+  buffer,
   centroid,
   featureCollection,
   intersect,
@@ -27,6 +28,8 @@ interface Spec {
   typeName: string;
   props: string;
   count: number;
+  /** Extra CQL filter. GeoServer cannot combine it with the bbox parameter, so the box is then written into the filter. */
+  cql?: string;
 }
 
 const SPECS = {
@@ -38,6 +41,16 @@ const SPECS = {
     props: 'shape,kood',
     count: 500,
   },
+  oldStands: {
+    name: 'Old conifer stands',
+    typeName: 'metsaregister:eraldis',
+    props: 'shape,keskm_vanus,peapuuliik_kood',
+    count: 800,
+    cql: "keskm_vanus>=100 AND peapuuliik_kood IN ('MA','KU')",
+  },
+  seaBan: { name: 'Sea-shore building-ban zone', typeName: 'kmanahtused:kma_avalik_veekogu_224_3017', props: 'shape,klass', count: 40 },
+  seaRestriction: { name: 'Sea-shore restriction zone', typeName: 'kmanahtused:kma_avalik_veekogu_224_3016', props: 'shape,klass', count: 40 },
+  seaWater: { name: 'Sea-shore water-protection zone', typeName: 'kmanahtused:kma_avalik_veekogu_224_3018', props: 'shape,klass', count: 40 },
   water: {
     name: 'Water protection zones',
     typeName: 'kitsendused:metsakas_kpois_RANNA_VOI_KALDA_VEEKAITSEVOOND',
@@ -52,6 +65,10 @@ export interface ContextData {
   roads: ContextFeature[];
   /** Shore restriction and water protection zones, tagged with `zone`: 'shore' | 'water'. */
   water: ContextFeature[];
+  /** Pine and spruce stands aged 100+ years (Metsaregister stand layer, January 2025 snapshot). */
+  oldStands: ContextFeature[];
+  /** Sea-shore zones, tagged with `zone`: the zone's name. */
+  seashore: ContextFeature[];
   /** Layers that failed to load. */
   failed: string[];
   /** Layers where more features matched than we downloaded. */
@@ -65,11 +82,13 @@ async function getFeatures(
   boxKm: number,
   signal: AbortSignal,
 ): Promise<{ features: ContextFeature[]; truncated: boolean }> {
+  const box = bboxParam(lon, lat, boxKm);
+  const filter = spec.cql ? `&cql_filter=${encodeURIComponent(`BBOX(shape,${box.replace(/,EPSG:4326$/, ",'EPSG:4326'")}) AND ${spec.cql}`)}` : `&bbox=${box}`;
   const url =
     `/api/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature` +
     `&typeNames=${encodeURIComponent(spec.typeName)}` +
     `&outputFormat=application/json&srsName=EPSG:4326` +
-    `&count=${spec.count}&bbox=${bboxParam(lon, lat, boxKm)}&propertyName=${spec.props}`;
+    `&count=${spec.count}${filter}&propertyName=${spec.props}`;
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`${spec.name}: HTTP ${res.status}`);
   const json = (await res.json()) as { features?: ContextFeature[]; numberMatched?: number };
@@ -84,13 +103,17 @@ export async function fetchContext(
   signal: AbortSignal,
 ): Promise<ContextData> {
   const nestingBox = Math.min(boxKm, NESTING_BOX_MAX_KM);
-  const [nesting, roads, shore, water] = await Promise.allSettled([
+  const [nesting, roads, shore, water, oldStands, seaBan, seaRestriction, seaWater] = await Promise.allSettled([
     getFeatures(SPECS.nesting, lon, lat, nestingBox, signal),
     getFeatures(SPECS.roads, lon, lat, boxKm, signal),
     getFeatures(SPECS.shore, lon, lat, boxKm, signal),
     getFeatures(SPECS.water, lon, lat, boxKm, signal),
+    getFeatures(SPECS.oldStands, lon, lat, nestingBox, signal),
+    getFeatures(SPECS.seaBan, lon, lat, boxKm, signal),
+    getFeatures(SPECS.seaRestriction, lon, lat, boxKm, signal),
+    getFeatures(SPECS.seaWater, lon, lat, boxKm, signal),
   ]);
-  const data: ContextData = { nesting: [], roads: [], water: [], failed: [], truncated: [] };
+  const data: ContextData = { nesting: [], roads: [], water: [], oldStands: [], seashore: [], failed: [], truncated: [] };
   const take = (r: PromiseSettledResult<{ features: ContextFeature[]; truncated: boolean }>, spec: Spec) => {
     if (r.status === 'rejected') {
       data.failed.push(spec.name);
@@ -104,6 +127,12 @@ export async function fetchContext(
   data.water = [
     ...take(shore, SPECS.shore).map((f) => ({ ...f, properties: { ...f.properties, zone: 'shore' } })),
     ...take(water, SPECS.water).map((f) => ({ ...f, properties: { ...f.properties, zone: 'water' } })),
+  ];
+  data.oldStands = take(oldStands, SPECS.oldStands);
+  data.seashore = [
+    ...take(seaBan, SPECS.seaBan).map((f) => ({ ...f, properties: { ...f.properties, zone: SPECS.seaBan.name } })),
+    ...take(seaRestriction, SPECS.seaRestriction).map((f) => ({ ...f, properties: { ...f.properties, zone: SPECS.seaRestriction.name } })),
+    ...take(seaWater, SPECS.seaWater).map((f) => ({ ...f, properties: { ...f.properties, zone: SPECS.seaWater.name } })),
   ];
   return data;
 }
@@ -131,7 +160,7 @@ export function useContextLayers(focus: PermitFeature | null, radiusKm: number):
     fetchContext(lon, lat, boxKm, ctrl.signal)
       .then((data) => {
         // Not cached when everything failed, so reselecting the permit retries.
-        if (data.failed.length < 4) cache.set(key, data);
+        if (data.failed.length < Object.keys(SPECS).length) cache.set(key, data);
         if (!ctrl.signal.aborted) setLoaded({ key, data });
       })
       .catch(() => undefined)
@@ -179,11 +208,25 @@ export interface WaterReading {
   shoreShare: number;
   waterShare: number;
 }
+export interface OldStandReading {
+  /** Share of the permit's area on pine or spruce stands aged 100+ (0 to 1), and on those aged 150+. */
+  conifer100: number;
+  conifer150: number;
+  /** True when the stand download hit its cap, so the shares may be too low. */
+  capped: boolean;
+}
+export interface ShoreReading {
+  /** Names of the sea-shore zones within 500 m of the permit (0 m when it lies inside). */
+  zones: string[];
+}
 export interface ContextReading {
   /** null when the layer failed to load. */
   nesting: NestingReading | null;
   roads: RoadReading | null;
   water: WaterReading | null;
+  /** null when the layer failed to load. */
+  oldStands?: OldStandReading | null;
+  seashore?: ShoreReading | null;
   failed: string[];
   truncated: string[];
   decision: DecisionReading;
@@ -273,11 +316,38 @@ export function readContext(
         waterShare: overlapShare(focus, data.water.filter((f) => f.properties?.zone === 'water')),
       };
 
+  const oldStands: OldStandReading | null = failed.has(SPECS.oldStands.name)
+    ? null
+    : {
+        conifer100: overlapShare(focus, data.oldStands),
+        conifer150: overlapShare(focus, data.oldStands.filter((f) => Number(f.properties?.keskm_vanus ?? 0) >= 150)),
+        capped: data.truncated.includes(SPECS.oldStands.name),
+      };
+
+  const seaFailed = [SPECS.seaBan.name, SPECS.seaRestriction.name, SPECS.seaWater.name].some((n) => failed.has(n));
+  let seashore: ShoreReading | null = null;
+  if (!seaFailed) {
+    const near = buffer(focus as PermitPoly, 0.5, { units: 'kilometers' });
+    const nb = near ? turfBbox(near) : null;
+    const zones = new Set<string>();
+    for (const f of data.seashore) {
+      if (!near || !nb) break;
+      const b = turfBbox(f);
+      if (b[0] > nb[2] || b[2] < nb[0] || b[1] > nb[3] || b[3] < nb[1]) continue;
+      try {
+        if (booleanIntersects(f as PermitPoly, near)) zones.add(String(f.properties?.zone ?? 'Sea-shore zone'));
+      } catch {
+        /* a malformed polygon just does not count */
+      }
+    }
+    seashore = { zones: [...zones] };
+  }
+
   const decision: DecisionReading = {
     loaded: decisionText !== undefined,
     condition: decisionText ? findNestingCondition(decisionText) : null,
   };
-  return { nesting, roads, water, failed: data.failed, truncated: data.truncated, decision };
+  return { nesting, roads, water, oldStands, seashore, failed: data.failed, truncated: data.truncated, decision };
 }
 
 /** Words that mark a sentence about nesting: nesting itself, birds, and the species decisions usually name. */

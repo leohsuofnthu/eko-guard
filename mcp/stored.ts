@@ -3,6 +3,7 @@
 import { Pool } from 'pg';
 import { z } from 'zod';
 
+import { platform } from './links';
 import { coverage, findArea, rankNotices, regionSummary, type Area } from '../ingest/src/queries';
 
 const text = (o: unknown) => ({ content: [{ type: 'text' as const, text: typeof o === 'string' ? o : JSON.stringify(o, null, 1) }] });
@@ -47,9 +48,9 @@ export function registerStoredTools(s: { registerTool: (...a: any[]) => unknown 
         rank: n.rank, sensitivity: n.sensitivity, why_sensitive: (n.why ?? []).slice(0, 3), inside: n.inside,
         pressure_tier: n.pressure_tier, county_percentile: n.county_percentile, national_percentile: n.pressure_percentile,
         spans_nesting_season: n.spans_nesting_season, missing_nesting_condition: n.missing_condition, clear_felling: n.clear_felling,
-        suggested_action: n.action, days_left_to_dispute_estimate: n.days_left, gaps: (n.gaps ?? []).slice(0, 3), map: osm(n.lat, n.lon),
+        suggested_action: n.action, days_left_to_dispute_estimate: n.days_left, gaps: (n.gaps ?? []).slice(0, 3), map: osm(n.lat, n.lon), open_in_platform: platform(n.id),
       })),
-      how_to_go_deeper: 'Call assess_permit with an id for the full live assessment and decision text.',
+      how_to_go_deeper: 'Call assess_permit with an id for the full live assessment and decision text. Each notice has an open_in_platform link: it opens the notice on the Cumulus map with its layers (old forest, shore zones, nesting peace, nearby cutting) and evidence list.',
       warnings: [r.note, 'Dispute window is an estimate (30 days from approval): check the real deadline in the decision.'].filter(Boolean),
       read_blind_spots_resource: 'forestry://meta/blind-spots', licence: LICENCE,
     });

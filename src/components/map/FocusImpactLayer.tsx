@@ -24,6 +24,8 @@ const nestingStyle = (f?: ContextFeature): PathOptions => {
   const color = red ? '#e11d48' : '#facc15';
   return { color, weight: 1.5, dashArray: '4 3', fillColor: color, fillOpacity: 0.14 };
 };
+const oldStandStyle = (): PathOptions => ({ color: '#b45309', weight: 1, fillColor: '#f59e0b', fillOpacity: 0.28 });
+const seaShoreStyle = (): PathOptions => ({ color: '#0284c7', weight: 1.2, dashArray: '2 3', fillColor: '#0ea5e9', fillOpacity: 0.12 });
 const roadStyle = (f?: ContextFeature): PathOptions =>
   f?.properties?.tyyp_tekst === 'Rada'
     ? { color: '#e2e8f0', weight: 1.5, opacity: 0.9, dashArray: '3 4' }
@@ -54,6 +56,8 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
       nesting: toCollection(within(contextData.nesting)),
       roads: toCollection(within(contextData.roads)),
       water: toCollection(within(contextData.water)),
+      oldstands: toCollection(within(contextData.oldStands)),
+      seashore: toCollection(within(contextData.seashore)),
     };
   }, [contextData, lon, lat, settings.radiusKm]);
 
@@ -106,6 +110,12 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
         <Pane name="context-layers" style={{ zIndex: 450 }}>
           {layers.water && context.water.features.length ? (
             <GeoJSON key={`water|${focusId}|${settings.radiusKm}`} data={context.water} style={waterStyle} interactive={false} />
+          ) : null}
+          {layers.seashore && context.seashore.features.length ? (
+            <GeoJSON key={`seashore|${focusId}|${settings.radiusKm}`} data={context.seashore} style={seaShoreStyle} interactive={false} />
+          ) : null}
+          {layers.oldstands && context.oldstands.features.length ? (
+            <GeoJSON key={`oldstands|${focusId}|${settings.radiusKm}`} data={context.oldstands} style={oldStandStyle} interactive={false} />
           ) : null}
           {layers.nesting && context.nesting.features.length ? (
             <GeoJSON key={`nesting|${focusId}|${settings.radiusKm}`} data={context.nesting} style={nestingStyle} interactive={false} />

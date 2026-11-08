@@ -1,15 +1,16 @@
 import './shim'; // must come first: app services call relative /api URLs
 
-import { booleanPointInPolygon, centroid, point } from '@turf/turf';
+import { centroid } from '@turf/turf';
 
 import { DEFAULT_IMPACT_SETTINGS, FELLING_WEIGHT, UNKNOWN_FELLING_WEIGHT, fetchRadiusFor } from '../../src/config/accumulatedImpact';
 import { assessImpact, computeAccumulatedImpact, crossesNestingPeak } from '../../src/services/accumulatedImpact';
-import { fetchContext, findNestingCondition, readContext } from '../../src/services/contextLayers';
+import { fetchContext, readContext } from '../../src/services/contextLayers';
 import { designationConcentration } from '../../src/services/designationConcentration';
 import { fetchPressureNear, type PressureItem } from '../../src/services/pressureLayers';
+import { fetchProtectedZonesAround } from '../../src/services/spatialEngine';
 import type { Db } from './db';
-import { extraPoints, oldStandShares, shoreZones } from './extra';
 import { loadPermit } from './permitFeature';
+import { computeTriage, concentrationPoints, insideZoneLabels, isMissingNestingCondition } from '../../src/services/triageRank';
 import { wfs } from './wfs';
 
 /** Bump when a scoring rule changes: every notice is then scored again by the next run. */
@@ -17,35 +18,8 @@ export const SCORE_VERSION = 'v3';
 export const RADIUS_KM = 3;
 export const WINDOW_YEARS = 10;
 
-const ZONE_LAYERS: [string, string][] = [
-  ['birds', 'eelis:kr_linnuala'], ['peatlands', 'eelis:sood'], ['vep', 'eelis:kr_vep'], ['natura', 'eelis:kr_loodusala'],
-  ['protected', 'eelis:kr_kaitseala'], ['hoiuala', 'eelis:kr_hoiuala'], ['compensation', 'eelis:kr_hyvitusala'],
-];
-const ZONE_LABEL: Record<string, string> = { birds: 'bird area', peatlands: 'peatland', vep: 'old-forest habitat', natura: 'Natura 2000', protected: 'protected area', hoiuala: 'conservation zone', compensation: 'compensation area' };
-
-/** Designated areas around a point, fetched once per 0.1 degree cell and shared by the notices in it. */
-const zoneCache = new Map<string, Promise<any[]>>();
-function zonesNear(lon: number, lat: number): Promise<any[]> {
-  const cx = Math.floor(lon / 0.1), cy = Math.floor(lat / 0.1);
-  const key = `${cx}:${cy}`;
-  let hit = zoneCache.get(key);
-  if (!hit) {
-    const m = 0.08, bbox = `${cx * 0.1 - m * 1.8},${cy * 0.1 - m},${(cx + 1) * 0.1 + m * 1.8},${(cy + 1) * 0.1 + m},EPSG:4326`;
-    hit = (async () => {
-      const feats: any[] = [];
-      await Promise.all(ZONE_LAYERS.map(async ([layerId, typeName]) => {
-        try {
-          const j = await wfs('eelis', { typeNames: typeName, bbox, count: '500' });
-          for (const f of j.features ?? []) feats.push({ ...f, properties: { name: String(f.properties.nimi ?? f.properties.name ?? layerId), layerId, category: '', source: '' } });
-        } catch { /* layer unavailable: the area is simply not checked */ }
-      }));
-      return feats.filter((f) => f.geometry && /Polygon/.test(f.geometry.type));
-    })();
-    zoneCache.set(key, hit);
-    if (zoneCache.size > 300) zoneCache.delete(zoneCache.keys().next().value!);
-  }
-  return hit;
-}
+/** Designated areas around a point, from the app's own code (one fetch per 0.1 degree cell, shared by the notices in it). */
+const zonesNear = (lon: number, lat: number) => fetchProtectedZonesAround(lon, lat) as Promise<{ zones: any[]; failed: string[] }>;
 
 /**
  * Neighbouring notices from our own copy, shaped like the live ones. The live code counts a notice once, by its
@@ -70,26 +44,7 @@ export async function dbNoticeItems(db: Db, lon: number, lat: number, boxKm: num
   });
 }
 
-const SENS_POINTS: Record<string, number> = { high: 6, medium: 3, low: 1, none: 0 };
-const PRESS_POINTS: Record<string, number> = { high: 4, medium: 2, low: 0 };
-
-/**
- * Triage order, not a risk measure: sensitivity and pressure tiers, overlap with designated areas, a red nesting-peace
- * permit valid across the nesting season whose decision sets no nesting condition of its own, and clear-felling.
- */
-/** Points for how much of a designated area (compensation area, Natura, old-forest...) is already under notices. First guesses: tune with `npm run calibrate`. */
-export function concentrationPoints(zones: { share2018: number; share6m: number; n90: number }[]): number {
-  let best = 0;
-  for (const z of zones) {
-    const p = (z.share2018 >= 0.3 ? 4 : z.share2018 >= 0.15 ? 2.5 : z.share2018 >= 0.05 ? 1 : 0) + (z.share6m >= 0.05 ? 2 : z.share6m >= 0.02 ? 1 : 0) + (z.n90 >= 10 ? 1.5 : 0);
-    best = Math.max(best, p);
-  }
-  return Math.min(best, 7);
-}
-
-export function rankScore(p: { sensitivity: string; pressure: string; inside: number; missingCondition: boolean; clearFelling: boolean; concentration?: number; extra?: number }): number {
-  return (SENS_POINTS[p.sensitivity] ?? 0) + (PRESS_POINTS[p.pressure] ?? 0) + Math.min(p.inside, 3) * 1.5 + (p.missingCondition ? 3 : 0) + (p.clearFelling ? 1 : 0) + (p.concentration ?? 0) + (p.extra ?? 0);
-}
+export { concentrationPoints, extraPoints } from '../../src/services/triageRank';
 
 export interface ScoreOptions {
   /** Fetch the neighbouring notices from the public layers, as the map does, instead of from our copy. For comparison only. */
@@ -105,10 +60,11 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
   const settings = { ...DEFAULT_IMPACT_SETTINGS, radiusKm: RADIUS_KM, windowYears: WINDOW_YEARS };
   const boxKm = fetchRadiusFor(RADIUS_KM);
   const sig = AbortSignal.timeout(90_000);
-  const [pressure, context, zones, near, old, shore] = await Promise.all([
+  const [pressure, context, zonesRead, near] = await Promise.all([
     fetchPressureNear(lon, lat, boxKm, sig, opts.live ? [] : ['permit']), fetchContext(lon, lat, RADIUS_KM, sig), zonesNear(lon, lat), opts.live ? Promise.resolve([] as PressureItem[]) : dbNoticeItems(db, lon, lat, boxKm, id),
-    oldStandShares(focus).catch(() => null), shoreZones(focus).catch(() => null),
   ]);
+  if (zonesRead.failed.length >= 7) throw new Error('designated areas could not be read'); // not a quiet "nothing found"
+  const zones = zonesRead.zones;
   const items = [...pressure.items, ...near];
   const impact = computeAccumulatedImpact(focus, items, settings);
   const ctx = readContext(focus, context, RADIUS_KM, focus.properties.reason);
@@ -116,24 +72,22 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
   const conc = designationConcentration(focus, { type: 'FeatureCollection', features: zones } as any, items, boxKm, asOf);
   const a = assessImpact(focus, impact, settings, { failed: pressure.failed, truncated: pressure.truncated }, null, false, ctx, conc);
 
-  const pt = point([lon, lat]);
-  const inside = zones.filter((z) => { try { return booleanPointInPolygon(pt, z); } catch { return false; } }).map((z) => `${ZONE_LABEL[z.properties.layerId] ?? z.properties.layerId}: ${z.properties.name}`);
-  const cond = focus.properties.reason ? findNestingCondition(focus.properties.reason) : null;
+  const insideList = insideZoneLabels(focus, zones);
+  const missingCondition = isMissingNestingCondition(focus, ctx);
+  const cond = ctx.decision.condition;
   const spans = crossesNestingPeak(focus.properties.approvedAtMs, focus.properties.validUntilMs);
-  const red = ctx.nesting && ctx.nesting.protectedShare < 0.9 * ctx.nesting.redShare ? ctx.nesting.redShare : 0;
-  const missingCondition = !!spans && red >= 0.1 && cond?.kind !== 'specific';
   const clearFelling = /LR/.test(String(focus.properties.workCode ?? ''));
-  const concentration = concentrationPoints(conc.zones);
-  const rank = rankScore({ sensitivity: a.sensitivity, pressure: a.pressure, inside: inside.length, missingCondition, clearFelling, concentration, extra: old && shore ? extraPoints(old, shore) : 0 });
+  const triage = computeTriage({ sensitivity: a.sensitivity, pressure: a.pressure, insideZones: insideList, missingCondition, clearFelling, concentration: conc.zones, oldStands: ctx.oldStands, seashore: ctx.seashore });
+  const rank = triage.rank, concentration = concentrationPoints(conc.zones), inside = insideList;
   const detail = {
     concentration: conc.zones, concentration_points: concentration, concentration_not_measured: conc.tooLarge,
-    old_stands: old, near_shore_zones: shore?.zones ?? null, extra_signals_read: !!(old && shore),
+    old_stands: ctx.oldStands ?? null, near_shore_zones: ctx.seashore?.zones ?? null, extra_signals_read: !!(ctx.oldStands && ctx.seashore),
     inside, red_share: ctx.nesting?.redShare ?? null, protected_share: ctx.nesting?.protectedShare ?? null,
     decision: cond ? { kind: cond.kind, text: cond.text } : null, decision_loaded: !!focus.properties.reason, spans_nesting_season: spans,
     missing_condition: missingCondition, clear_felling: clearFelling, nearby_notices_from_db: near.length,
-    failed: [...pressure.failed, ...context.failed], truncated: [...pressure.truncated, ...context.truncated],
+    failed: [...pressure.failed, ...context.failed, ...zonesRead.failed.map((l) => `zones:${l}`)], truncated: [...pressure.truncated, ...context.truncated],
   };
-  if (opts.dry) return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling, conc: concentration, old: old?.conifer100 ?? null, shore: shore?.zones.length ?? null, concDetail: conc.zones.map((z) => `${z.name}: ${Math.round(z.share2018 * 100)}% since 2018, ${Math.round(z.share6m * 100)}% last 6 mo, ${z.n90} notices/90d`) };
+  if (opts.dry) return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling, conc: concentration, old: ctx.oldStands?.conifer100 ?? null, shore: ctx.seashore?.zones.length ?? null, concDetail: conc.zones.map((z) => `${z.name}: ${Math.round(z.share2018 * 100)}% since 2018, ${Math.round(z.share6m * 100)}% last 6 mo, ${z.n90} notices/90d`) };
   await db.query(
     `INSERT INTO score (notice_id, version, status, error, scored_at, radius_km, window_years, pressure_tier, pressure_percentile, pressure_score,
                         sensitivity, sensitivity_reasons, facts, gaps, action, days_left, rank_score, detail)
@@ -145,7 +99,7 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
     [id, SCORE_VERSION, RADIUS_KM, WINDOW_YEARS, a.pressure, a.pressurePercentile, impact.score, a.sensitivity, JSON.stringify(a.sensitivityReasons), JSON.stringify(a.facts),
      JSON.stringify(a.gaps), a.action, a.daysLeftToDispute, rank, JSON.stringify(detail)],
   );
-  return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling, conc: concentration, old: old?.conifer100 ?? null, shore: shore?.zones.length ?? null, concDetail: conc.zones.map((z) => `${z.name}: ${Math.round(z.share2018 * 100)}% since 2018, ${Math.round(z.share6m * 100)}% last 6 mo, ${z.n90} notices/90d`) };
+  return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling, conc: concentration, old: ctx.oldStands?.conifer100 ?? null, shore: ctx.seashore?.zones.length ?? null, concDetail: conc.zones.map((z) => `${z.name}: ${Math.round(z.share2018 * 100)}% since 2018, ${Math.round(z.share6m * 100)}% last 6 mo, ${z.n90} notices/90d`) };
 }
 
 export interface BatchOptions { ids?: string[]; limit?: number; since?: string; mkood?: string; concurrency?: number; log?: (s: string) => void }

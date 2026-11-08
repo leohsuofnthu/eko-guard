@@ -49,7 +49,7 @@ export const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/
 export const LABELS_ATTRIBUTION = 'Labels © Esri';
 
 /** Layers drawn over the imagery for the selected permit. */
-export type OverlayKey = 'trees' | 'open_notice' | 'open_free' | 'outlines' | 'dots' | 'nesting' | 'roads' | 'water';
+export type OverlayKey = 'trees' | 'open_notice' | 'open_free' | 'outlines' | 'dots' | 'nesting' | 'roads' | 'water' | 'oldstands' | 'seashore';
 
 /** The Layers menu is grouped, so three kinds of layer do not read as one long list. */
 export type OverlayGroup = 'satellite' | 'nearby' | 'context';
@@ -76,6 +76,8 @@ export const OVERLAYS: {
   { key: 'nesting', group: 'context', label: 'Nesting peace (red, yellow)', color: '#e11d48', hint: 'Metsaregister nesting-peace matrix, within 2 km. Colour comes from site type and stand age, not from observed nests', needsSatellite: false },
   { key: 'roads', group: 'context', label: 'Roads and tracks', color: '#cbd5e1', hint: 'Land Board ETAK roads. New forest roads are not in public data', needsSatellite: false },
   { key: 'water', group: 'context', label: 'Shore and water zones', color: '#38bdf8', hint: 'Shore restriction and water protection zones', needsSatellite: false },
+  { key: 'oldstands', group: 'context', label: 'Old pine and spruce (100+ yr)', color: '#b45309', hint: 'Metsaregister stands of pine or spruce aged 100 years or more, within 2 km. A January 2025 snapshot: stands cut since then are not shown', needsSatellite: false },
+  { key: 'seashore', group: 'context', label: 'Sea-shore zones', color: '#0284c7', hint: 'Sea-shore building ban, restriction and water-protection zones (Keskkonnaamet). Drawn when they reach into the radius', needsSatellite: false },
 ];
 
 export type OverlayToggles = Record<OverlayKey, boolean>;
@@ -89,6 +91,8 @@ export const DEFAULT_OVERLAYS: OverlayToggles = {
   nesting: false,
   roads: false,
   water: false,
+  oldstands: false,
+  seashore: false,
 };
 
 const STORAGE_KEY = 'eko-guard-basemap';

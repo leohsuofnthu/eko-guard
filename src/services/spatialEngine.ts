@@ -64,7 +64,7 @@ const FETCH_TIMEOUT_MS = 45_000;
 
 async function fetchGeoJSON(url: string): Promise<FeatureCollection> {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) {
@@ -93,7 +93,7 @@ async function fetchGeoJSON(url: string): Promise<FeatureCollection> {
     }
     throw err;
   } finally {
-    window.clearTimeout(timer);
+    clearTimeout(timer);
   }
 }
 
@@ -268,6 +268,52 @@ export async function fetchProtectedZones(
   return { data, status };
 }
 
+export interface ZonesAround {
+  zones: ProtectedZoneFeature[];
+  /** Layers that could not be read: "not inside" then means "not checked" for these. */
+  failed: HabitatLayerId[];
+}
+
+const zonesAroundCache = new Map<string, Promise<ZonesAround>>();
+
+/**
+ * Designated areas (the same seven layers as the map) in a box around a point, for a notice outside the region or time
+ * window that is loaded. One fetch per 0.1 degree cell, shared by the notices in it.
+ */
+export function fetchProtectedZonesAround(lon: number, lat: number): Promise<ZonesAround> {
+  const cx = Math.floor(lon / 0.1);
+  const cy = Math.floor(lat / 0.1);
+  const key = `${cx}:${cy}`;
+  let hit = zonesAroundCache.get(key);
+  if (!hit) {
+    const m = 0.08;
+    const bbox = `${cx * 0.1 - m * 1.8},${cy * 0.1 - m},${(cx + 1) * 0.1 + m * 1.8},${(cy + 1) * 0.1 + m},EPSG:4326`;
+    hit = (async () => {
+      const failed: HabitatLayerId[] = [];
+      const parts = await Promise.all(
+        HABITAT_LAYER_IDS.map(async (id) => {
+          try {
+            const url =
+              `/api/eelis/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=${HABITAT_LAYER_BY_ID[id].typeName}` +
+              `&outputFormat=application/json&srsName=EPSG:4326&count=500&bbox=${bbox}`;
+            return normalizeProtectedZones(await fetchGeoJSON(url), id).features;
+          } catch (error) {
+            console.warn(`Designated areas ${id} not read around ${key}`, error);
+            failed.push(id);
+            return [];
+          }
+        }),
+      );
+      return { zones: parts.flat(), failed };
+    })();
+    // A fetch that failed must not be remembered: the next notice in this cell should try again.
+    hit.then((r) => r.failed.length && zonesAroundCache.delete(key));
+    zonesAroundCache.set(key, hit);
+    if (zonesAroundCache.size > 100) zonesAroundCache.delete(zonesAroundCache.keys().next().value as string);
+  }
+  return hit;
+}
+
 function filterPermitsByDateWindow(
   permits: PermitCollection,
   dateWindowId: DateWindowId,
@@ -307,6 +353,29 @@ export async function fetchLoggingPermits(regionId: RegionId): Promise<{
       lastError instanceof Error ? lastError.message : String(lastError)
     }`,
   );
+}
+
+/**
+ * One notice by its number, from the valid register and then the archive. Used by deep links (?permit=...), which can
+ * point at a notice that is old, archived or outside the area the map has loaded.
+ */
+export async function fetchPermitById(teatiseNr: string): Promise<PermitFeature | null> {
+  const safe = teatiseNr.replace(/[^0-9A-Za-z_-]/g, '');
+  if (!safe) return null;
+  for (const layer of ['teatis', 'teatis_arhiiv']) {
+    const url =
+      `/api/metsaregister/ows?service=WFS&version=2.0.0&request=GetFeature` +
+      `&typeNames=metsaregister:${layer}` +
+      `&outputFormat=application/json&srsName=EPSG:4326&count=1` +
+      `&CQL_FILTER=${encodeURIComponent(`teatise_nr='${safe}'`)}`;
+    try {
+      const found = normalizePermits(await fetchGeoJSON(url)).features[0];
+      if (found?.geometry) return found;
+    } catch (error) {
+      console.warn(`Notice ${safe} not read from ${layer}`, error);
+    }
+  }
+  return null;
 }
 
 /** Lazy-load decision reason text (excluded from lean list fetch). */

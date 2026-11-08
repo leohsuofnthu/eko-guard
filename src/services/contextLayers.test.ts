@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findNestingCondition } from './contextLayers';
+import { fetchContext, findNestingCondition, readContext } from './contextLayers';
 
 describe('findNestingCondition', () => {
   it('returns null when the text never mentions nesting', () => {
@@ -38,5 +38,48 @@ describe('findNestingCondition', () => {
   it('shortens very long sentences', () => {
     const long = `Pesitsusaja ${'väga '.repeat(80)}piirang kehtib.`;
     expect(findNestingCondition(long)!.text.length).toBeLessThanOrEqual(220);
+  });
+});
+
+describe('readContext: old stands and sea-shore zones', () => {
+  const square = (w: number, s: number, e: number, n: number) => ({ type: 'Polygon' as const, coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] });
+  const focus = { type: 'Feature', properties: { id: 'T', approvedAtMs: Date.parse('2025-03-01') }, geometry: square(24.8, 58.1, 24.81, 58.11) } as never;
+  const feat = (g: ReturnType<typeof square>, properties: Record<string, unknown>) => ({ type: 'Feature' as const, geometry: g, properties });
+  const empty = { nesting: [], roads: [], water: [], oldStands: [], seashore: [], failed: [] as string[], truncated: [] as string[] };
+
+  it('measures the share of the permit on old conifer stands, and the 150+ part separately', () => {
+    // left half 120 years, a quarter 160 years, right quarter none
+    const data = { ...empty, oldStands: [feat(square(24.8, 58.1, 24.805, 58.11), { keskm_vanus: 120 }), feat(square(24.805, 58.1, 24.8075, 58.11), { keskm_vanus: 160 })] };
+    const r = readContext(focus, data, 3).oldStands!;
+    expect(r.conifer100).toBeGreaterThan(0.7);
+    expect(r.conifer100).toBeLessThan(0.8);
+    expect(r.conifer150).toBeGreaterThan(0.2);
+    expect(r.conifer150).toBeLessThan(0.3);
+  });
+
+  it('reports null, not zero, when the stand layer failed to load', () => {
+    expect(readContext(focus, { ...empty, failed: ['Old conifer stands'] }, 3).oldStands).toBeNull();
+  });
+
+  it('names a sea-shore zone within 500 m and ignores one 2 km away', () => {
+    const near = feat(square(24.8115, 58.1, 24.82, 58.11), { zone: 'Sea-shore building-ban zone' }); // about 70 m east of the permit
+    const far = feat(square(24.84, 58.1, 24.85, 58.11), { zone: 'Sea-shore water-protection zone' }); // about 1.6 km east
+    expect(readContext(focus, { ...empty, seashore: [near, far] }, 3).seashore!.zones).toEqual(['Sea-shore building-ban zone']);
+  });
+
+  it('reports null when a sea-shore layer failed, so "no zone" is never claimed', () => {
+    expect(readContext(focus, { ...empty, failed: ['Sea-shore restriction zone'] }, 3).seashore).toBeNull();
+  });
+});
+
+describe('stand request', () => {
+  it('quotes the coordinate system inside the CQL box, which the server requires', async () => {
+    const urls: string[] = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (u: string) => { urls.push(String(u)); return new Response(JSON.stringify({ features: [] }), { status: 200 }); }) as typeof fetch;
+    try { await fetchContext(24.4, 58.0, 3, new AbortController().signal); } finally { globalThis.fetch = real; }
+    const stands = decodeURIComponent(urls.find((u) => u.includes('eraldis')) ?? '');
+    expect(stands).toContain("'EPSG:4326') AND keskm_vanus>=100");
+    expect(stands).not.toContain('bbox=');
   });
 });
