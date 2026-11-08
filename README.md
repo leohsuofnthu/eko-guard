@@ -28,6 +28,7 @@ Cumulus has three parts that work together. **Find with the MCP, look with the m
 | See how it fits together | `docs/architecture.md`: C4 diagrams (context, containers, scoring core) and the main flow |
 | Show it to someone | `docs/demo.md`: a tested demo script with the questions to ask and what comes back |
 | Work on the code | `CLAUDE.md` has the commands and the rules |
+| See what is left | `TODO.md` |
 
 Quick start for the map:
 
