@@ -498,10 +498,12 @@ export function assessImpact(
     }
   }
 
+  let denseZone: string | null = null; // the first designated area with dense approvals, for the suggested action
   for (const d of designations?.zones ?? []) {
     if (d.share2018 < 0.01) continue; // nothing to report: a 0% line would only add noise
     const pct = (x: number) => Math.round(x * 100);
     const dense = d.share2018 >= DENSE_SHARE_SINCE_2018 || d.share6m >= DENSE_SHARE_LAST_6_MONTHS;
+    if (dense && !denseZone) denseZone = d.name;
     facts.push({
       source: 'designation',
       text:
@@ -598,7 +600,9 @@ export function assessImpact(
         ? 'Read the notice and the Board’s reason; check the habitat overlap.'
         : pressure === 'high'
           ? 'Check the surrounding cutting on the map; ask whether the area can take more.'
-          : sensitivity === 'medium' || pressure === 'medium'
+          : denseZone
+            ? `Look at how much of ${denseZone} is already under notices: the area is dense even where pressure reads typical.`
+            : sensitivity === 'medium' || pressure === 'medium'
             ? 'Worth a quick look at the notice.'
             : 'Nothing stands out in this screen.';
 

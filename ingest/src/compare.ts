@@ -7,7 +7,7 @@ import { centroid } from '@turf/turf';
 
 import { connect, migrate } from './db';
 import { readStands, storeStands } from './notices';
-import { loadPermit } from './permitFeature';
+import { loadPermit } from '../../src/services/permitLookup';
 import { scoreNotice } from './score';
 import { fetchRadiusFor } from '../../src/config/accumulatedImpact';
 
