@@ -2,7 +2,7 @@ import express from 'express';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
-import { centroid, booleanPointInPolygon, point } from '@turf/turf';
+import { area as turfArea, bbox as turfBbox, centroid, booleanPointInPolygon, point } from '@turf/turf';
 
 // ---- fetch shim: the app's relative /api/* URLs -> the public GeoServer (no proxy needed server-side)
 const GS = 'https://gsavalik.envir.ee/geoserver';
@@ -16,9 +16,9 @@ globalThis.fetch = ((u: any, o?: any) => {
 
 // ---- reuse the app's scoring code unchanged
 import { fetchPressureNear } from '../src/services/pressureLayers';
-import { computeAccumulatedImpact, assessImpact } from '../src/services/accumulatedImpact';
-import { fetchContext, readContext, findNestingCondition } from '../src/services/contextLayers';
-import { designationConcentration } from '../src/services/designationConcentration';
+import { findNestingCondition } from '../src/services/contextLayers';
+import { loadPermit } from '../src/services/permitLookup';
+import { fetchScreeningData, screenNotice } from '../src/services/screenNotice';
 import { DEFAULT_IMPACT_SETTINGS } from '../src/config/accumulatedImpact';
 import { platform } from './links';
 import { registerStoredTools, storedPool } from './stored';
@@ -36,45 +36,6 @@ async function wfs(path: string, params: Record<string, string>) {
   return (await r.json()) as any;
 }
 
-/** One notice by number, valid layer first then archive. Same fields the app maps. */
-async function loadPermit(id: string): Promise<any | null> {
-  const safe = id.replace(/[^0-9A-Za-z_-]/g, '');
-  for (const layer of ['metsaregister:teatis', 'metsaregister:teatis_arhiiv']) {
-    const j = await wfs('metsaregister', { typeNames: layer, count: '1', CQL_FILTER: `teatise_nr='${safe}'` });
-    const f = j.features?.[0];
-    if (f?.geometry) {
-      const p = f.properties ?? {};
-      const ms = (v: any) => { const t = Date.parse(String(v ?? '')); return Number.isFinite(t) ? t : undefined; };
-      return {
-        type: 'Feature', id: f.id, geometry: f.geometry,
-        properties: {
-          id: String(p.teatise_nr ?? safe), status: 'safe', type: String(p.too_kood ?? ''), workCode: p.too_kood || undefined,
-          area: p.pindala != null ? `${p.pindala} ha` : 'n/a', applicant: p.kinnistu_nimetus || p.metskond || 'Unknown',
-          decision: p.otsus ? String(p.otsus) : undefined,
-          reason: typeof p.otsuse_pohjendus === 'string' ? p.otsuse_pohjendus.trim() : undefined,
-          volumeM3: p.raiutav_maht != null ? Number(p.raiutav_maht) : undefined,
-          approvedAt: String(p.otsus_kinnitatud_kp ?? '').slice(0, 10), approvedAtMs: ms(p.otsus_kinnitatud_kp),
-          validUntil: String(p.kehtiv_kuni ?? '').slice(0, 10), validUntilMs: ms(p.kehtiv_kuni),
-          _layer: layer.split(':')[1],
-        },
-      };
-    }
-  }
-  return null;
-}
-
-async function zonesAround(lon: number, lat: number) {
-  const d = 0.06, bbox = `${lon - d * 1.8},${lat - d},${lon + d * 1.8},${lat + d},EPSG:4326`;
-  const feats: any[] = [];
-  await Promise.all(ZONE_LAYERS.map(async ([layerId, typeName]) => {
-    try {
-      const j = await wfs('eelis', { typeNames: typeName, bbox, count: '200' });
-      for (const f of j.features ?? []) feats.push({ ...f, properties: { name: String(f.properties.nimi ?? f.properties.name ?? layerId), layerId, category: '', source: '' } });
-    } catch { /* layer unavailable: skip, reported via gaps */ }
-  }));
-  return { type: 'FeatureCollection', features: feats.filter((f) => f.geometry && /Polygon/.test(f.geometry.type)) } as any;
-}
-
 // ---- tiny TTL cache (per process) so repeated questions about one permit are instant
 const cache = new Map<string, { t: number; v: any }>();
 async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
@@ -87,17 +48,14 @@ async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Prom
 
 async function assessPermit(id: string, radiusKm: number, windowYears: number) {
   return cached(`assess|${id}|${radiusKm}|${windowYears}`, 3600_000, async () => {
-    const focus = await loadPermit(id);
+    const focus = await cached(`permit|${id}`, 3600_000, () => loadPermit(id));
     if (!focus) return null;
     const [lon, lat] = centroid(focus).geometry.coordinates as [number, number];
     const settings = { ...DEFAULT_IMPACT_SETTINGS, radiusKm, windowYears };
-    const sig = new AbortController().signal;
-    const [pressure, context, zones] = await Promise.all([fetchPressureNear(lon, lat, radiusKm, sig), fetchContext(lon, lat, radiusKm, sig), zonesAround(lon, lat)]);
-    const impact = computeAccumulatedImpact(focus, pressure.items, settings);
-    const ctx = readContext(focus, context, radiusKm, focus.properties.reason);
-    const conc = designationConcentration(focus, zones, pressure.items, radiusKm);
-    const a = assessImpact(focus, impact, settings, pressure, null, false, ctx, conc);
-    return { focus, lon, lat, a, impact, pressure, ctx, conc };
+    // The same fetches and scoring as the stored scores (src/services/screenNotice.ts), with the map's box sizes.
+    const data = await fetchScreeningData(lon, lat, radiusKm, AbortSignal.timeout(60_000));
+    const sc = screenNotice(focus, data, settings);
+    return { focus, lon, lat, a: sc.assessment, impact: sc.impact, pressure: data.pressure, ctx: sc.ctx, conc: sc.conc, triage: sc.triage };
   });
 }
 
@@ -177,6 +135,69 @@ async function zonesInBox(b: Box) {
   }));
   return feats.filter((f) => f.geometry && /Polygon/.test(f.geometry.type));
 }
+// ---- designated areas by name ("Reiu hüvitusala", "Luitemaa"): OpenStreetMap does not know most of them
+const GENERIC_WORDS = /(?<![\p{L}\p{N}])(grouse|capercaillie|compensation|protected|nature|reserve|conservation|birds?|natura|2000|area|zone|site|landscape|park|bog|mire|forest|the|of|hüvitusala|looduskaitseala|kaitseala|maastikukaitseala|linnuala|loodusala|hoiuala|raba|soo|rahvuspark)(?![\p{L}\p{N}])/giu;
+type NamedArea = { name: string; kind: string; area_ha: number; box: Box; feature: any };
+async function findAreas(query: string): Promise<NamedArea[]> {
+  const core = query.replace(GENERIC_WORDS, ' ').replace(/[^\p{L}\p{N} -]/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (core.length < 3) return [];
+  return cached(`areas|${core.toLowerCase()}`, 24 * 3600_000, async () => {
+    const out: NamedArea[] = [];
+    await Promise.all(ZONE_LAYERS.map(async ([layerId, typeName]) => {
+      try {
+        const j = await wfs('eelis', { typeNames: typeName, count: '10', CQL_FILTER: `nimi ILIKE '%${core.replace(/'/g, "''")}%'` });
+        for (const f of j.features ?? []) {
+          if (!f.geometry || !/Polygon/.test(f.geometry.type)) continue;
+          const [w, s, e, n] = turfBbox(f);
+          out.push({ name: String(f.properties?.nimi ?? core), kind: LAYER_LABEL[layerId] ?? layerId, area_ha: Math.round(turfArea(f) / 10_000), box: { w, s, e, n }, feature: f });
+        }
+      } catch { /* layer unavailable: the others still answer */ }
+    }));
+    // a name that starts with the query first ("Reiu hüvitusala" before "Reiu-Raeküla hüvitusala"), then smaller areas
+    const q = core.toLowerCase();
+    const score = (a: NamedArea) => (a.name.toLowerCase().startsWith(q + ' ') ? 0 : a.name.toLowerCase().startsWith(q) ? 1 : 2);
+    return out.sort((a, b) => score(a) - score(b) || a.area_ha - b.area_ha);
+  });
+}
+/** Pick the area the user most likely means: the kind they named (e.g. "compensation") if any, else the best name match. */
+function pickArea(query: string, areas: NamedArea[]): NamedArea | undefined {
+  const lq = query.toLowerCase();
+  // keys are LAYER_LABEL values, so they match NamedArea.kind
+  const kindHint = Object.entries({ [LAYER_LABEL.compensation]: /compensation|grouse|hüvitusala/, [LAYER_LABEL.protected]: /protected|reserve|looduskaitseala|kaitseala/, [LAYER_LABEL.birds]: /bird|linnuala/, [LAYER_LABEL.natura]: /natura|loodusala/, [LAYER_LABEL.hoiuala]: /conservation|hoiuala/, [LAYER_LABEL.peatlands]: /\bbog\b|mire|raba|\bsoo\b/ }).find(([, re]) => re.test(lq))?.[0];
+  return (kindHint && areas.find((a) => a.kind === kindHint)) || areas[0];
+}
+const insideArea = (a: NamedArea, lat: number, lon: number) => { try { return booleanPointInPolygon(point([lon, lat]), a.feature); } catch { return false; } };
+/** Where to search: a designated area (by its boundary), a place (OpenStreetMap) or a point. Box capped at 25 km across. */
+async function resolveWhere(a: { area_name?: string; place_name?: string; lat?: number; lon?: number; radius_m: number }):
+  Promise<{ error: string } | { box?: Box; where: string; notes: string[]; area?: NamedArea }> {
+  let box: Box | undefined, where = '', area: NamedArea | undefined; const notes: string[] = [];
+  if (a.area_name) {
+    const areas = await findAreas(a.area_name);
+    area = pickArea(a.area_name, areas);
+    if (!area) return { error: `No designated area matching "${a.area_name}". Try find_protected_area with the main word of the name.` };
+    box = area.box; where = `${area.name} (${area.kind}, ${area.area_ha} ha), inside its boundary`;
+    const others = areas.filter((x) => x !== area).slice(0, 4).map((x) => `${x.name} (${x.kind})`);
+    if (others.length) notes.push(`Other areas with a similar name: ${others.join(' | ')}.`);
+  } else if (a.place_name) {
+    const pb = await placeBox(a.place_name);
+    if (!pb) return { error: `No place "${a.place_name}" found in Estonia. If it is a protected or compensation area, use area_name; otherwise give lat/lon.` };
+    box = pb.box; where = pb.name;
+    if (pb.alternatives.length) notes.push(`Place name is ambiguous. Used the first match; others: ${pb.alternatives.join(' | ')}. Use lat/lon to be sure.`);
+  } else if (a.lat != null && a.lon != null) { box = pointBox(a.lat, a.lon, a.radius_m); where = `${a.lat},${a.lon} r=${a.radius_m} m`; }
+  if (box) { // keep the query bounded
+    const cLat = (box.s + box.n) / 2, cLon = (box.w + box.e) / 2, hLat = Math.min((box.n - box.s) / 2, 0.113), hLon = Math.min((box.e - box.w) / 2, 0.113 / Math.cos((cLat * Math.PI) / 180));
+    if (hLat < (box.n - box.s) / 2 - 1e-9 || hLon < (box.e - box.w) / 2 - 1e-9) notes.push('Larger than 25 km: only the central part was searched. Use lat/lon for other parts.');
+    box = { w: cLon - hLon, e: cLon + hLon, s: cLat - hLat, n: cLat + hLat };
+  }
+  return { box, where, notes, area };
+}
+
+/** The look-first rank, shaped for answers. Same formula as the map's rank card and the stored scores. */
+const rankOut = (t: { rank: number; parts: { label: string; points: number; why: string }[]; notMeasured: string[] }) => ({
+  rank: +t.rank.toFixed(1), why: t.parts.map((p) => `${p.label} (+${p.points}): ${p.why}`), not_measured: t.notMeasured,
+  meaning: 'Order for a work list: higher = look first. Not a risk measure and not a finding that the notice is unlawful. Point values are untuned first guesses (calibrated on 4 known cases + 48 random notices).',
+});
+
 function spansNesting(approved: string, validUntil: string) {
   const a = Date.parse(approved), v = Date.parse(validUntil); if (!Number.isFinite(a) || !Number.isFinite(v)) return null;
   for (let y = new Date(a).getUTCFullYear(); y <= new Date(v).getUTCFullYear(); y++) if (a <= Date.UTC(y, 6, 15) && v >= Date.UTC(y, 3, 15)) return true;
@@ -224,7 +245,7 @@ function buildServer() {
   });
 
   s.registerTool('assess_permit', {
-    description: 'Cumulus screening of one felling notice: accumulated cutting pressure within a radius (tier + percentile vs national sample), sensitivity from nesting peace, water, roads and designated areas, facts, blind spots and a suggested next step. Deterministic; same scoring as the Cumulus map. Takes about 5-15 s.',
+    description: 'Cumulus screening of one felling notice: accumulated cutting pressure within a radius (tier + percentile vs national sample), sensitivity from nesting peace, water, roads and designated areas, facts, blind spots and a suggested next step. Deterministic; same scoring as the Cumulus map. Takes about 4 s the first time, instant when repeated within an hour.',
     inputSchema: { permit_id: z.string().regex(/^[0-9A-Za-z_-]{4,30}$/), radius_km: z.number().min(1).max(5).default(3), window_years: z.number().int().min(1).max(20).default(10) },
   }, async ({ permit_id, radius_km, window_years }) => {
     const r = await assessPermit(permit_id, radius_km, window_years);
@@ -235,8 +256,9 @@ function buildServer() {
       settings: { radius_km, window_years },
       pressure_tier: a.pressure, pressure_percentile: a.pressurePercentile, pressure_score: Math.round(r.impact.score), basis: a.pressureBasis,
       sensitivity: a.sensitivity, sensitivity_reasons: a.sensitivityReasons,
+      look_first_rank: rankOut(r.triage),
       facts: a.facts.map((f) => f.text), gaps: a.gaps, suggested_action: a.action, days_left_to_dispute: a.daysLeftToDispute,
-      load_problems: { failed: r.pressure.failed, truncated: r.pressure.truncated },
+      load_problems: { failed: r.pressure.failed, truncated: r.pressure.truncated, not_measured: r.triage.notMeasured },
       note: 'Satellite tree-cover check is not included in this MCP build (notice-record basis only). Not legal advice.', licence: LICENCE,
     });
   });
@@ -256,12 +278,25 @@ function buildServer() {
     return text({ total_matching: rows.length, shown: Math.min(rows.length, limit), rows: rows.slice(0, limit), load_problems: p.failed, licence: LICENCE });
   });
 
+  s.registerTool('find_protected_area', {
+    description: 'Find Estonian designated areas by name: compensation areas (hüvitusala), protected areas, bird areas, Natura 2000 sites, conservation zones and peatlands (EELIS). OpenStreetMap does not know most of these, so use this when the user names one ("Reiu compensation area", "Luitemaa"). Pass the name you get as area_name to search_notices_by_criteria or scan_recent_notices to search inside the area itself.',
+    inputSchema: { name: z.string().min(3).max(120) },
+  }, async ({ name }) => {
+    const areas = await findAreas(name);
+    if (!areas.length) return text(`No designated area matching "${name}". Try the main word of the name, e.g. "Reiu" or "Luitemaa".`);
+    return text({
+      matches: areas.slice(0, 10).map((x) => { const [lon, lat] = centroid(x.feature).geometry.coordinates; return { name: x.name, kind: x.kind, area_ha: x.area_ha, centre: { lat: +lat.toFixed(5), lon: +lon.toFixed(5) }, map: osm(lat, lon) }; }),
+      best_guess: pickArea(name, areas)?.name, licence: LICENCE,
+    });
+  });
+
   s.registerTool('search_notices_by_criteria', {
-    description: 'Find felling notices (valid and archived) by place, location, approval date, felling type and area. Use it to turn a news story or court document ("Ikla, November 2020", "95 ha thinning near Haanja") into candidate notice numbers, which the user must then check against the source. Give a place_name OR lat/lon with radius_m, plus at least a date range or a felling type. Felling types: LR clear-felling, HR thinning, AR shelterwood, UR renewal. Returns one row per notice, grouped from stands, largest first. Candidates only: nothing here proves a notice is the one in the story.',
+    description: 'Find felling notices (valid and archived) by place, designated area, location, approval date, felling type and area. Use it to turn a news story or court document ("Ikla, November 2020", "clear-felling in the Reiu compensation area, January 2024") into candidate notice numbers, which the user must then check against the source. Give area_name (a protected/compensation/bird area, searched inside its boundary) OR place_name (village, parish) OR lat/lon with radius_m, plus at least a date range or a felling type. Felling types: LR clear-felling, HR thinning, AR shelterwood, UR renewal. Returns one row per notice, grouped from stands, largest first. Candidates only: nothing here proves a notice is the one in the story.',
     inputSchema: {
-      place_name: z.string().min(2).max(120).optional().describe('Village, parish or protected-area name; resolved with OpenStreetMap, box capped at 25 km across'),
+      area_name: z.string().min(3).max(120).optional().describe('Designated area (compensation, protected, bird, Natura 2000 area); only notices inside its boundary'),
+      place_name: z.string().min(2).max(120).optional().describe('Village or parish; resolved with OpenStreetMap, box capped at 25 km across'),
       lat: z.number().min(57.4).max(59.8).optional(), lon: z.number().min(21.7).max(28.3).optional(),
-      radius_m: z.number().min(100).max(10000).default(1000).describe('Used with lat/lon'),
+      radius_m: z.number().min(100).max(12000).default(1000).describe('Used with lat/lon'),
       date_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Approval date from, YYYY-MM-DD'),
       date_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Approval date to, YYYY-MM-DD'),
       felling_types: z.array(z.string().max(4)).max(6).optional(),
@@ -271,22 +306,15 @@ function buildServer() {
       limit: z.number().int().min(1).max(100).default(30),
     },
   }, async (a) => {
-    let box: Box | undefined, where = ''; const notes: string[] = [];
-    if (a.place_name) {
-      const pb = await placeBox(a.place_name);
-      if (!pb) return text(`No place "${a.place_name}" found in Estonia. Try a more specific name or give lat/lon.`);
-      box = pb.box; where = pb.name; if (pb.alternatives.length) notes.push(`Place name is ambiguous. Used the first match; others: ${pb.alternatives.join(' | ')}. Use lat/lon to be sure.`);
-    } else if (a.lat != null && a.lon != null) { box = pointBox(a.lat, a.lon, a.radius_m); where = `${a.lat},${a.lon} r=${a.radius_m} m`; }
+    const w = await resolveWhere(a);
+    if ('error' in w) return text(w.error);
+    const { box, where, notes, area } = w;
     if (!box && !a.date_from && !a.date_to) return text('Too broad. Give a place or coordinates, or at least a date range.');
     if (!box && !a.felling_types?.length && !(a.date_from && a.date_to)) return text('Without a place, give both date_from and date_to or a felling type.');
-    if (box) { // keep the query bounded
-      const cLat = (box.s + box.n) / 2, cLon = (box.w + box.e) / 2, hLat = Math.min((box.n - box.s) / 2, 0.113), hLon = Math.min((box.e - box.w) / 2, 0.113 / Math.cos((cLat * Math.PI) / 180));
-      if (hLat < (box.n - box.s) / 2 - 1e-9 || hLon < (box.e - box.w) / 2 - 1e-9) notes.push('Place is larger than 25 km: the search covers only the central part. Use lat/lon for other parts.');
-      box = { w: cLon - hLon, e: cLon + hLon, s: cLat - hLat, n: cLat + hLat };
-    }
     const key = JSON.stringify([box, a.date_from, a.date_to, a.felling_types, a.min_area_ha, a.max_area_ha, a.include_archive]);
     const r = await cached(`search|${key}`, 1800_000, () => searchNotices({ box, start: a.date_from, end: a.date_to, types: a.felling_types, minHa: a.min_area_ha, maxHa: a.max_area_ha, includeArchive: a.include_archive, maxRows: 2000 }));
-    const sorted = [...r.out].sort((x, y) => a.sort === 'date' ? y.approved.localeCompare(x.approved) : y.area_ha - x.area_ha);
+    const kept = area ? r.out.filter((x) => insideArea(area, x.centre.lat, x.centre.lon)) : r.out;
+    const sorted = [...kept].sort((x, y) => a.sort === 'date' ? y.approved.localeCompare(x.approved) : y.area_ha - x.area_ha);
     return text({
       searched: { where, box, date_from: a.date_from, date_to: a.date_to, felling_types: a.felling_types },
       notices_found: sorted.length, shown: Math.min(sorted.length, a.limit),
@@ -297,9 +325,10 @@ function buildServer() {
   });
 
   s.registerTool('scan_recent_notices', {
-    description: 'Proactive screening: find newly approved felling notices in an area that deserve a human look, ranked. Stage 1 (fast) takes every notice approved in the last N days inside a place or radius, marks those inside protected, Natura, bird, old-forest or compensation areas, and ranks by that plus clear-felling and size. Stage 2 runs the full Cumulus assessment (accumulated pressure, sensitivity, nesting, water, roads, decision text) on the top few. Returns a short ranked list with reasons and the days left to dispute. Screening only: a high rank means "look at this first", never "this permit is unlawful". Takes about 10-60 s.',
+    description: 'Proactive screening: find newly approved felling notices in an area that deserve a human look, ranked. Stage 1 (fast) takes every notice approved in the last N days inside a designated area, place or radius, marks those inside protected, Natura, bird, old-forest or compensation areas, and ranks by that plus clear-felling and size. Stage 2 runs the full Cumulus assessment on the top few and adds the look-first rank (the same rank as the map\'s rank card). Returns a short ranked list with reasons and the days left to dispute. Screening only: a high rank means "look at this first", never "this permit is unlawful". Takes about 3-20 s.',
     inputSchema: {
-      place_name: z.string().min(2).max(120).optional(),
+      area_name: z.string().min(3).max(120).optional().describe('Designated area (compensation, protected, bird, Natura 2000 area); only notices inside its boundary'),
+      place_name: z.string().min(2).max(120).optional().describe('Village or parish (a rural parish gives more notices than a town)'),
       lat: z.number().min(57.4).max(59.8).optional(), lon: z.number().min(21.7).max(28.3).optional(),
       radius_m: z.number().min(500).max(12000).default(8000),
       days: z.number().int().min(1).max(180).default(30).describe('Notices approved in the last N days'),
@@ -307,13 +336,10 @@ function buildServer() {
       felling_types: z.array(z.string().max(4)).max(6).optional(),
     },
   }, async (a) => {
-    let box: Box | undefined, where = ''; const notes: string[] = [];
-    if (a.place_name) { const pb = await placeBox(a.place_name); if (!pb) return text(`No place "${a.place_name}" found.`); box = pb.box; where = pb.name; if (pb.alternatives.length) notes.push(`Place name is ambiguous; used the first match. Others: ${pb.alternatives.join(' | ')}.`); }
-    else if (a.lat != null && a.lon != null) { box = pointBox(a.lat, a.lon, a.radius_m); where = `${a.lat},${a.lon} r=${a.radius_m} m`; }
-    else return text('Give a place_name or lat/lon so the scan has an area.');
-    const cLat = (box.s + box.n) / 2, cLon = (box.w + box.e) / 2, hLat = Math.min((box.n - box.s) / 2, 0.113), hLon = Math.min((box.e - box.w) / 2, 0.113 / Math.cos((cLat * Math.PI) / 180));
-    if (hLat < (box.n - box.s) / 2 - 1e-9) notes.push('Area larger than 25 km: scanned only the central part.');
-    box = { w: cLon - hLon, e: cLon + hLon, s: cLat - hLat, n: cLat + hLat };
+    const w = await resolveWhere(a);
+    if ('error' in w) return text(w.error);
+    const { box, where, notes, area } = w;
+    if (!box) return text('Give an area_name, place_name or lat/lon so the scan has an area.');
     const end = new Date(), start = new Date(end.getTime() - a.days * 86400_000);
     const iso = (d: Date) => d.toISOString().slice(0, 10);
     const [found, zones] = await Promise.all([
@@ -321,7 +347,7 @@ function buildServer() {
       cached(`zbox|${JSON.stringify(box)}`, 3600_000, () => zonesInBox(box!)),
     ]);
     // stage 1: cheap flags
-    const ranked = found.out.map((n) => {
+    const ranked = (area ? found.out.filter((n) => insideArea(area, n.centre.lat, n.centre.lon)) : found.out).map((n) => {
       const pt = point([n.centre.lon, n.centre.lat]);
       const inside = new Map<string, string>();
       for (const z of zones) if (!inside.has(z.properties.layerId) && booleanPointInPolygon(pt, z)) inside.set(z.properties.layerId, z.properties.name);
@@ -333,14 +359,18 @@ function buildServer() {
     // stage 2: full assessment of the top few, 3 at a time
     const top = ranked.slice(0, a.deep_assess); const deep = new Map<string, any>();
     for (let i = 0; i < top.length; i += 3) await Promise.all(top.slice(i, i + 3).map(async (n) => {
-      try { const r = await assessPermit(n.id, 3, 10); if (r) deep.set(n.id, { decision_text: (() => { const c = findNestingCondition(r.focus.properties.reason); return c ? `${c.kind}: ${c.text.slice(0, 160)}` : 'no nesting-season condition found in the decision text'; })(), spans_nesting_season: spansNesting(n.approved, n.valid_until), pressure_tier: r.a.pressure, pressure_percentile: r.a.pressurePercentile, sensitivity: r.a.sensitivity, why: r.a.sensitivityReasons.slice(0, 3), suggested_action: r.a.action, gaps: r.a.gaps.slice(0, 3) }); } catch { deep.set(n.id, { error: 'assessment failed' }); }
+      try { const r = await assessPermit(n.id, 3, 10); if (r) deep.set(n.id, { decision_text: (() => { const c = findNestingCondition(r.focus.properties.reason ?? ''); return c ? `${c.kind}: ${c.text.slice(0, 160)}` : 'no nesting-season condition found in the decision text'; })(), spans_nesting_season: spansNesting(n.approved, n.valid_until), pressure_tier: r.a.pressure, pressure_percentile: r.a.pressurePercentile, sensitivity: r.a.sensitivity, why: r.a.sensitivityReasons.slice(0, 3), look_first_rank: rankOut(r.triage), suggested_action: r.a.action, gaps: r.a.gaps.slice(0, 3) }); } catch { deep.set(n.id, { error: 'assessment failed' }); }
     }));
     const withFlags = ranked.filter((n) => n.inside.length).length;
+    // fully assessed notices first, by the look-first rank (the map's rank); the rest keep the quick stage-1 order
+    const lookFirst = (id: string) => deep.get(id)?.look_first_rank?.rank ?? -1;
+    // ties: a notice still open to dispute before one whose (assumed) window has closed
+    const ordered = [...ranked.slice(0, top.length)].sort((x, y) => lookFirst(y.id) - lookFirst(x.id) || y.days_left_to_dispute - x.days_left_to_dispute).concat(ranked.slice(top.length));
     return text({
       scanned: { where, days: a.days, from: iso(start), to: iso(end), box },
       notices_in_window: ranked.length, inside_designated_areas: withFlags, zone_polygons_used: zones.length,
-      ranked: ranked.slice(0, 15).map((n) => ({ id: n.id, approved: n.approved, types: n.types, area_ha: n.area_ha, stands: n.stands, owner: n.owner, inside: n.inside, rank_score: n.score, days_left_to_dispute: n.days_left_to_dispute, map: osm(n.centre.lat, n.centre.lon), open_in_platform: platform(n.id), full_assessment: deep.get(n.id) ?? null })),
-      how_ranked: 'Stage 1 score = 3 per designated-area overlap + 2 for clear-felling + 2 for bird area or old-forest overlap + size (max 2). It is a triage order, not a risk measure.',
+      ranked: ordered.slice(0, 15).map((n) => ({ id: n.id, approved: n.approved, types: n.types, area_ha: n.area_ha, stands: n.stands, owner: n.owner, inside: n.inside, quick_score: n.score, days_left_to_dispute: n.days_left_to_dispute, map: osm(n.centre.lat, n.centre.lon), open_in_platform: platform(n.id), full_assessment: deep.get(n.id) ?? null })),
+      how_ranked: `Stage 1 quick_score = 3 per designated-area overlap + 2 for clear-felling + 2 for bird area or old-forest overlap + size (max 2); the top ${top.length} then get the full assessment and are listed by look_first_rank, the same rank as the map's rank card. Both are a work-list order, not a risk measure.`,
       warnings: [...notes, found.truncated ? 'Notice cap hit: narrow the area or days.' : null, found.failed.length ? `Layer failed: ${found.failed.join(', ')}` : null, 'Dispute window assumed 30 days from approval: check the real deadline in the decision.'].filter(Boolean),
       read_blind_spots_resource: 'forestry://meta/blind-spots', licence: LICENCE,
     });

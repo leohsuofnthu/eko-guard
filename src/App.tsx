@@ -137,7 +137,7 @@ export default function App() {
     if (filtered.permits.features.some((f) => f.properties.id === linkedPermit.properties.id)) return filtered.permits;
     return { ...filtered.permits, features: [...filtered.permits.features, linkedPermit] };
   }, [filtered, linkedPermit]);
-  const analysis = useFocusAnalysis(focusedFeature, impactSettings, filtered?.protectedZones);
+  const analysis = useFocusAnalysis(focusedFeature, impactSettings, filtered?.protectedZones, activeLayers);
   const showPermitPanel = mapMode === 'detail' && focusedFeature != null;
 
   const enterDetailOnPermit = (permitId: string) => {

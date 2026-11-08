@@ -8,10 +8,10 @@ import { designationConcentration } from '../services/designationConcentration';
 import { applyNoticeTreeWeights, assessImpact, computeAccumulatedImpact } from '../services/accumulatedImpact';
 import { useContextLayers, useContextReading, useDecisionText } from '../services/contextLayers';
 import { usePressureNearby } from '../services/pressureLayers';
-import { fetchProtectedZonesAround } from '../services/spatialEngine';
+import { fetchProtectedZonesAround, withHabitatOverlap } from '../services/spatialEngine';
 import { computeTriage, insideZoneLabels, isMissingNestingCondition } from '../services/triageRank';
 import { useTreeCover } from '../services/treeCover';
-import type { PermitFeature, ProtectedZoneCollection, ProtectedZoneFeature } from '../types';
+import type { HabitatLayerId, PermitFeature, ProtectedZoneCollection, ProtectedZoneFeature } from '../types';
 
 /**
  * Everything the map and the side panel need to know about the selected permit, loaded once:
@@ -22,6 +22,8 @@ export function useFocusAnalysis(
   settings: ImpactSettings,
   /** Designated areas on the map (protected, Natura, compensation ...), for the concentration line. */
   zones?: ProtectedZoneCollection | null,
+  /** The protected-area layers switched on; a notice opened from a link is checked against these. */
+  activeLayers?: readonly HabitatLayerId[],
 ) {
   const [lon, lat] = useMemo<[number, number]>(
     () => (focus ? (centroid(focus).geometry.coordinates as [number, number]) : [0, 0]),
@@ -79,8 +81,14 @@ export function useFocusAnalysis(
       Object.keys(ready.notices).length > 0;
     const items = weighted ? applyNoticeTreeWeights(pressure.data.items, ready.notices, ready.meta.scene.date) : pressure.data.items;
     const impact = computeAccumulatedImpact(focus, items, settings);
-    return assessImpact(focus, impact, settings, pressure.data, ready?.meta ?? null, weighted, contextReading, designations);
-  }, [focus, pressure, settings, tree.state, contextReading, designations]);
+    // A notice opened from a link was loaded on its own, so check it against the protected areas around it here
+    // (the same step the MCP and the stored scores take in screenNotice), limited to the layers switched on.
+    const active = activeLayers ? new Set(activeLayers) : null;
+    const checked = aroundReady
+      ? withHabitatOverlap(focus, around.zones.filter((z) => !active || active.has(z.properties.layerId)))
+      : focus;
+    return assessImpact(checked, impact, settings, pressure.data, ready?.meta ?? null, weighted, contextReading, designations);
+  }, [focus, pressure, settings, tree.state, contextReading, designations, aroundReady, around, activeLayers]);
 
   // The same rank the stored scores and the MCP list use, with its parts, so the map can say why a notice ranks high.
   const triage = useMemo(() => {

@@ -3,23 +3,17 @@ import './shim'; // must come first: app services call relative /api URLs
 import { centroid } from '@turf/turf';
 
 import { DEFAULT_IMPACT_SETTINGS, FELLING_WEIGHT, UNKNOWN_FELLING_WEIGHT, fetchRadiusFor } from '../../src/config/accumulatedImpact';
-import { assessImpact, computeAccumulatedImpact, crossesNestingPeak } from '../../src/services/accumulatedImpact';
-import { fetchContext, readContext } from '../../src/services/contextLayers';
-import { designationConcentration } from '../../src/services/designationConcentration';
-import { fetchPressureNear, type PressureItem } from '../../src/services/pressureLayers';
-import { fetchProtectedZonesAround } from '../../src/services/spatialEngine';
+import { crossesNestingPeak } from '../../src/services/accumulatedImpact';
+import { loadPermit } from '../../src/services/permitLookup';
+import { type PressureItem } from '../../src/services/pressureLayers';
+import { fetchScreeningData, screenNotice } from '../../src/services/screenNotice';
+import { concentrationPoints } from '../../src/services/triageRank';
 import type { Db } from './db';
-import { loadPermit } from './permitFeature';
-import { computeTriage, concentrationPoints, insideZoneLabels, isMissingNestingCondition } from '../../src/services/triageRank';
-import { wfs } from './wfs';
 
 /** Bump when a scoring rule changes: every notice is then scored again by the next run. */
-export const SCORE_VERSION = 'v3';
+export const SCORE_VERSION = 'v4'; // v4: shared screenNotice; suggested action names a dense designated area
 export const RADIUS_KM = 3;
 export const WINDOW_YEARS = 10;
-
-/** Designated areas around a point, from the app's own code (one fetch per 0.1 degree cell, shared by the notices in it). */
-const zonesNear = (lon: number, lat: number) => fetchProtectedZonesAround(lon, lat) as Promise<{ zones: any[]; failed: string[] }>;
 
 /**
  * Neighbouring notices from our own copy, shaped like the live ones. The live code counts a notice once, by its
@@ -60,25 +54,19 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
   const settings = { ...DEFAULT_IMPACT_SETTINGS, radiusKm: RADIUS_KM, windowYears: WINDOW_YEARS };
   const boxKm = fetchRadiusFor(RADIUS_KM);
   const sig = AbortSignal.timeout(90_000);
-  const [pressure, context, zonesRead, near] = await Promise.all([
-    fetchPressureNear(lon, lat, boxKm, sig, opts.live ? [] : ['permit']), fetchContext(lon, lat, RADIUS_KM, sig), zonesNear(lon, lat), opts.live ? Promise.resolve([] as PressureItem[]) : dbNoticeItems(db, lon, lat, boxKm, id),
+  // Same fetches and scoring as the MCP (src/services/screenNotice.ts); only the neighbouring notices come from our copy.
+  const [data, near] = await Promise.all([
+    fetchScreeningData(lon, lat, RADIUS_KM, sig, opts.live ? [] : ['permit']),
+    opts.live ? Promise.resolve([] as PressureItem[]) : dbNoticeItems(db, lon, lat, boxKm, id),
   ]);
-  if (zonesRead.failed.length >= 7) throw new Error('designated areas could not be read'); // not a quiet "nothing found"
-  const zones = zonesRead.zones;
-  const items = [...pressure.items, ...near];
-  const impact = computeAccumulatedImpact(focus, items, settings);
-  const ctx = readContext(focus, context, RADIUS_KM, focus.properties.reason);
-  const asOf = Number(focus.properties.approvedAtMs) || Date.now(); // a fresh notice: now; an old one: replayed as of its approval
-  const conc = designationConcentration(focus, { type: 'FeatureCollection', features: zones } as any, items, boxKm, asOf);
-  const a = assessImpact(focus, impact, settings, { failed: pressure.failed, truncated: pressure.truncated }, null, false, ctx, conc);
+  if (data.zones.failed.length >= 7) throw new Error('designated areas could not be read'); // not a quiet "nothing found"
+  const { pressure, context } = data, zonesRead = data.zones;
+  const s = screenNotice(focus, data, settings, near);
+  const { items, impact, ctx, conc, assessment: a, missingCondition, clearFelling, triage } = s;
 
-  const insideList = insideZoneLabels(focus, zones);
-  const missingCondition = isMissingNestingCondition(focus, ctx);
   const cond = ctx.decision.condition;
   const spans = crossesNestingPeak(focus.properties.approvedAtMs, focus.properties.validUntilMs);
-  const clearFelling = /LR/.test(String(focus.properties.workCode ?? ''));
-  const triage = computeTriage({ sensitivity: a.sensitivity, pressure: a.pressure, insideZones: insideList, missingCondition, clearFelling, concentration: conc.zones, oldStands: ctx.oldStands, seashore: ctx.seashore });
-  const rank = triage.rank, concentration = concentrationPoints(conc.zones), inside = insideList;
+  const rank = triage.rank, concentration = concentrationPoints(conc.zones), inside = s.inside;
   const detail = {
     concentration: conc.zones, concentration_points: concentration, concentration_not_measured: conc.tooLarge,
     old_stands: ctx.oldStands ?? null, near_shore_zones: ctx.seashore?.zones ?? null, extra_signals_read: !!(ctx.oldStands && ctx.seashore),

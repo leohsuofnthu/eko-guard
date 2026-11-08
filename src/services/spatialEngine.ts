@@ -608,6 +608,15 @@ export function annotatePermitsWithConflicts(
   });
 }
 
+/**
+ * The overlap check for one notice that was loaded on its own (a deep link, the MCP, the stored scores), so it was not
+ * annotated with the region list. A notice already marked as a conflict is returned unchanged.
+ */
+export function withHabitatOverlap(permit: PermitFeature, habitats: ProtectedZoneFeature[]): PermitFeature {
+  if (permit.properties.status === 'conflict' || !habitats.length) return permit;
+  return annotatePermitsWithConflicts([permit], habitats)[0];
+}
+
 export function filterHabitatsByLayers(
   zones: ProtectedZoneCollection,
   activeLayers: HabitatLayerId[],

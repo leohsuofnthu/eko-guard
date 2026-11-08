@@ -10,7 +10,7 @@ const check = (ok: boolean, what: string) => { console.log(`${ok ? 'PASS' : 'FAI
   const c = new Client({ name: 'cumulus-smoke', version: '0.0.1' });
   await c.connect(new StreamableHTTPClientTransport(new URL(url)));
   const tools = (await c.listTools()).tools.map((t) => t.name).sort();
-  for (const t of ['assess_permit', 'geocode_place', 'get_permit', 'permits_near', 'scan_recent_notices', 'search_notices_by_criteria'])
+  for (const t of ['assess_permit', 'find_protected_area', 'geocode_place', 'get_permit', 'permits_near', 'scan_recent_notices', 'search_notices_by_criteria'])
     check(tools.includes(t), `tool ${t} is listed`);
   const res = await c.listResources();
   check(res.resources.some((r) => r.uri === 'forestry://meta/blind-spots'), 'blind-spots resource is listed');
@@ -26,6 +26,19 @@ const check = (ok: boolean, what: string) => { console.log(`${ok ? 'PASS' : 'FAI
   check(j.rows.every((x: any) => /\/\?permit=\d+$/.test(x.open_in_platform)), 'every search result links to the platform');
   const gp: any = await c.callTool({ name: 'get_permit', arguments: { permit_id: '50000678441' } });
   check(/\/\?permit=50000678441$/.test(JSON.parse(gp.content[0].text).open_in_platform), 'get_permit links to the platform');
+
+  // Designated areas by name: OpenStreetMap does not know "Reiu compensation area", the EELIS lookup does
+  const ar: any = await c.callTool({ name: 'search_notices_by_criteria', arguments: { area_name: 'Reiu compensation area', date_from: '2024-01-01', date_to: '2024-01-31' } });
+  const aj = JSON.parse(ar.content[0].text);
+  check(/Reiu hüvitusala/.test(aj.searched.where), 'area_name resolves to the Reiu compensation area');
+  const aIds = new Set<string>(aj.rows.map((x: any) => x.id));
+  check(['50000678409', '50000678441', '50000678417'].every((id) => aIds.has(id)), 'search inside the area finds the known Reiu notices');
+
+  // Same look-first rank as the map's rank card, with its reasons
+  const as: any = await c.callTool({ name: 'assess_permit', arguments: { permit_id: '50000678441' } });
+  const asj = JSON.parse(as.content[0].text);
+  check(asj.look_first_rank?.rank > 0 && asj.look_first_rank.why.some((w: string) => /Reiu hüvitusala/.test(w)), 'assess_permit returns the look-first rank and names the compensation area');
+  check(/Reiu hüvitusala/.test(asj.suggested_action), 'suggested action points at the dense compensation area');
 
   const bad: any = await c.callTool({ name: 'search_notices_by_criteria', arguments: {} });
   check(/Too broad|Give a place/.test(bad.content[0].text), 'search with no filters is refused politely');

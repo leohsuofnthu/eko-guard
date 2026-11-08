@@ -498,10 +498,12 @@ export function assessImpact(
     }
   }
 
+  let denseZone: string | null = null; // the first designated area with dense approvals, for the suggested action
   for (const d of designations?.zones ?? []) {
     if (d.share2018 < 0.01) continue; // nothing to report: a 0% line would only add noise
     const pct = (x: number) => Math.round(x * 100);
     const dense = d.share2018 >= DENSE_SHARE_SINCE_2018 || d.share6m >= DENSE_SHARE_LAST_6_MONTHS;
+    if (dense && !denseZone) denseZone = d.name;
     facts.push({
       source: 'designation',
       text:
@@ -591,7 +593,7 @@ export function assessImpact(
   ];
 
   const daysLeftToDispute = buildTimeline(focus.properties).daysLeftToDispute;
-  const action =
+  const baseAction =
     sensitivity === 'high' && pressure !== 'low'
       ? 'Priority: read the notice and the Board’s reason, then check the site.'
       : sensitivity === 'high'
@@ -600,7 +602,11 @@ export function assessImpact(
           ? 'Check the surrounding cutting on the map; ask whether the area can take more.'
           : sensitivity === 'medium' || pressure === 'medium'
             ? 'Worth a quick look at the notice.'
-            : 'Nothing stands out in this screen.';
+            : null;
+  // A designated area already dense with notices is said in every case, so it is not lost behind a stronger action.
+  const action = denseZone
+    ? `${baseAction ?? 'Look at the notices around it.'} ${denseZone} is already dense with notices, even where pressure reads typical.`
+    : (baseAction ?? 'Nothing stands out in this screen.');
 
   return {
     impact,

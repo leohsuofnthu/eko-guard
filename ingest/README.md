@@ -1,5 +1,9 @@
 # Cumulus ingest: the national pipeline
 
+**In one line:** copy every notice into Postgres, score them, and let Claude (through `../mcp`) ask "which notices in this county deserve a look first?".
+
+Steps, in order: **1** create a Postgres database, **2** `migrate`, **3** `regions`, **4** `backfill`, **5** `score`, **6** give the MCP the `DATABASE_URL`, **7** run `nightly` every night. Commands are below.
+
 Copies every Estonian forest felling notice into Postgres, tags each with its settlement, municipality
 and county, and keeps the copy current. Questions and scoring then read the copy, not the public map
 server: about 8,000 notices were approved nationwide in the 30 days to 7 Nov 2026 (about 270 a day),
@@ -8,8 +12,14 @@ too many to assess live.
 Public data only (Metsaregister and EHAK boundaries through the public GeoServer). Plain Postgres, no
 extensions, so any managed host works (Supabase, Neon, Fly Postgres).
 
+**No database yet?** `npm run localdb` (in `ingest/`, after `npm ci`) starts a Postgres on your own computer, with
+the data kept in `~/.cumulus-pg`. Leave that window open and set `DATABASE_URL` to the address it prints. It is for
+trying things locally; use a managed Postgres for anything other people use. The full history from 2016 is about
+1-1.5 GB and takes a few hours to load (several `backfill --from A --to B` runs over different years can go side by
+side; loading a month twice changes nothing).
+
 ```
-cd ingest && npm install && npm run build
+cd ingest && npm ci && npm run build      # run `npm ci` in the repo root first: scoring reuses the map's code
 export DATABASE_URL=postgres://user:pass@host:5432/dbname
 node dist/cli.cjs migrate                        # create tables (safe to repeat)
 node dist/cli.cjs regions                        # boundaries, about 12 s; refresh monthly
@@ -20,11 +30,15 @@ node dist/cli.cjs score --county 0068 --limit 200  # score notices that have no 
 node dist/cli.cjs top --county 0068 --days 7       # the triage list: highest rank first
 ```
 
-`score` runs the same assessment as the map (`assessImpact`), but reads the neighbouring notices from our
-copy instead of the public server (one fetch fewer, no 5-15 s wait). Other pressure sources and the
-ecological context are still fetched live. Each result is stored with its version (`v1`), facts, gaps,
-a percentile among the notices of its own county, and a triage rank. The rank orders a work list; it is not
+`score` runs the same assessment as the map and the MCP (`src/services/screenNotice.ts`), but reads the neighbouring notices from our
+copy instead of the public server (one fetch fewer, about 1 s saved per notice). Other pressure sources and the
+ecological context are still fetched live. Each result is stored with its version (`v4`), facts, gaps,
+a percentile among the notices of its own county, and a triage rank (the same formula as the map's look-first rank card, `src/services/triageRank.ts`). The rank orders a work list; it is not
 a measure of risk. Failed notices are retried after an hour.
+
+Check the rank against known cases: `npm run calibrate` scores the contested notices in `cases/contested.json`
+and a seeded random sample, and prints where the known cases fall (`--controls N`, `--cases file`). Four known cases is
+far too few to tune on; the aim is about 30, each with a source.
 
 Check against the live path: `npm run compare -- <notice> [<notice> ...]` loads a notice's whole
 neighbourhood into a throwaway Postgres and scores it both ways. On three notices tiers and sensitivity
