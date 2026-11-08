@@ -25,6 +25,8 @@ Cumulus has three parts that work together. **Find with the MCP, look with the m
 | Ask Claude about notices | `mcp/README.md`: run it locally for free, or deploy it |
 | Open one notice directly | `/?permit=<notice number>`, for example `/?permit=50000436647`. Archived and old notices work too |
 | Rank a whole county | Build the national copy (`ingest/README.md`), then ask Claude for `rank_notices` |
+| See how it fits together | `docs/architecture.md`: C4 diagrams (context, containers, scoring core) and the main flow |
+| Show it to someone | `docs/demo.md`: a tested demo script with the questions to ask and what comes back |
 | Work on the code | `CLAUDE.md` has the commands and the rules |
 
 Quick start for the map:
@@ -32,7 +34,7 @@ Quick start for the map:
 ```bash
 npm ci
 npm run dev      # http://127.0.0.1:5173
-npm test         # 33 unit tests
+npm test         # 38 unit tests
 npm run build    # type-check and build
 ```
 
@@ -90,7 +92,7 @@ One number, with its reasons listed, so you can see why a notice came up near th
 | Old pine or spruce stands (100+ years; 150+ adds 1) | up to 3 |
 | Sea-shore building-ban or water-protection zone within 500 m | 1.5 |
 
-The formula lives in `src/services/triageRank.ts` and is shared by the map and the stored scores. First check: 4 known contested notices against 48 random ones. At rank 6 or more, 3 of 4 known cases were flagged and about 38% of random notices were. That is a small sample, not an error rate.
+The formula lives in `src/services/triageRank.ts` and is shared by the map, the MCP (`assess_permit`, `scan_recent_notices`) and the stored scores; the MCP and the stored scores reach it through one shared screen, `src/services/screenNotice.ts`. First check: 4 known contested notices against 48 random ones. At rank 6 or more, 3 of 4 known cases were flagged and about 38% of random notices were. That is a small sample, not an error rate.
 
 ### Sensitivity rules (not a score)
 
@@ -216,11 +218,14 @@ The satellite and base-map layers are separate: swapping the base imagery does n
 
 ## Architecture
 
+Diagrams and design choices: [`docs/architecture.md`](docs/architecture.md). The folder map:
+
 ```
 src/                      React + TypeScript + Tailwind v4 + Leaflet, static build
   App.tsx                 state, region and window, the selected permit
   hooks/useFocusAnalysis  everything about the selected permit (records, satellite, assessment), shared by map and panel
-  services/               accumulatedImpact (scoring), triageRank (look-first rank), contextLayers, pressureLayers (WFS),
+  services/               screenNotice (one notice screen, used by MCP and ingest), permitLookup, accumulatedImpact (scoring),
+                          triageRank (look-first rank), contextLayers, pressureLayers (WFS),
                           treeCover (job client), triage (queue),
                           spatialEngine, riskScorecard, heatClusters
   components/alerts       the queue and the permit panel
@@ -269,7 +274,7 @@ A first request after the machine stops takes a few seconds longer. If an analys
 ```bash
 npm ci
 npm run dev        # http://127.0.0.1:5173
-npm test           # 33 unit tests (vitest): scoring rules, layer readings, rank
+npm test           # 38 unit tests (vitest): scoring rules, layer readings, rank, the shared notice screen
 npm run build      # type-check and build
 npm run lint       # oxlint
 ```

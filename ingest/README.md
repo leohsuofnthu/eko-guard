@@ -24,9 +24,9 @@ node dist/cli.cjs score --county 0068 --limit 200  # score notices that have no 
 node dist/cli.cjs top --county 0068 --days 7       # the triage list: highest rank first
 ```
 
-`score` runs the same assessment as the map (`assessImpact`), but reads the neighbouring notices from our
-copy instead of the public server (one fetch fewer, no 5-15 s wait). Other pressure sources and the
-ecological context are still fetched live. Each result is stored with its version (`v3`), facts, gaps,
+`score` runs the same assessment as the map and the MCP (`src/services/screenNotice.ts`), but reads the neighbouring notices from our
+copy instead of the public server (one fetch fewer, about 1 s saved per notice). Other pressure sources and the
+ecological context are still fetched live. Each result is stored with its version (`v4`), facts, gaps,
 a percentile among the notices of its own county, and a triage rank (the same formula as the map's look-first rank card, `src/services/triageRank.ts`). The rank orders a work list; it is not
 a measure of risk. Failed notices are retried after an hour.
 
