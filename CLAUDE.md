@@ -3,6 +3,7 @@
 React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres ingest/scoring pipeline (`ingest/`), Python tree-cover service (Fly app `cumulus-tree`). Data: Metsaregister public WFS (`https://gsavalik.envir.ee/geoserver`) and EELIS zone layers.
 
 ## Rules
+- Update the README files when behaviour changes. Plain words first, details after.
 - The triage rank (`src/services/triageRank.ts`) is a work-list ordering, not a risk measure or legal finding. Never describe it as the chance a notice is illegal.
 - Flag small samples. Calibration so far: 4 known cases + 48 random notices; point values are untuned first guesses.
 - A layer that fails to load must read "not measured", never "none".
@@ -17,8 +18,9 @@ React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres 
 
 ## Commands
 - App: `npm ci`, `npx vitest run` (33 tests), `npx tsc --noEmit`, `npm run build`
-- MCP: in `mcp/`, `npm ci`, smoke test (`mcp/smoke.ts`)
-- Ingest: in `ingest/`, `migrate`, `regions`, `backfill --from 2025-01`, `score`, `top`, `calibrate`, `compare`, `itest`
+- MCP: `npm ci` in the repo root first (the MCP bundles `src/`), then in `mcp/`: `npm ci`, `npm run build`, `npm start` (port 8787), `npm run smoke`
+- Ingest: root `npm ci`, then in `ingest/`: `npm ci`, `npm run build`, then `node dist/cli.cjs migrate | regions | backfill --from 2025-01 | score | top | status | nightly`; also `npm run calibrate`, `compare`, `itest`
+- Docs: `README.md` (overview and map), `mcp/README.md`, `ingest/README.md`; keep them short and in step with the code
 
 ## Deploy
 - MCP: `fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false`

@@ -9,6 +9,33 @@ Cumulus is a screening aid for people who watch forest felling notices (for exam
 
 > **A screening aid, not a legal finding.** The scores use heuristic weights that have not been validated against contested cases. Read the notice and the Board's reason, and check the site, before acting on any tier.
 
+## Start here
+
+Cumulus has three parts that work together. **Find with the MCP, look with the map.**
+
+| Part | What it is | Who uses it |
+| --- | --- | --- |
+| **Map** (`src/`) | The website: pick a notice, see what surrounds it, why it ranks where it does | Anyone, in the browser |
+| **MCP server** (`mcp/`) | Lets Claude search and rank notices, and hands back a link that opens each one on the map | Anyone with Claude |
+| **National pipeline** (`ingest/`) | Copies every notice into Postgres and scores them, so "which notices in this county deserve a look?" can be answered | The person running the deployment |
+
+| I want to... | Do this |
+| --- | --- |
+| Look at notices on the map | Open the [live demo](https://eko-guard-live.vercel.app), or `npm ci && npm run dev` |
+| Ask Claude about notices | `mcp/README.md`: run it locally for free, or deploy it |
+| Open one notice directly | `/?permit=<notice number>`, for example `/?permit=50000436647`. Archived and old notices work too |
+| Rank a whole county | Build the national copy (`ingest/README.md`), then ask Claude for `rank_notices` |
+| Work on the code | `CLAUDE.md` has the commands and the rules |
+
+Quick start for the map:
+
+```bash
+npm ci
+npm run dev      # http://127.0.0.1:5173
+npm test         # 33 unit tests
+npm run build    # type-check and build
+```
+
 ## Status
 
 | Area | State |
@@ -19,14 +46,16 @@ Cumulus is a screening aid for people who watch forest felling notices (for exam
 | Satellite-aware tiers, per-notice weighting, pending-area facts | Working for scenes from summer **2026** (the year the baselines were measured); other years fall back to records only. Seen end to end on one Haanja permit; not validated |
 | Baselines | 63 random valid notices, measured on 2026-06-29 to 2026-08-27 scenes. Small: the 90th percentile rests on about six circles |
 | Validation | Satellite model: 20 hand-inspected patches in one region. Tiers: none against contested notices |
-| Production | The live demo runs this version. The satellite button is hidden there until `VITE_TREECOVER_API` is set in Vercel |
+| Look-first rank card, deep links, old-forest and sea-shore layers | Working (this branch). The rank is an untuned first guess, checked on 4 known cases and 48 random notices |
+| MCP server and national pipeline | Working in tests and locally. Not yet deployed or loaded with national data |
+| Production | The live demo runs the previous version until this branch is merged and deployed. The satellite button is hidden there until `VITE_TREECOVER_API` is set in Vercel |
 
 ## Using it
 
 1. Open the site: a short intro, then Estonia loads live permits and nature layers.
 2. Pick an area and a time window in the left bar (behind the menu button on a narrow screen).
 3. The right panel is a **queue**: permits on protected habitat in three groups, soonest challenge deadline first. *Closing soon* is 7 days or fewer left, *Open to challenge* is the rest of the window, *Window closed* is folded away, as is a small sample of permits with no habitat overlap. The deadline assumes a 30-day challenge period from approval (`DISPUTE_DAYS` in `src/services/riskScorecard.ts`); check the law before relying on it.
-4. Tap a permit in the queue, or its polygon on the map. The map frames the whole radius and the panel shows the two tiers, a suggested next step, the evidence, the Board's reason and what the screen cannot see. **Radius and look-back are pinned at the top of the panel.**
+4. Tap a permit in the queue, or its polygon on the map. A link like `/?permit=50000436647` opens one directly (the address bar follows the notice you are looking at, so you can share it). The map frames the whole radius and the panel shows the two tiers, a suggested next step, the evidence, the Board's reason and what the screen cannot see. **Radius and look-back are pinned at the top of the panel.**
 5. Optional: **Analyze tree cover**. The Layers menu (top right of the map, folded until you tap it) switches the imagery (Satellite or Estonian aerial) and the layers, in groups: satellite check (trees now, open land inside a notice, open land with no notice, notice outlines), nearby activity dots, and public-register context (nesting-peace stands, roads and tracks, shore and water zones; off by default). Every layer is cut to the radius; nesting peace is fetched within 2 km only.
 
 Left = area and filters · Centre = map · Right = queue and permit panel (below the map on a narrow screen).
@@ -35,6 +64,7 @@ Left = area and filters · Centre = map · Right = queue and permit panel (below
 
 | Part | Meaning |
 | --- | --- |
+| **Look-first rank** | Points for each reason this notice may deserve an early look (see below). The same number appears in the MCP list |
 | **Pressure around** (Typical / Above typical / Highest) | How much cutting and extraction surrounds the permit compared with other felling notices |
 | **Sensitivity** (High / Medium / None on record) | What could be harmed: habitat overlap and protected species nearby |
 | **Suggested next step** | For example "Read the notice and the Board's reason, then check the site" |
@@ -44,6 +74,23 @@ Left = area and filters · Centre = map · Right = queue and permit panel (below
 | **What this screen cannot see** | Known blind spots, always shown |
 
 The two tiers are never added together: a quiet landscape with a nest next to it and a heavily cut landscape with nothing recorded are different situations.
+
+### Look-first rank
+
+One number, with its reasons listed, so you can see why a notice came up near the top of an MCP list. **It orders a work list. It is not a measure of risk and not a legal finding**, and the points are first guesses that have not been tuned. Layers that could not be read are listed as "not measured" and give no points.
+
+| Reason | Points |
+| --- | --- |
+| Sensitivity: high / medium / low | 6 / 3 / 1 |
+| Cutting pressure around: highest / above typical | 4 / 2 |
+| Inside designated areas (1.5 each, up to 3 areas) | up to 4.5 |
+| Nesting condition missing from the decision | 3 |
+| Clear-felling | 1 |
+| Share of a designated area already under notices: points for the share since 2018, the share in the last 6 months and the count in the last 90 days, added for the most affected area (capped) | up to 7 |
+| Old pine or spruce stands (100+ years; 150+ adds 1) | up to 3 |
+| Sea-shore building-ban or water-protection zone within 500 m | 1.5 |
+
+The formula lives in `src/services/triageRank.ts` and is shared by the map and the stored scores. First check: 4 known contested notices against 48 random ones. At rank 6 or more, 3 of 4 known cases were flagged and about 38% of random notices were. That is a small sample, not an error rate.
 
 ### Sensitivity rules (not a score)
 
@@ -173,12 +220,15 @@ The satellite and base-map layers are separate: swapping the base imagery does n
 src/                      React + TypeScript + Tailwind v4 + Leaflet, static build
   App.tsx                 state, region and window, the selected permit
   hooks/useFocusAnalysis  everything about the selected permit (records, satellite, assessment), shared by map and panel
-  services/               accumulatedImpact (scoring), pressureLayers (WFS), treeCover (job client), triage (queue),
+  services/               accumulatedImpact (scoring), triageRank (look-first rank), contextLayers, pressureLayers (WFS),
+                          treeCover (job client), triage (queue),
                           spatialEngine, riskScorecard, heatClusters
   components/alerts       the queue and the permit panel
   components/map          map, layers menu, clipped satellite layers
   components/brand        mark and animated intro
   config/                 weights and tiers, baselines, basemaps, regions, habitat layers
+mcp/                      MCP server (bundles src/services; needs the root npm ci)
+ingest/                   national pipeline: Postgres copy, scoring, calibration
 pipeline/                 Python: treecover.py (library), predict_circle.py (one circle), server.py (job API),
                           train.py, baseline.py, Dockerfile, model/
 scripts/                  buildWeightedBaseline.ts
@@ -217,13 +267,14 @@ A first request after the machine stops takes a few seconds longer. If an analys
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://127.0.0.1:5173
+npm test           # 33 unit tests (vitest): scoring rules, layer readings, rank
 npm run build      # type-check and build
 npm run lint       # oxlint
 ```
 
-There is no automated test suite. Changes so far were checked by type-checking, building and exercising the panel, queue, layers, radius clipping and narrow layout in a browser.
+The MCP and the pipeline have their own checks: `npm run smoke` in `mcp/` and `npm run itest` in `ingest/`. The panel, queue, layers and narrow layout are checked by hand in a browser.
 
 **Design.** "Spruce & Fog": spruce greens for chrome, fog greys for surfaces, ember, sun and sage kept for signals. Tokens live in `src/index.css` (`brand-*` is the green scale, `fog-*` the greys); grey text steps from `fog-400` up are at least 4.5:1 on white. Fraunces for the wordmark and large numbers, Inter for everything else. Motion (intro, panel slide, count-up, progress shimmer, layer fade) switches off for visitors who prefer reduced motion. Saved settings keep their old browser-storage keys (`eko-guard-*`) so nobody loses them.
 
@@ -236,6 +287,8 @@ There is no automated test suite. Changes so far were checked by type-checking, 
 - Notice layers are capped per request (the panel says when a load is partial); a dense 5 km box can hit the archive cap.
 - Distances use bounding boxes, not polygon edges, and a notice counts whole even if only its edge is inside the radius.
 - Not built in Docker locally; the Fly build is the only one that has run.
+- Tune the look-first rank on a library of about 30 contested notices with sources (4 so far; `ingest/cases/contested.json`).
+- Not public, so not covered: exact sites of the most protected species, permanent habitats, military-land buffers.
 - Enable the satellite button in production: set `VITE_TREECOVER_API` in Vercel and redeploy.
 - Rename the repository, the Vercel project and the live demo address from EKO-Guard to Cumulus.
 - A summary of the situation written by an AI model (needs a backend to keep the API key).

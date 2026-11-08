@@ -1,5 +1,9 @@
 # Cumulus ingest: the national pipeline
 
+**In one line:** copy every notice into Postgres, score them, and let Claude (through `../mcp`) ask "which notices in this county deserve a look first?".
+
+Steps, in order: **1** create a Postgres database, **2** `migrate`, **3** `regions`, **4** `backfill`, **5** `score`, **6** give the MCP the `DATABASE_URL`, **7** run `nightly` every night. Commands are below.
+
 Copies every Estonian forest felling notice into Postgres, tags each with its settlement, municipality
 and county, and keeps the copy current. Questions and scoring then read the copy, not the public map
 server: about 8,000 notices were approved nationwide in the 30 days to 7 Nov 2026 (about 270 a day),
@@ -9,7 +13,7 @@ Public data only (Metsaregister and EHAK boundaries through the public GeoServer
 extensions, so any managed host works (Supabase, Neon, Fly Postgres).
 
 ```
-cd ingest && npm install && npm run build
+cd ingest && npm ci && npm run build      # run `npm ci` in the repo root first: scoring reuses the map's code
 export DATABASE_URL=postgres://user:pass@host:5432/dbname
 node dist/cli.cjs migrate                        # create tables (safe to repeat)
 node dist/cli.cjs regions                        # boundaries, about 12 s; refresh monthly
@@ -22,9 +26,13 @@ node dist/cli.cjs top --county 0068 --days 7       # the triage list: highest ra
 
 `score` runs the same assessment as the map (`assessImpact`), but reads the neighbouring notices from our
 copy instead of the public server (one fetch fewer, no 5-15 s wait). Other pressure sources and the
-ecological context are still fetched live. Each result is stored with its version (`v1`), facts, gaps,
-a percentile among the notices of its own county, and a triage rank. The rank orders a work list; it is not
+ecological context are still fetched live. Each result is stored with its version (`v3`), facts, gaps,
+a percentile among the notices of its own county, and a triage rank (the same formula as the map's look-first rank card, `src/services/triageRank.ts`). The rank orders a work list; it is not
 a measure of risk. Failed notices are retried after an hour.
+
+Check the rank against known cases: `npm run calibrate` scores the contested notices in `cases/contested.json`
+and a seeded random sample, and prints where the known cases fall (`--controls N`, `--cases file`). Four known cases is
+far too few to tune on; the aim is about 30, each with a source.
 
 Check against the live path: `npm run compare -- <notice> [<notice> ...]` loads a notice's whole
 neighbourhood into a throwaway Postgres and scores it both ways. On three notices tiers and sensitivity
