@@ -97,7 +97,7 @@ flowchart TB
   end
 
   subgraph pg["Managed Postgres, target [deployment node]"]
-    mpg[("<b>National copy</b><br/><i>[Neon, Supabase or Fly Postgres]</i><br/>About 1 to 1.5 GB")]:::planned
+    mpg[("<b>National copy</b><br/><i>[Neon, Supabase or Fly Postgres]</i><br/>About 0.6 GB for the full history")]:::planned
   end
 
   subgraph vercel["Vercel [deployment node]"]
@@ -137,7 +137,7 @@ flowchart TB
 
 Blue works today (the map and the tree-cover service are live; the rest runs on one computer). Amber is still open:
 the managed database, the nightly schedule, publishing the list, and the MCP on Fly. The database comes first: the
-other three depend on it. Rough cost of the database and MCP: $5 to 15 a month; the full history is about 1 to 1.5 GB.
+other three depend on it. Rough cost of the database and MCP: $5 to 15 a month; the full history is about 0.6 GB (measured: 530 MB for nine years, about 55 MB more a year), plus about 2.4 KB for each scored notice.
 
 ## 3. Components: inside the scoring core
 

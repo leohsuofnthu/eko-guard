@@ -16,7 +16,7 @@ Where the work stands (9 Nov 2026) and what is left.
       window fix and the small-area rule.
 - [ ] **Where the nightly job and a managed Postgres live, and how `rank-feed.json` is published.** Without these the live
       map has no ranked list and nobody else can use the database or the MCP. About $5 to 15 a month for the database and
-      the MCP; the full history is 1 to 1.5 GB. See the deployment view in `docs/architecture.md`. The database comes first.
+      the MCP; the full history is about 0.6 GB (measured), plus about 2.4 KB for each scored notice. See the deployment view in `docs/architecture.md`. The database comes first.
 - [ ] **A source for the Ikla case** (`ingest/cases/contested.json`): still "confirm against the court document".
 - [ ] **Software licence** before the repo goes public (none today).
 - [ ] **Species display.** Kept for now; an NGO member says it could be illegal. Suggested: hide single points and names.
