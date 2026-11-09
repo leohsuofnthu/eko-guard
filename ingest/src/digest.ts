@@ -8,8 +8,9 @@ const link = (id: string) => `${PLATFORM_URL}/?permit=${encodeURIComponent(id)}`
 
 export interface DigestOptions { mkood?: string; days?: number; limit?: number }
 
-interface Row {
+export interface Row {
   id: string; approved: string; types: string | null; area_ha: number | null;
+  lat: number | null; lon: number | null;
   county: string | null; municipality: string | null; settlement: string | null;
   rank: number; sensitivity: string | null; reasons: unknown; days_left: number | null;
   clear_felling: boolean | null; spans_nesting_season: boolean | null; missing_condition: boolean | null;
@@ -18,13 +19,13 @@ interface Row {
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
-function typeName(code: string | null): string {
+export function typeName(code: string | null): string {
   if (!code) return 'felling';
   return code.split(/[ ,]+/).filter(Boolean).map((c) => (WORK_TYPE_LABELS as Record<string, string>)[c]?.replace(/^.*\((.*)\)$/, '$1') ?? c).join(' + ');
 }
 
 /** The reasons, in the order a reader needs them. Every line comes from a stored fact; nothing is invented. */
-function reasonsFor(r: Row): string[] {
+export function reasonsFor(r: Row): string[] {
   const out: string[] = [];
   const inside = strings(r.inside);
   if (inside.length) out.push(`Inside ${inside.join('; ')}.`);
@@ -39,9 +40,14 @@ function reasonsFor(r: Row): string[] {
   return out;
 }
 
-export async function digest(db: Db, o: DigestOptions = {}): Promise<string> {
+export interface Coverage { notices: number; scored: number; open: number }
+
+/**
+ * The scored notices of a window that can still be challenged, highest rank first, plus how many of the window's notices
+ * are scored at all. Shared by the weekly list and the feed the map reads, so both say the same thing.
+ */
+export async function loadRanked(db: Db, o: { mkood?: string; days?: number } = {}): Promise<{ cov: Coverage; placeName: string; rows: Row[] }> {
   const days = o.days ?? 30;
-  const limit = o.limit ?? 10;
   const args: unknown[] = [days];
   let w = `n.approved >= current_date - $1::int`;
   if (o.mkood) { args.push(o.mkood); w += ` AND n.mkood = $2`; }
@@ -49,14 +55,14 @@ export async function digest(db: Db, o: DigestOptions = {}): Promise<string> {
   const cov = (await db.query(
     `SELECT count(*)::int AS notices, count(*) FILTER (WHERE s.status = 'ok')::int AS scored,
             count(*) FILTER (WHERE s.status = 'ok' AND s.days_left > 0)::int AS open
-     FROM notice n LEFT JOIN score s ON s.notice_id = n.id WHERE ${w}`, args)).rows[0] as { notices: number; scored: number; open: number };
+     FROM notice n LEFT JOIN score s ON s.notice_id = n.id WHERE ${w}`, args)).rows[0] as Coverage;
 
   const placeName = o.mkood
     ? ((await db.query(`SELECT name FROM county WHERE mkood = $1`, [o.mkood])).rows[0]?.name as string | undefined) ?? o.mkood
     : 'all of Estonia';
 
   const rows = (await db.query(
-    `SELECT n.id, n.approved::text, n.types, round(n.area_ha,1)::float AS area_ha,
+    `SELECT n.id, n.approved::text, n.types, round(n.area_ha,1)::float AS area_ha, n.lat::float AS lat, n.lon::float AS lon,
             c.name AS county, m.name AS municipality, st.name AS settlement,
             s.rank_score::float AS rank, s.sensitivity, s.sensitivity_reasons AS reasons, s.days_left,
             (s.detail->>'clear_felling')::bool AS clear_felling,
@@ -69,6 +75,14 @@ export async function digest(db: Db, o: DigestOptions = {}): Promise<string> {
      LEFT JOIN county c ON c.mkood = n.mkood LEFT JOIN municipality m ON m.okood = n.okood LEFT JOIN settlement st ON st.akood = n.akood
      WHERE ${w} AND s.status = 'ok' AND s.days_left > 0
      ORDER BY s.rank_score DESC, n.area_ha DESC NULLS LAST LIMIT 20000`, args)).rows as Row[];
+
+  return { cov, placeName, rows };
+}
+
+export async function digest(db: Db, o: DigestOptions = {}): Promise<string> {
+  const days = o.days ?? 30;
+  const limit = o.limit ?? 10;
+  const { cov, placeName, rows } = await loadRanked(db, { mkood: o.mkood, days });
 
   const lines: string[] = [];
   lines.push(`# Look at these first: ${placeName}`);

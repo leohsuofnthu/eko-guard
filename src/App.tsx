@@ -15,6 +15,7 @@ import {
   REGION_PRESETS,
   type AuditQuery,
 } from './config/regions';
+import { useRankFeed } from './hooks/useRankFeed';
 import { useSpatialAudit } from './hooks/useSpatialAudit';
 import {
   loadWatchSettings,
@@ -85,6 +86,8 @@ export default function App() {
     pollMs: watch.enabled ? Math.max(watch.pollMinutes, 1) * 60_000 : null,
   });
 
+  const { feed: rankFeed } = useRankFeed();
+
   const habitatFiltered = useMemo(() => {
     if (!protectedZones || !permits) return null;
     return applyHabitatLayerFilter(protectedZones, permits, activeLayers);
@@ -148,8 +151,20 @@ export default function App() {
     setFocusToken((t) => t + 1);
   };
 
+  // A notice from the ranked list can lie outside what the map loaded (the cap, another window): fetch it, as a link does.
   const handleFocusAlert = (permitId: string) => {
-    enterDetailOnPermit(permitId);
+    if (filtered?.permits.features.some((f) => f.properties.id === permitId)) {
+      enterDetailOnPermit(permitId);
+      return;
+    }
+    fetchPermitById(permitId).then((f) => {
+      if (!f) {
+        setLinkError(`Notice ${permitId} was not found in the Metsaregister.`);
+        return;
+      }
+      setLinkedPermit(f);
+      enterDetailOnPermit(permitId);
+    });
   };
 
   const handleToggleWorkCode = (code: WorkCodeFilterId) => {
@@ -290,6 +305,7 @@ export default function App() {
             loading={loading}
             focusedPermitId={focusPermitId}
             onFocusAlert={handleFocusAlert}
+            feed={rankFeed}
           />
         )}
       </div>

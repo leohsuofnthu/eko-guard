@@ -36,6 +36,11 @@ node dist/cli.cjs digest --county 0068 --days 30 > pärnu.md   # the same list i
 with its place, size, days left and the reasons in plain sentences, plus a map link. It states how many notices in the window are not scored yet
 (they cannot appear), and repeats that the order is a work list and not a finding. Only stored facts become sentences; run `score` first.
 
+**The list on the map.** `node dist/cli.cjs feed` writes `../public/rank-feed.json`: the top 400 scored notices that can still be challenged
+(`--days`, `--limit`, `--out` change that), with the reasons, small labels and the coverage (how many notices of the window are scored). The map is a static
+site and cannot reach the database, so this file is the hand-over; it shows as the "Look first" tab next to the habitat list. The file is generated, listed in
+`.gitignore` and not committed. Rebuild it after each nightly `score`. Where it is not deployed, the map shows the habitat list alone, as before.
+
 `score` runs the same assessment as the map and the MCP (`src/services/screenNotice.ts`), but reads the neighbouring notices from our
 copy instead of the public server (one fetch fewer, about 1 s saved per notice). Other pressure sources and the
 ecological context are still fetched live. With `--live` it reads the neighbouring notices from the public server instead, as the map does: correct before the

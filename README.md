@@ -50,6 +50,7 @@ npm run build    # type-check and build
 | Baselines | 63 random valid notices, measured on 2026-06-29 to 2026-08-27 scenes. Small: the 90th percentile rests on about six circles |
 | Validation | Satellite model: 20 hand-inspected patches in one region. Tiers: none against contested notices |
 | Look-first rank card, deep links, old-forest and sea-shore layers | Working (this branch). The rank is an untuned first guess, checked on 20 known notices from 3 disputes and 48 random notices |
+| "Look first" list on the map (ranked notices with reasons, filters, open any notice) | Working locally from `public/rank-feed.json`, written by `ingest feed`. The file is not committed or deployed, so the live demo does not have it yet. Only scored notices appear, and the list says how much of the window is scored |
 | MCP server and national pipeline | Working in tests and locally. Not yet deployed or loaded with national data |
 | Production | The live demo runs the previous version until this branch is merged and deployed. The satellite button is hidden there until `VITE_TREECOVER_API` is set in Vercel |
 

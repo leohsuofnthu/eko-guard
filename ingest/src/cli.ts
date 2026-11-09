@@ -1,5 +1,9 @@
 import { connect, migrate, saveRegions } from './db';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { digest } from './digest';
+import { buildFeed } from './feed';
 import { backfill, iso, loadRange, nightly, taggerFromDb } from './pipeline';
 import { fetchRegions } from './regions';
 import { scoreBatch, topNotices } from './score';
@@ -18,6 +22,7 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
   top [--county 0068] [--days 7] [--limit 10]                 the short list: what to look at first
   digest [--county 0068] [--days 30] [--limit 10]             the same list as plain-words Markdown with map links
                                     (only notices that can still be challenged; redirect to a file to share it)
+  feed [--days 30] [--limit 400] [--out ../public/rank-feed.json]   write the ranked list the map reads (JSON, public data only)
   status                           counts per county and the last runs`;
 
 (async () => {
@@ -47,6 +52,12 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
       console.table(await topNotices(db, { mkood: opt('county'), days: Number(opt('days') ?? 7), limit: Number(opt('limit') ?? 10) }));
     } else if (cmd === 'digest') {
       console.log(await digest(db, { mkood: opt('county'), days: Number(opt('days') ?? 30), limit: Number(opt('limit') ?? 10) }));
+    } else if (cmd === 'feed') {
+      const out = path.resolve(opt('out') ?? '../public/rank-feed.json');
+      const feed = await buildFeed(db, { days: Number(opt('days') ?? 30), limit: Number(opt('limit') ?? 400) });
+      mkdirSync(path.dirname(out), { recursive: true });
+      writeFileSync(out, JSON.stringify(feed));
+      console.log(`feed written: ${feed.items.length} notices, ${feed.coverage.scored} of ${feed.coverage.notices} in the window scored (${out})`);
     } else if (cmd === 'status') {
       const by = await db.query(`SELECT coalesce(c.name,'(untagged)') AS county, count(*)::int AS notices, round(sum(n.area_ha))::int AS ha, max(n.approved) AS latest
                                  FROM notice n LEFT JOIN county c USING (mkood) GROUP BY 1 ORDER BY 2 DESC`);

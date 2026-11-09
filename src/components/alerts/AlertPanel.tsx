@@ -1,17 +1,23 @@
 import { ChevronRight, Loader2, Shield } from 'lucide-react';
-import { useMemo, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 
+import type { RankFeed } from '../../services/rankFeed';
 import { triage, type TriageBucket } from '../../services/triage';
 import type { Alert } from '../../types';
 import { NordicForest } from '../brand/NordicForest';
 import { AlertCard } from './AlertCard';
+import { LookFirstList } from './LookFirstList';
 
 interface AlertPanelProps {
   alerts: Alert[];
   loading: boolean;
   focusedPermitId: string | null;
   onFocusAlert: (permitId: string) => void;
+  /** The ranked list from `ingest feed`. Without it the panel shows the habitat list alone, as before. */
+  feed?: RankFeed | null;
 }
+
+type Tab = 'first' | 'habitat';
 
 const DOT: Record<TriageBucket, string> = {
   urgent: 'bg-ember',
@@ -28,7 +34,11 @@ export function AlertPanel({
   loading,
   focusedPermitId,
   onFocusAlert,
+  feed,
 }: AlertPanelProps) {
+  const [tab, setTab] = useState<Tab | null>(null);
+  const active: Tab = tab ?? (feed ? 'first' : 'habitat');
+  const showFirst = active === 'first' && feed != null;
   const groups = useMemo(() => triage(alerts), [alerts]);
   const queue = groups.filter((g) => g.bucket === 'urgent' || g.bucket === 'open').reduce((n, g) => n + g.alerts.length, 0);
   const urgent = groups.find((g) => g.bucket === 'urgent')?.alerts.length ?? 0;
@@ -47,7 +57,9 @@ export function AlertPanel({
             ) : null}
           </h3>
           <p className="mt-0.5 text-[11.5px] text-fog-500">
-            {loading
+            {showFirst
+              ? 'Open to challenge, ranked. Pick one to see why and what surrounds it.'
+              : loading
               ? 'Permits on protected habitat, soonest deadline first.'
               : queue === 0
                 ? 'No permits on protected habitat with an open challenge window.'
@@ -55,6 +67,33 @@ export function AlertPanel({
           </p>
         </div>
 
+        {feed ? (
+          <div role="tablist" aria-label="List" className="flex gap-1 border-b border-fog-200/80 bg-white/60 px-3 pt-1.5">
+            {(
+              [
+                ['first', 'Look first'],
+                ['habitat', 'Near habitat'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active === id}
+                onClick={() => setTab(id)}
+                className={`border-b-2 px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
+                  active === id ? 'border-brand-700 text-brand-800' : 'border-transparent text-fog-500 hover:text-fog-800'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {showFirst && feed ? (
+          <LookFirstList feed={feed} focusedPermitId={focusedPermitId} onFocus={onFocusAlert} />
+        ) : (
         <div className="custom-scrollbar flex-1 overflow-y-auto p-3">
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-fog-500">
@@ -86,6 +125,7 @@ export function AlertPanel({
             ))
           )}
         </div>
+        )}
       </div>
     </div>
   );
