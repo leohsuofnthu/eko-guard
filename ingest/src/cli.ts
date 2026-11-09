@@ -1,4 +1,5 @@
 import { connect, migrate, saveRegions } from './db';
+import { digest } from './digest';
 import { backfill, iso, loadRange, nightly, taggerFromDb } from './pipeline';
 import { fetchRegions } from './regions';
 import { scoreBatch, topNotices } from './score';
@@ -15,7 +16,9 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
   score [--limit N] [--since D] [--county 0068] [--ids a,b] [--live]   score notices that have no current score;
                                     --live reads neighbouring notices from the public server (before the history is loaded)
   top [--county 0068] [--days 7] [--limit 10]                 the short list: what to look at first
-  status                            counts per county and the last runs`;
+  digest [--county 0068] [--days 30] [--limit 10]             the same list as plain-words Markdown with map links
+                                    (only notices that can still be challenged; redirect to a file to share it)
+  status                           counts per county and the last runs`;
 
 (async () => {
   if (!cmd || cmd === 'help') return console.log(HELP);
@@ -42,6 +45,8 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
       console.log(r);
     } else if (cmd === 'top') {
       console.table(await topNotices(db, { mkood: opt('county'), days: Number(opt('days') ?? 7), limit: Number(opt('limit') ?? 10) }));
+    } else if (cmd === 'digest') {
+      console.log(await digest(db, { mkood: opt('county'), days: Number(opt('days') ?? 30), limit: Number(opt('limit') ?? 10) }));
     } else if (cmd === 'status') {
       const by = await db.query(`SELECT coalesce(c.name,'(untagged)') AS county, count(*)::int AS notices, round(sum(n.area_ha))::int AS ha, max(n.approved) AS latest
                                  FROM notice n LEFT JOIN county c USING (mkood) GROUP BY 1 ORDER BY 2 DESC`);

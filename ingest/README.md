@@ -29,7 +29,12 @@ node dist/cli.cjs status                         # notices per county, last runs
 node dist/cli.cjs score --county 0068 --limit 200  # score notices that have no current score (newest first)
 node dist/cli.cjs score --county 0068 --since 2026-10-01 --live   # before the history is loaded: neighbours from the public server
 node dist/cli.cjs top --county 0068 --days 7       # the triage list: highest rank first
+node dist/cli.cjs digest --county 0068 --days 30 > pärnu.md   # the same list in plain words, with map links, to share
 ```
+
+**The weekly list.** `digest` is what to hand to a person: the top notices (default 10) that can still be challenged, each
+with its place, size, days left and the reasons in plain sentences, plus a map link. It states how many notices in the window are not scored yet
+(they cannot appear), and repeats that the order is a work list and not a finding. Only stored facts become sentences; run `score` first.
 
 `score` runs the same assessment as the map and the MCP (`src/services/screenNotice.ts`), but reads the neighbouring notices from our
 copy instead of the public server (one fetch fewer, about 1 s saved per notice). Other pressure sources and the
