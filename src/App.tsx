@@ -16,6 +16,7 @@ import {
   type AuditQuery,
 } from './config/regions';
 import { useRankFeed } from './hooks/useRankFeed';
+import { groupByPlace, rankBand } from './services/rankFeed';
 import { useSpatialAudit } from './hooks/useSpatialAudit';
 import {
   loadWatchSettings,
@@ -87,6 +88,11 @@ export default function App() {
   });
 
   const { feed: rankFeed } = useRankFeed();
+  // The places to pin on the national overview: the best-ranked ones, at most 30, without the ordinary tail.
+  const rankPins = useMemo(
+    () => (rankFeed ? groupByPlace(rankFeed.items).filter((g) => rankBand(g.best.rank) !== 'later').slice(0, 30) : []),
+    [rankFeed],
+  );
 
   const habitatFiltered = useMemo(() => {
     if (!protectedZones || !permits) return null;
@@ -272,6 +278,7 @@ export default function App() {
             protectedZones={filtered?.protectedZones}
             permits={mapPermits}
             clusters={clusters}
+            pins={rankPins}
             riskById={riskIndex?.byId ?? EMPTY_RISK}
             activeCluster={activeCluster}
             onSelectCluster={setActiveCluster}

@@ -1,17 +1,39 @@
-import { CircleMarker, Tooltip, useMap } from 'react-leaflet';
-import { useEffect } from 'react';
+import L from 'leaflet';
+import { CircleMarker, Marker, Tooltip, useMap } from 'react-leaflet';
+import { useEffect, useMemo } from 'react';
 
 import {
   heatColor,
   heatRadius,
   type HeatCluster,
 } from '../../services/heatClusters';
+import { rankBand, type RankBand, type RankGroup } from '../../services/rankFeed';
 import { REGION_PRESETS } from '../../config/regions';
 
 interface HeatOverviewLayerProps {
   clusters: HeatCluster[];
   activeClusterId: string | null;
   onSelectCluster: (cluster: HeatCluster) => void;
+  /** The places to look at first, from the ranked list. Drawn as numbered pins over the quiet background circles. */
+  pins?: RankGroup[];
+  onSelectPin?: (permitId: string) => void;
+}
+
+const PIN_COLOR: Record<RankBand, { bg: string; fg: string }> = {
+  first: { bg: '#c23b21', fg: '#ffffff' },
+  next: { bg: '#e8a33d', fg: '#161d1a' },
+  later: { bg: '#9aa8a2', fg: '#ffffff' },
+};
+
+/** A round badge with the rank in it. Only numbers go into the HTML; place names stay in the React tooltip. */
+function pinIcon(rank: number): L.DivIcon {
+  const c = PIN_COLOR[rankBand(rank)];
+  return L.divIcon({
+    className: '',
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    html: `<div style="width:30px;height:30px;border-radius:9999px;background:${c.bg};color:${c.fg};border:2px solid #fff;box-shadow:0 2px 6px rgba(10,51,41,.45);display:grid;place-items:center;font:700 11px Inter,system-ui,sans-serif">${rank}</div>`,
+  });
 }
 
 /** Fit Estonia frame once when overview mounts. */
@@ -28,7 +50,10 @@ export function HeatOverviewLayer({
   clusters,
   activeClusterId,
   onSelectCluster,
+  pins = [],
+  onSelectPin,
 }: HeatOverviewLayerProps) {
+  const icons = useMemo(() => new Map(pins.map((g) => [g.place, pinIcon(g.best.rank)])), [pins]);
   return (
     <>
       <FitEstonia />
@@ -43,9 +68,10 @@ export function HeatOverviewLayer({
             pathOptions={{
               color: active ? '#fef08a' : color,
               fillColor: color,
-              fillOpacity: active ? 0.85 : 0.55,
-              weight: active ? 3 : 1.5,
-              opacity: 0.95,
+              // Quiet background: the numbered pins are what to read, the circles only show where notices gather.
+              fillOpacity: active ? 0.7 : 0.3,
+              weight: active ? 3 : 1,
+              opacity: active ? 0.95 : 0.7,
             }}
             eventHandlers={{
               click: (e) => {
@@ -63,6 +89,29 @@ export function HeatOverviewLayer({
           </CircleMarker>
         );
       })}
+      {pins.map((g) =>
+        g.best.lat != null && g.best.lon != null ? (
+          <Marker
+            key={`pin:${g.place}`}
+            position={[g.best.lat, g.best.lon]}
+            icon={icons.get(g.place)}
+            zIndexOffset={Math.round(g.best.rank * 10)}
+            eventHandlers={{
+              click: (e) => {
+                e.originalEvent.stopPropagation();
+                onSelectPin?.(g.best.id);
+              },
+            }}
+          >
+            <Tooltip direction="top" offset={[0, -14]} opacity={0.95}>
+              <span className="text-xs font-semibold">
+                {g.place} · rank {g.best.rank}
+                {g.soonest != null && g.soonest > 0 ? ` · ${g.soonest} d left` : ''}
+              </span>
+            </Tooltip>
+          </Marker>
+        ) : null,
+      )}
     </>
   );
 }

@@ -137,15 +137,21 @@ export function buildHeatClusters(
     .sort((a, b) => b.maxHarm - a.maxHarm || b.count - a.count);
 }
 
+/**
+ * Red for a cell that holds a notice on protected habitat (or a very high weight), a calm green for the rest.
+ * It used to be amber for nearly every cell, because any clear-cut passes the 25-point line, so colour told nothing.
+ */
 export function heatColor(maxHarm: number, conflictCount: number): string {
-  if (conflictCount > 0 || maxHarm >= 70) return '#be123c';
-  if (maxHarm >= 45) return '#ea580c';
-  if (maxHarm >= 25) return '#f59e0b';
-  return '#10b981';
+  return conflictCount > 0 || maxHarm >= 70 ? '#be123c' : '#3f8a6f';
 }
 
+/**
+ * Radius in px. It grows with the square root of the count and stops at 15, so a cell of 40 notices is only a little
+ * bigger than one of 4 and neighbouring cells stay apart. It used to stop at 28 after six notices, which turned a
+ * national load of 2,000 notices into one solid mass.
+ */
 export function heatRadius(count: number): number {
-  return Math.min(28, 10 + count * 3);
+  return Math.min(15, 4 + Math.sqrt(count) * 1.8);
 }
 
 export function permitsInCluster(
