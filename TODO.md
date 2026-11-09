@@ -1,44 +1,49 @@
 # TODO
 
-Where the work stands (8 Nov 2026) and what is left. Newest first within each group.
+Where the work stands (9 Nov 2026) and what is left.
 
-## For the demo
+## Running now (on one computer; stops if it sleeps, and every command below resumes where it stopped)
 
-- [ ] **Finish scoring Pärnu, last 30 days.** About 625 of 843 notices were scored (`--live`) when it was stopped; the
-      command skips what is done:
-      ```powershell
-      cd ingest; npm run localdb                      # window 1, leave open
-      $env:DATABASE_URL="postgres://cumulus:cumulus@localhost:54330/cumulus"   # window 2
-      node dist/cli.cjs score --county 0068 --since 2026-10-09 --live --limit 1000
-      ```
-- [ ] **Run the county question** with the MCP started with `DATABASE_URL` set
-      (`cd mcp; node dist/server.cjs`): "What should I look at first in Pärnu county from the last 30 days?"
-- [ ] **Fill in step 4** of `docs/demo.md` and the showcase page with the real answer and timing.
+- [ ] **History load.** At 2017-11, going back to 2016-01. `cd ingest && DATABASE_URL=postgres://cumulus:cumulus@localhost:54330/cumulus node dist/cli.cjs backfill --from 2016-01`
+      (start the database first with `npm run localdb`).
+- [ ] **Score the last 30 days nationally.** 5,014 of 7,721 scored. `node dist/cli.cjs score --since 2026-10-10 --live --limit 9000`,
+      then `node dist/cli.cjs feed` so the map's list and pins cover it.
+- [ ] **Score again from the stored copy** once the history is complete: a normal `score` run redoes the `v5-live` scores.
 
-## National copy (local Postgres, `~/.cumulus-pg`)
+## Needs you
 
-- [ ] **Finish the history load.** Loaded: 2021-10 to 2026-11, 2019-10 to 2019-12, 2017-05 to 2017-12. Missing:
-      2016-01 to 2017-04, 2018-01 to 2019-09, 2020-01 to 2021-09. Resumable; done months are skipped. Several runs over
-      different years can go side by side:
-      ```powershell
-      node dist/cli.cjs backfill --from 2016-01
-      ```
-- [ ] **Re-score from the stored copy** once the history is complete: a normal `score` run redoes the `v4-live` scores.
+- [ ] **Merge PR #10** (squash and merge, as for #7 to #9). It carries the Look first list, the calmer overview, the time
+      window fix and the small-area rule.
+- [ ] **Where the nightly job and a managed Postgres live, and how `rank-feed.json` is published.** Without these the live
+      map has no ranked list and nobody else can use the database or the MCP. About $5 to 15 a month for the database and
+      the MCP; the full history is 1 to 1.5 GB. See the deployment view in `docs/architecture.md`. The database comes first.
+- [ ] **A source for the Ikla case** (`ingest/cases/contested.json`): still "confirm against the court document".
+- [ ] **Software licence** before the repo goes public (none today).
+- [ ] **Species display.** Kept for now; an NGO member says it could be illegal. Suggested: hide single points and names.
+- [ ] Confirm the terms of the Esri imagery and the Land Board basemaps.
+- [ ] Rename the repository, the Vercel project and the demo address from EKO-Guard to Cumulus.
 
-## Needs a decision or input
+## Build next
 
-- [ ] **Source URLs for the contested cases** in `ingest/cases/contested.json` (Reiu ×3, Ikla). The project rules require
-      one per case; Ikla is still "confirm against the court document".
-- [ ] **Merge PR #9** after review.
-- [ ] **Pick a software license** before the repo goes public (none today).
-- [ ] **Go public** when wanted: MCP on Fly (`fly.mcp.toml`) plus a managed Postgres (the full history is about
-      1-1.5 GB, more than the free tiers allow), `DATABASE_URL` as a Fly secret and a GitHub secret, and the nightly
-      workflow moved from `ingest/nightly-ingest.workflow.yml` to `.github/workflows/`. Roughly $5-15 a month.
+- [ ] **Detail panel, reasons first.** The rank card has the points; the panel could lead with why the notice is on the list.
+- [ ] **National overview.** Aggregate by county or municipality and load notices for the visible area. Today a 90-day
+      window shows the newest 2,000 of about 21,000; the "Near habitat" list compares against only 40 designated-area
+      polygons per layer nationally.
+- [ ] **Measure drawing 2,000 notices**, and check the rank pins at phone width. Neither was checked.
+- [ ] **A failed night should tell someone.** Runs are logged in `run`, nobody reads it. Also, nightly sees notices by
+      approval date, so one changed or annulled later is missed.
+- [ ] Let the map call `screenNotice` directly instead of the same steps in `useFocusAnalysis`, so the three entry points
+      cannot drift apart.
+- [ ] Satellite tree cover in the MCP (today it is notice records only). Set `VITE_TREECOVER_API` in Vercel to show the
+      satellite button on the live map, and check the Fly service again.
 
-## Later
+## Checking the rank
 
-- [ ] **More known cases with sources.** Calibration has 4 known cases and 48 random notices; aim for about 30 cases
-      before tuning any point values.
-- [ ] **Let the map call `screenNotice` directly** instead of running the same steps in `useFocusAnalysis`, so the three
-      entry points cannot drift apart again.
-- [ ] **Satellite tree cover in the MCP** (today the MCP is notice-record only).
+- [ ] **More known cases, each with a source.** 20 notices from 3 disputes so far, 16 of them one forest (interim
+      suspension, case 3-22-160). Aim for about 30 from different places.
+- [ ] **Data the rank cannot see.** It ranks the Käo forest notices like random ones: their grounds (eagle and woodpecker
+      habitat, green network, general plan) are in no public layer we use. A gap in the data, not in the point values.
+- [ ] The 10 ha floor for designated areas and every other point value are untuned first guesses.
+- [ ] The dispute window is estimated as 30 days from approval (Code of Administrative Court Procedure § 46). When it starts
+      for someone who was not notified was left open in the court order we read.
+- [ ] Satellite model checked in one region only; the baselines are 63 circles.
