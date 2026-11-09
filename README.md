@@ -25,9 +25,10 @@ Cumulus has three parts that work together. **Find with the MCP, look with the m
 | Ask Claude about notices | `mcp/README.md`: run it locally for free, or deploy it |
 | Open one notice directly | `/?permit=<notice number>`, for example `/?permit=50000436647`. Archived and old notices work too |
 | Rank a whole county | Build the national copy (`ingest/README.md`), then ask Claude for `rank_notices` |
-| See how it fits together | `docs/architecture.md`: C4 diagrams (context, containers, scoring core) and the main flow |
+| See how it fits together | `docs/architecture.md`: C4 diagrams (context, containers, deployment, scoring core), the main flow and the nightly flow |
 | Show it to someone | `docs/demo.md`: a tested demo script with the questions to ask and what comes back |
 | Work on the code | `CLAUDE.md` has the commands and the rules |
+| See what is left | `TODO.md` |
 
 Quick start for the map:
 
@@ -48,7 +49,8 @@ npm run build    # type-check and build
 | Satellite-aware tiers, per-notice weighting, pending-area facts | Working for scenes from summer **2026** (the year the baselines were measured); other years fall back to records only. Seen end to end on one Haanja permit; not validated |
 | Baselines | 63 random valid notices, measured on 2026-06-29 to 2026-08-27 scenes. Small: the 90th percentile rests on about six circles |
 | Validation | Satellite model: 20 hand-inspected patches in one region. Tiers: none against contested notices |
-| Look-first rank card, deep links, old-forest and sea-shore layers | Working (this branch). The rank is an untuned first guess, checked on 4 known cases and 48 random notices |
+| Look-first rank card, deep links, old-forest and sea-shore layers | Working (this branch). The rank is an untuned first guess, checked on 20 known notices from 3 disputes and 48 random notices |
+| "Look first" list on the map (ranked notices with reasons, filters, open any notice) | Working locally from `public/rank-feed.json`, written by `ingest feed`. The file is not committed or deployed, so the live demo does not have it yet. Only scored notices appear, and the list says how much of the window is scored |
 | MCP server and national pipeline | Working in tests and locally. Not yet deployed or loaded with national data |
 | Production | The live demo runs the previous version until this branch is merged and deployed. The satellite button is hidden there until `VITE_TREECOVER_API` is set in Vercel |
 
@@ -92,7 +94,9 @@ One number, with its reasons listed, so you can see why a notice came up near th
 | Old pine or spruce stands (100+ years; 150+ adds 1) | up to 3 |
 | Sea-shore building-ban or water-protection zone within 500 m | 1.5 |
 
-The formula lives in `src/services/triageRank.ts` and is shared by the map, the MCP (`assess_permit`, `scan_recent_notices`) and the stored scores; the MCP and the stored scores reach it through one shared screen, `src/services/screenNotice.ts`. Latest check (`npm run calibrate`, 8 Nov 2026, score version v4): 4 known contested notices against 48 random ones. The three Reiu notices rank 13.5 to 14.5; the Ikla notice ranks 3.5 (old pine and a sea-shore zone, no protected-area overlap). At rank 10 or more, 3 of 4 known cases are flagged and 4 of 48 random notices (8%); at rank 6 or more, 21 of 48 (44%). Random notices: median 5, 90th percentile 9. That is a small sample, not an error rate.
+The formula lives in `src/services/triageRank.ts` and is shared by the map, the MCP (`assess_permit`, `scan_recent_notices`) and the stored scores; the MCP and the stored scores reach it through one shared screen, `src/services/screenNotice.ts`. Latest check (`npm run calibrate`, 9 Nov 2026, score version v5): 20 known contested notices from 3 disputes against 48 random ones. The three Reiu notices rank 13.5 to 14.5; the Ikla notice ranks 3.5 (old pine and a sea-shore zone, no protected-area overlap, source not yet confirmed). The other 16 are notices suspended by the Tallinn Administrative Court in January 2022 (case 3-22-160, interim order, final outcome not checked): they rank 0 to 8 with a median of about 5.5, the same as the random notices. At rank 10 or more, 3 of 20 known cases are flagged and 4 of 48 random notices (8%); at rank 8 or more, 6 of 20 (30%) against 12 of 48 (25%), which is no better than chance. Random notices: median 5, 90th percentile 9.
+
+What that says: the rank finds notices crowded inside a protected area (Reiu). It does not see what the Käo forest challenge was about: habitat of the white-tailed eagle and the three-toed woodpecker, the green network and a conflict with the municipal general plan. No public layer we use shows those, so this is a gap in the data, not something to fix by changing point values. Sixteen of the 20 are one forest and were picked by the people who challenged them, so this is a first look, not an error rate.
 
 ### Sensitivity rules (not a score)
 
@@ -104,7 +108,7 @@ The formula lives in `src/services/triageRank.ts` and is shared by the map, the 
 
 ### Notice concentration in designated areas
 
-When the permit lies inside a protected area, Natura site or compensation area that fits within the loaded surroundings, the evidence list says how much of that area is already under notices: since 2018, in the last 6 months and in the last 90 days (a centre-in-polygon count, so an upper-end figure). Past 25% since 2018 or 5% in six months the line is labelled "Dense approvals". The labels come from one case (Reiu compensation areas, Jan 2024: about 22% since 2018 and 5% in six months at approval, 27% today) and are **not validated**; they never change a tier. Larger areas are listed in the blind spots instead. The compensation-area layer (`eelis:kr_hyvitusala`, 110 areas) is also part of the habitat overlap check.
+When the permit lies inside a protected area, Natura site or compensation area that is at least 10 ha and fits within the loaded surroundings, the evidence list says how much of that area is already under notices: since 2018, in the last 6 months and in the last 90 days (a centre-in-polygon count, so an upper-end figure). Past 25% since 2018 or 5% in six months the line is labelled "Dense approvals". The labels come from one case (Reiu compensation areas, Jan 2024: about 22% since 2018 and 5% in six months at approval, 27% today) and are **not validated**; they never change a tier. Larger areas are listed in the blind spots instead. Areas under 10 ha are left out: one or two plots fill them, so their share says nothing about a pattern (a 1 ha peatland once read 98% and put a 0.4 ha clear-cut at the top of a county list). The compensation-area layer (`eelis:kr_hyvitusala`, 110 areas) is also part of the habitat overlap check.
 
 ### Pressure tier
 
@@ -292,7 +296,7 @@ The MCP and the pipeline have their own checks: `npm run smoke` in `mcp/` and `n
 - Notice layers are capped per request (the panel says when a load is partial); a dense 5 km box can hit the archive cap.
 - Distances use bounding boxes, not polygon edges, and a notice counts whole even if only its edge is inside the radius.
 - Not built in Docker locally; the Fly build is the only one that has run.
-- Tune the look-first rank on a library of about 30 contested notices with sources (4 so far; `ingest/cases/contested.json`).
+- Tune the look-first rank on a library of about 30 contested notices with sources (20 notices from 3 disputes so far; `ingest/cases/contested.json`).
 - Not public, so not covered: exact sites of the most protected species, permanent habitats, military-land buffers.
 - Enable the satellite button in production: set `VITE_TREECOVER_API` in Vercel and redeploy.
 - Rename the repository, the Vercel project and the live demo address from EKO-Guard to Cumulus.

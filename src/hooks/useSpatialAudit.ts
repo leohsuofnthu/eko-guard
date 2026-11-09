@@ -7,6 +7,7 @@ import { runSpatialAuditProgressive } from '../services/spatialEngine';
 import type {
   ApiSourceStates,
   PermitCollection,
+  PermitCoverage,
   ProtectedZoneCollection,
 } from '../types';
 
@@ -23,6 +24,8 @@ interface UseSpatialAuditResult {
   error: string | null;
   protectedZones: ProtectedZoneCollection | null;
   permits: PermitCollection | null;
+  /** The newest `shown` of `total` notices in the chosen window; null while unknown. */
+  permitCoverage: PermitCoverage | null;
   sources: ApiSourceStates;
   lastSyncedAt: number | null;
   hasLoadedOnce: boolean;
@@ -54,6 +57,7 @@ export function useSpatialAudit(
   const [protectedZones, setProtectedZones] =
     useState<ProtectedZoneCollection | null>(null);
   const [permits, setPermits] = useState<PermitCollection | null>(null);
+  const [permitCoverage, setPermitCoverage] = useState<PermitCoverage | null>(null);
   const [sources, setSources] = useState<ApiSourceStates>(IDLE_SOURCES);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
@@ -75,6 +79,7 @@ export function useSpatialAudit(
         if (cached && !cancelled) {
           setProtectedZones(cached.protectedZones);
           setPermits(cached.permits);
+          setPermitCoverage(cached.permitCoverage ?? null);
           setSources(cached.sources);
           setLastSyncedAt(Date.now());
           setHasLoadedOnce(true);
@@ -83,6 +88,7 @@ export function useSpatialAudit(
           setProgress(null);
         } else {
           setLoading(true);
+          setPermitCoverage(null); // the note about the previous window must not stay up while the new one loads
           setSources({ metsaregister: 'loading', eelis: 'loading' });
           setProgress({ percent: 4, label: 'Starting spatial audit…' });
         }
@@ -94,6 +100,7 @@ export function useSpatialAudit(
 
           if (event.stage === 'permits') {
             setPermits(event.permits);
+            setPermitCoverage(event.permitCoverage);
             setProtectedZones((prev) => prev ?? EMPTY_ZONES);
             setSources((prev) => ({
               ...prev,
@@ -134,6 +141,7 @@ export function useSpatialAudit(
         if (cancelled) return;
         setProtectedZones(result.protectedZones);
         setPermits(result.permits);
+        setPermitCoverage(result.permitCoverage ?? null);
         setSources(result.sources);
         setLastSyncedAt(Date.now());
         setHasLoadedOnce(true);
@@ -183,6 +191,7 @@ export function useSpatialAudit(
     error,
     protectedZones,
     permits,
+    permitCoverage,
     sources,
     lastSyncedAt,
     hasLoadedOnce,

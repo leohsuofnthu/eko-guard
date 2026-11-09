@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import {
   DATE_WINDOWS,
+  PERMIT_CAP,
   REGION_PRESETS,
   type DateWindowId,
   type RegionId,
@@ -30,6 +31,7 @@ import type {
   ApiSourceStates,
   ApiSourceStatus,
   HabitatLayerId,
+  PermitCoverage,
 } from '../../types';
 import { CumulusMark } from '../brand/CumulusMark';
 import { NordicForest } from '../brand/NordicForest';
@@ -200,12 +202,20 @@ interface SidebarProps {
   onToggleWorkCode: (code: WorkCodeFilterId) => void;
   regionId: RegionId;
   dateWindowId: DateWindowId;
+  /** How much of the chosen window is on the map; the note under the time window says when the cap cut it. */
+  permitCoverage?: PermitCoverage | null;
   onRegionChange: (id: RegionId) => void;
   onDateWindowChange: (id: DateWindowId) => void;
   watch: WatchSettings;
   onWatchChange: (patch: Partial<WatchSettings>) => void;
   lastSyncedAt: number | null;
   onRefresh: () => void;
+}
+
+/** True when the window holds more notices than the map loaded. With no total from the server, a full cap is the signal. */
+function isCut(c: PermitCoverage | null | undefined): c is PermitCoverage {
+  if (!c) return false;
+  return c.total != null ? c.total > c.shown : c.shown >= PERMIT_CAP;
 }
 
 export function Sidebar({
@@ -217,6 +227,7 @@ export function Sidebar({
   onToggleWorkCode,
   regionId,
   dateWindowId,
+  permitCoverage,
   onRegionChange,
   onDateWindowChange,
   watch,
@@ -292,6 +303,14 @@ export function Sidebar({
                 );
               })}
             </div>
+            {isCut(permitCoverage) ? (
+              <p role="status" className="mt-1.5 text-[11px] leading-snug text-fog-600">
+                {permitCoverage.total != null
+                  ? `Showing the newest ${permitCoverage.shown.toLocaleString()} of ${permitCoverage.total.toLocaleString()} notices in this window.`
+                  : `Showing the newest ${permitCoverage.shown.toLocaleString()} notices; the window may hold more.`}{' '}
+                Pick a smaller area or a shorter window to see them all.
+              </p>
+            ) : null}
           </div>
 
           <details className="group" open>

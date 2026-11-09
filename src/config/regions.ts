@@ -20,9 +20,15 @@ export interface RegionPreset {
   bbox: string;
   center: [number, number];
   zoom: number;
-  permitLimit: number;
   habitatLimit: number;
 }
+
+/**
+ * Most notices one request loads, newest first. Measured on the public server (Nov 2026): 1,500 notices took about 3 s
+ * and 3.4 MB, so 2,000 is about 4 s and 4.5 MB. Nationally the last 7 days hold about 2,600 notices, 30 days about
+ * 7,700 and 90 days about 21,000, which cannot all be drawn at once. When a window holds more, the panel says so.
+ */
+export const PERMIT_CAP = 2000;
 
 /** Leaflet [[south, west], [north, east]] from region WFS bbox (minLon,minLat,maxLon,maxLat,…). */
 export function regionMaxBounds(
@@ -55,7 +61,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '26.2,57.55,26.85,57.9,EPSG:4326',
     center: [57.7126, 26.505],
     zoom: 12,
-    permitLimit: 80,
     habitatLimit: 40,
   },
   voru: {
@@ -65,7 +70,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '26.4,57.4,27.6,58.0,EPSG:4326',
     center: [57.72, 27.0],
     zoom: 10,
-    permitLimit: 120,
     habitatLimit: 60,
   },
   soomaa: {
@@ -75,7 +79,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '24.65,58.25,25.35,58.6,EPSG:4326',
     center: [58.42, 25.0],
     zoom: 11,
-    permitLimit: 100,
     habitatLimit: 50,
   },
   alam_pedja: {
@@ -85,7 +88,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '25.95,58.35,26.55,58.7,EPSG:4326',
     center: [58.52, 26.25],
     zoom: 11,
-    permitLimit: 100,
     habitatLimit: 50,
   },
   lahemaa: {
@@ -95,7 +97,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '25.45,59.35,26.35,59.72,EPSG:4326',
     center: [59.55, 25.9],
     zoom: 10,
-    permitLimit: 120,
     habitatLimit: 60,
   },
   tartu: {
@@ -105,7 +106,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '26.0,58.0,27.35,58.75,EPSG:4326',
     center: [58.38, 26.7],
     zoom: 9,
-    permitLimit: 140,
     habitatLimit: 70,
   },
   parnu: {
@@ -115,7 +115,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '23.9,58.05,25.25,58.75,EPSG:4326',
     center: [58.4, 24.55],
     zoom: 9,
-    permitLimit: 140,
     habitatLimit: 70,
   },
   saaremaa: {
@@ -125,7 +124,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '21.7,57.85,23.35,58.65,EPSG:4326',
     center: [58.3, 22.5],
     zoom: 9,
-    permitLimit: 120,
     habitatLimit: 60,
   },
   south: {
@@ -135,7 +133,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '25.5,57.4,27.8,58.4,EPSG:4326',
     center: [57.85, 26.6],
     zoom: 9,
-    permitLimit: 150,
     habitatLimit: 80,
   },
   estonia: {
@@ -145,7 +142,6 @@ export const REGION_PRESETS: Record<RegionId, RegionPreset> = {
     bbox: '21.5,57.5,28.3,59.8,EPSG:4326',
     center: [58.6, 25.0],
     zoom: 7,
-    permitLimit: 120,
     habitatLimit: 40,
   },
 };

@@ -1,7 +1,8 @@
 import type { AuditQuery } from '../config/regions';
 import type { SpatialAuditResult } from '../types';
 
-const PREFIX = 'eko-guard-audit-v5:';
+// v6: the window is now part of the request; results cached under v5 hold only the newest 120 notices.
+const PREFIX = 'eko-guard-audit-v6:';
 const TTL_MS = 12 * 60 * 1000;
 
 function cacheKey(query: AuditQuery): string {

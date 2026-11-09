@@ -3,6 +3,7 @@ import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon } from
 
 import {
   DATE_WINDOWS,
+  PERMIT_CAP,
   REGION_PRESETS,
   type AuditQuery,
   type DateWindowId,
@@ -23,6 +24,7 @@ import type {
   ApiSourceStatus,
   HabitatLayerId,
   PermitCollection,
+  PermitCoverage,
   PermitFeature,
   PermitProperties,
   ProtectedZoneCollection,
@@ -43,16 +45,50 @@ function eelisUrl(regionId: RegionId, typeName: string): string {
   );
 }
 
-/** Omit otsuse_pohjendus (often huge) — load lazily via fetchPermitDecisionReason. */
-function metsUrl(regionId: RegionId): string {
-  const r = REGION_PRESETS[regionId];
+const METS_FEATURES = '/api/metsaregister/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=metsaregister:teatis';
+
+/**
+ * CQL for the notices to load: inside the region box and, for a time window, approved on or after the cut-off day.
+ * The date is part of the request, so a 7-day window really is 7 days even when the newest notices are thousands.
+ * (The `bbox` parameter cannot be combined with `cql_filter`, hence BBOX() inside the filter.)
+ */
+export function permitFilter(regionId: RegionId, dateWindowId: DateWindowId, now: number = Date.now()): string {
+  const [w, s, e, n] = REGION_PRESETS[regionId].bbox.split(',');
+  const box = `BBOX(shape,${w},${s},${e},${n},'EPSG:4326')`;
+  const days = DATE_WINDOWS.find((d) => d.id === dateWindowId)?.days;
+  if (!days) return box;
+  const since = new Date(now - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return `${box} AND otsus_kinnitatud_kp >= '${since}'`;
+}
+
+/** The newest PERMIT_CAP notices in the window. otsuse_pohjendus is not asked for here; fetchPermitDecisionReason loads it later. */
+export function permitsUrl(regionId: RegionId, dateWindowId: DateWindowId, now?: number): string {
   return (
-    `/api/metsaregister/ows?service=WFS&version=2.0.0&request=GetFeature` +
-    `&typeNames=metsaregister:teatis` +
-    `&outputFormat=application/json&srsName=EPSG:4326` +
-    `&count=${r.permitLimit}&bbox=${r.bbox}` +
-    `&sortBy=otsus_kinnitatud_kp+D`
+    `${METS_FEATURES}&outputFormat=application/json&srsName=EPSG:4326` +
+    `&count=${PERMIT_CAP}&sortBy=otsus_kinnitatud_kp+D` +
+    `&cql_filter=${encodeURIComponent(permitFilter(regionId, dateWindowId, now))}`
   );
+}
+
+/** How many notices the window holds in all (a count only, no features). */
+export function permitsHitsUrl(regionId: RegionId, dateWindowId: DateWindowId, now?: number): string {
+  return `${METS_FEATURES}&resultType=hits&cql_filter=${encodeURIComponent(permitFilter(regionId, dateWindowId, now))}`;
+}
+
+/** The total behind the cap, or null when the server does not answer; the map still works without it. */
+async function fetchPermitTotal(regionId: RegionId, dateWindowId: DateWindowId): Promise<number | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10_000);
+  try {
+    const response = await fetch(permitsHitsUrl(regionId, dateWindowId), { signal: controller.signal });
+    if (!response.ok) return null;
+    const match = /numberMatched="(\d+)"/.exec(await response.text());
+    return match ? Number(match[1]) : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function isPolygonLike(geometry: Geometry | null | undefined): boolean {
@@ -333,16 +369,23 @@ function filterPermitsByDateWindow(
   };
 }
 
-export async function fetchLoggingPermits(regionId: RegionId): Promise<{
+export async function fetchLoggingPermits(
+  regionId: RegionId,
+  dateWindowId: DateWindowId,
+): Promise<{
   data: PermitCollection;
   status: ApiSourceStatus;
+  /** All notices the window holds, so the panel can say when the cap cut the list; null if unknown. */
+  total: number | null;
 }> {
   let lastError: unknown;
+  const totalPromise = fetchPermitTotal(regionId, dateWindowId);
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
-      const data = normalizePermits(await fetchGeoJSON(metsUrl(regionId)));
-      console.log(`Metsaregister live: ${data.features.length} permits (newest first)`);
-      return { data, status: 'live' };
+      const data = normalizePermits(await fetchGeoJSON(permitsUrl(regionId, dateWindowId)));
+      const total = await totalPromise;
+      console.log(`Metsaregister live: ${data.features.length} of ${total ?? '?'} permits in the window (newest first)`);
+      return { data, status: 'live', total };
     } catch (error) {
       lastError = error;
       console.warn(`Metsaregister attempt ${attempt} failed`, error);
@@ -706,6 +749,7 @@ export type AuditProgressEvent =
       stage: 'permits';
       permits: PermitCollection;
       metsaregister: ApiSourceStatus;
+      permitCoverage: PermitCoverage;
     }
   | {
       stage: 'habitats';
@@ -728,7 +772,7 @@ export async function runSpatialAuditProgressive(
 ): Promise<SpatialAuditResult> {
   onProgress({ stage: 'start' });
 
-  const permitsPromise = fetchLoggingPermits(query.regionId);
+  const permitsPromise = fetchLoggingPermits(query.regionId, query.dateWindowId);
   const habitatsPromise = fetchProtectedZones(query.regionId, (done, total, layerId) => {
     onProgress({ stage: 'habitats', done, total, layerId });
   });
@@ -739,11 +783,14 @@ export async function runSpatialAuditProgressive(
     query.dateWindowId,
   );
 
+  const permitCoverage: PermitCoverage = { shown: datedPermits.features.length, total: permitsResult.total };
+
   // Phase 1 — permits only (safe status); overview heat can show immediately
   onProgress({
     stage: 'permits',
     permits: datedPermits,
     metsaregister: permitsResult.status,
+    permitCoverage,
   });
 
   const habitatsResult = await habitatsPromise;
@@ -770,6 +817,7 @@ export async function runSpatialAuditProgressive(
       eelis: habitatsResult.status,
       metsaregister: permitsResult.status,
     },
+    permitCoverage,
   };
 
   onProgress({ stage: 'complete', result });

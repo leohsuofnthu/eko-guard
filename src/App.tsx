@@ -15,6 +15,8 @@ import {
   REGION_PRESETS,
   type AuditQuery,
 } from './config/regions';
+import { useRankFeed } from './hooks/useRankFeed';
+import { groupByPlace, rankBand } from './services/rankFeed';
 import { useSpatialAudit } from './hooks/useSpatialAudit';
 import {
   loadWatchSettings,
@@ -77,12 +79,20 @@ export default function App() {
     error,
     protectedZones,
     permits,
+    permitCoverage,
     sources,
     lastSyncedAt,
     refresh,
   } = useSpatialAudit(query, {
     pollMs: watch.enabled ? Math.max(watch.pollMinutes, 1) * 60_000 : null,
   });
+
+  const { feed: rankFeed } = useRankFeed();
+  // The places to pin on the national overview: the best-ranked ones, at most 30, without the ordinary tail.
+  const rankPins = useMemo(
+    () => (rankFeed ? groupByPlace(rankFeed.items).filter((g) => rankBand(g.best.rank) !== 'later').slice(0, 30) : []),
+    [rankFeed],
+  );
 
   const habitatFiltered = useMemo(() => {
     if (!protectedZones || !permits) return null;
@@ -147,8 +157,20 @@ export default function App() {
     setFocusToken((t) => t + 1);
   };
 
+  // A notice from the ranked list can lie outside what the map loaded (the cap, another window): fetch it, as a link does.
   const handleFocusAlert = (permitId: string) => {
-    enterDetailOnPermit(permitId);
+    if (filtered?.permits.features.some((f) => f.properties.id === permitId)) {
+      enterDetailOnPermit(permitId);
+      return;
+    }
+    fetchPermitById(permitId).then((f) => {
+      if (!f) {
+        setLinkError(`Notice ${permitId} was not found in the Metsaregister.`);
+        return;
+      }
+      setLinkedPermit(f);
+      enterDetailOnPermit(permitId);
+    });
   };
 
   const handleToggleWorkCode = (code: WorkCodeFilterId) => {
@@ -224,6 +246,7 @@ export default function App() {
       onToggleWorkCode={handleToggleWorkCode}
       regionId={query.regionId}
       dateWindowId={query.dateWindowId}
+      permitCoverage={permitCoverage}
       onRegionChange={(regionId) => setQuery((q) => ({ ...q, regionId }))}
       onDateWindowChange={(dateWindowId) => setQuery((q) => ({ ...q, dateWindowId }))}
       watch={watch}
@@ -255,6 +278,7 @@ export default function App() {
             protectedZones={filtered?.protectedZones}
             permits={mapPermits}
             clusters={clusters}
+            pins={rankPins}
             riskById={riskIndex?.byId ?? EMPTY_RISK}
             activeCluster={activeCluster}
             onSelectCluster={setActiveCluster}
@@ -288,6 +312,7 @@ export default function App() {
             loading={loading}
             focusedPermitId={focusPermitId}
             onFocusAlert={handleFocusAlert}
+            feed={rankFeed}
           />
         )}
       </div>

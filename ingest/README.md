@@ -15,7 +15,7 @@ extensions, so any managed host works (Supabase, Neon, Fly Postgres).
 **No database yet?** `npm run localdb` (in `ingest/`, after `npm ci`) starts a Postgres on your own computer, with
 the data kept in `~/.cumulus-pg`. Leave that window open and set `DATABASE_URL` to the address it prints. It is for
 trying things locally; use a managed Postgres for anything other people use. The full history from 2016 is about
-1-1.5 GB and takes a few hours to load (several `backfill --from A --to B` runs over different years can go side by
+0.6 GB (measured: 530 MB for the nine years from 2017-11, about 55 MB more a year; a stored score adds about 2.4 KB, so score a recent window rather than all of it) and takes a few hours to load (several `backfill --from A --to B` runs over different years can go side by
 side; loading a month twice changes nothing).
 
 ```
@@ -27,18 +27,31 @@ node dist/cli.cjs backfill --from 2018-01        # history, month by month, newe
 node dist/cli.cjs nightly                        # the last 3 days, overlapping on purpose
 node dist/cli.cjs status                         # notices per county, last runs
 node dist/cli.cjs score --county 0068 --limit 200  # score notices that have no current score (newest first)
+node dist/cli.cjs score --county 0068 --since 2026-10-01 --live   # before the history is loaded: neighbours from the public server
 node dist/cli.cjs top --county 0068 --days 7       # the triage list: highest rank first
+node dist/cli.cjs digest --county 0068 --days 30 > pärnu.md   # the same list in plain words, with map links, to share
 ```
+
+**The weekly list.** `digest` is what to hand to a person: the top notices (default 10) that can still be challenged, each
+with its place, size, days left and the reasons in plain sentences, plus a map link. It states how many notices in the window are not scored yet
+(they cannot appear), and repeats that the order is a work list and not a finding. Only stored facts become sentences; run `score` first.
+
+**The list on the map.** `node dist/cli.cjs feed` writes `../public/rank-feed.json`: the top 400 scored notices that can still be challenged
+(`--days`, `--limit`, `--out` change that), with the reasons, small labels and the coverage (how many notices of the window are scored). The map is a static
+site and cannot reach the database, so this file is the hand-over; it shows as the "Look first" tab next to the habitat list. The file is generated, listed in
+`.gitignore` and not committed. Rebuild it after each nightly `score`. Where it is not deployed, the map shows the habitat list alone, as before.
 
 `score` runs the same assessment as the map and the MCP (`src/services/screenNotice.ts`), but reads the neighbouring notices from our
 copy instead of the public server (one fetch fewer, about 1 s saved per notice). Other pressure sources and the
-ecological context are still fetched live. Each result is stored with its version (`v4`), facts, gaps,
+ecological context are still fetched live. With `--live` it reads the neighbouring notices from the public server instead, as the map does: correct before the
+history is loaded, about 1 s slower per notice, and stored as `v5-live` so the next normal `score` run redoes it from
+our copy. Each result is stored with its version (`v5`), facts, gaps,
 a percentile among the notices of its own county, and a triage rank (the same formula as the map's look-first rank card, `src/services/triageRank.ts`). The rank orders a work list; it is not
 a measure of risk. Failed notices are retried after an hour.
 
 Check the rank against known cases: `npm run calibrate` scores the contested notices in `cases/contested.json`
-and a seeded random sample, and prints where the known cases fall (`--controls N`, `--cases file`). Four known cases is
-far too few to tune on; the aim is about 30, each with a source.
+and a seeded random sample, and prints where the known cases fall (`--controls N`, `--cases file`). Twenty known notices from three disputes (sixteen of them one forest) is
+still too few to tune on; the aim is about 30, each with a source.
 
 Check against the live path: `npm run compare -- <notice> [<notice> ...]` loads a notice's whole
 neighbourhood into a throwaway Postgres and scores it both ways. On three notices tiers and sensitivity

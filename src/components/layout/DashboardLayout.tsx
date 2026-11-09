@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { WorkCodeFilterId } from '../../config/fellingTypes';
 import type { DateWindowId, RegionId } from '../../config/regions';
 import type { WatchSettings } from '../../hooks/useWatchAlerts';
-import type { ApiSourceStates, HabitatLayerId } from '../../types';
+import type { ApiSourceStates, HabitatLayerId, PermitCoverage } from '../../types';
 import { Sidebar } from './Sidebar';
 
 interface DashboardLayoutProps {
@@ -16,6 +16,7 @@ interface DashboardLayoutProps {
   onToggleWorkCode: (code: WorkCodeFilterId) => void;
   regionId: RegionId;
   dateWindowId: DateWindowId;
+  permitCoverage?: PermitCoverage | null;
   onRegionChange: (id: RegionId) => void;
   onDateWindowChange: (id: DateWindowId) => void;
   watch: WatchSettings;
@@ -34,6 +35,7 @@ export function DashboardLayout({
   onToggleWorkCode,
   regionId,
   dateWindowId,
+  permitCoverage,
   onRegionChange,
   onDateWindowChange,
   watch,
@@ -52,6 +54,7 @@ export function DashboardLayout({
         onToggleWorkCode={onToggleWorkCode}
         regionId={regionId}
         dateWindowId={dateWindowId}
+        permitCoverage={permitCoverage}
         onRegionChange={onRegionChange}
         onDateWindowChange={onDateWindowChange}
         watch={watch}

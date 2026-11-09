@@ -4,6 +4,22 @@
     { "id": "50000678409", "name": "Reiu grouse compensation area, Jan 2024", "expect": "flag", "source": "Reiu notices discussed in this project; part of the 31 notices approved in a month in the compensation area" },
     { "id": "50000678441", "name": "Reiu grouse compensation area, Jan 2024", "expect": "flag", "source": "as above" },
     { "id": "50000678417", "name": "Reiu grouse compensation area, Jan 2024", "expect": "flag", "source": "as above" },
-    { "id": "50000436647", "name": "Ikla-Häädemeeste coastal old pine, Nov 2020", "expect": "flag", "source": "candidate found by search for the Nov 2020 court suspension; confirm against the court document" }
+    { "id": "50000436647", "name": "Ikla-Häädemeeste coastal old pine, Nov 2020", "expect": "flag", "source": "candidate found by search for the Nov 2020 court suspension; confirm against the court document" },
+    { "id": "50000530825", "name": "Käo forest (white-tailed eagle, three-toed woodpecker), interim suspension Jan 2022", "expect": "flag", "source": "Tallinn Administrative Court order 28.01.2022, case 3-22-160 (Päästame Eesti Metsad MTÜ v Keskkonnaamet); suspended pending the final ruling, final outcome not checked; copy: https://adr-docs.karlerss.com/RN38afv6t1LkzhUExkwmTfArJfDeD9Y8/3-22-160%20k%C3%A4iguta%2C%20E%C3%95K.docx" },
+    { "id": "50000533621", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000530825 (case 3-22-160)" },
+    { "id": "50000533623", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000530825 (case 3-22-160)" },
+    { "id": "50000533625", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000530825 (case 3-22-160)" },
+    { "id": "50000525301", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000530825 (case 3-22-160); Keskkonnaamet argued this one was challenged out of time, the court suspended it anyway for now" },
+    { "id": "50000525303", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000486685", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000499265", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000499267", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000534401", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000494731", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000494733", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000494735", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000494737", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000522735", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" },
+    { "id": "50000503973", "name": "Käo forest, interim suspension Jan 2022", "expect": "flag", "source": "as 50000525301 (case 3-22-160)" }
   ]
 }

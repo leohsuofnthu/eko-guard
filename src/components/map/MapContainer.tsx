@@ -10,6 +10,7 @@ import {
 import type { ImpactSettings } from '../../config/accumulatedImpact';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import type { HeatCluster } from '../../services/heatClusters';
+import type { RankGroup } from '../../services/rankFeed';
 import type { PermitCollection, ProtectedZoneCollection } from '../../types';
 import {
   REGION_PRESETS,
@@ -78,6 +79,8 @@ interface MapViewProps {
   protectedZones?: ProtectedZoneCollection | null;
   permits?: PermitCollection | null;
   clusters: HeatCluster[];
+  /** Places to look at first, drawn as numbered pins on the national overview. */
+  pins?: RankGroup[];
   riskById: Map<string, { score: number; level: string }>;
   activeCluster: HeatCluster | null;
   onSelectCluster: (cluster: HeatCluster | null) => void;
@@ -103,6 +106,7 @@ export function MapView({
   protectedZones,
   permits,
   clusters,
+  pins,
   riskById,
   activeCluster,
   onSelectCluster,
@@ -188,6 +192,8 @@ export function MapView({
             clusters={clusters}
             activeClusterId={activeCluster?.id ?? null}
             onSelectCluster={(c) => onSelectCluster(c)}
+            pins={pins}
+            onSelectPin={onSelectPermit}
           />
         ) : (
           <>

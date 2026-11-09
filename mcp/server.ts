@@ -195,7 +195,7 @@ async function resolveWhere(a: { area_name?: string; place_name?: string; lat?: 
 /** The look-first rank, shaped for answers. Same formula as the map's rank card and the stored scores. */
 const rankOut = (t: { rank: number; parts: { label: string; points: number; why: string }[]; notMeasured: string[] }) => ({
   rank: +t.rank.toFixed(1), why: t.parts.map((p) => `${p.label} (+${p.points}): ${p.why}`), not_measured: t.notMeasured,
-  meaning: 'Order for a work list: higher = look first. Not a risk measure and not a finding that the notice is unlawful. Point values are untuned first guesses (calibrated on 4 known cases + 48 random notices).',
+  meaning: 'Order for a work list: higher = look first. Not a risk measure and not a finding that the notice is unlawful. Point values are untuned first guesses (calibrated on 20 known notices from 3 disputes + 48 random notices).',
 });
 
 function spansNesting(approved: string, validUntil: string) {

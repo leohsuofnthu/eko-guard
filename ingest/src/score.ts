@@ -11,7 +11,9 @@ import { concentrationPoints } from '../../src/services/triageRank';
 import type { Db } from './db';
 
 /** Bump when a scoring rule changes: every notice is then scored again by the next run. */
-export const SCORE_VERSION = 'v4'; // v4: shared screenNotice; suggested action names a dense designated area
+export const SCORE_VERSION = 'v5'; // v5: designated areas under 10 ha no longer count for concentration; v4: shared screenNotice
+/** Version stored for a --live score: the next normal run sees it as out of date and redoes it from the stored copy. */
+export const LIVE_VERSION = `${SCORE_VERSION}-live`;
 export const RADIUS_KM = 3;
 export const WINDOW_YEARS = 10;
 
@@ -41,7 +43,10 @@ export async function dbNoticeItems(db: Db, lon: number, lat: number, boxKm: num
 export { concentrationPoints, extraPoints } from '../../src/services/triageRank';
 
 export interface ScoreOptions {
-  /** Fetch the neighbouring notices from the public layers, as the map does, instead of from our copy. For comparison only. */
+  /**
+   * Fetch the neighbouring notices from the public layers, as the map does, instead of from our copy. Correct before
+   * the history is loaded (one fetch more per notice); stored as LIVE_VERSION so a normal run redoes it later.
+   */
   live?: boolean;
   /** Do not write the result. */
   dry?: boolean;
@@ -84,19 +89,21 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
        pressure_tier=EXCLUDED.pressure_tier, pressure_percentile=EXCLUDED.pressure_percentile, pressure_score=EXCLUDED.pressure_score, sensitivity=EXCLUDED.sensitivity,
        sensitivity_reasons=EXCLUDED.sensitivity_reasons, facts=EXCLUDED.facts, gaps=EXCLUDED.gaps, action=EXCLUDED.action, days_left=EXCLUDED.days_left,
        rank_score=EXCLUDED.rank_score, detail=EXCLUDED.detail`,
-    [id, SCORE_VERSION, RADIUS_KM, WINDOW_YEARS, a.pressure, a.pressurePercentile, impact.score, a.sensitivity, JSON.stringify(a.sensitivityReasons), JSON.stringify(a.facts),
+    [id, opts.live ? LIVE_VERSION : SCORE_VERSION, RADIUS_KM, WINDOW_YEARS, a.pressure, a.pressurePercentile, impact.score, a.sensitivity, JSON.stringify(a.sensitivityReasons), JSON.stringify(a.facts),
      JSON.stringify(a.gaps), a.action, a.daysLeftToDispute, rank, JSON.stringify(detail)],
   );
   return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling, conc: concentration, old: ctx.oldStands?.conifer100 ?? null, shore: ctx.seashore?.zones.length ?? null, concDetail: conc.zones.map((z) => `${z.name}: ${Math.round(z.share2018 * 100)}% since 2018, ${Math.round(z.share6m * 100)}% last 6 mo, ${z.n90} notices/90d`) };
 }
 
-export interface BatchOptions { ids?: string[]; limit?: number; since?: string; mkood?: string; concurrency?: number; log?: (s: string) => void }
+export interface BatchOptions { ids?: string[]; limit?: number; since?: string; mkood?: string; concurrency?: number; live?: boolean; log?: (s: string) => void }
 
 /** Score notices that have no current score (or a failed one older than an hour), newest first. */
 export async function scoreBatch(db: Db, o: BatchOptions = {}) {
   const log = o.log ?? (() => {});
-  const where: string[] = [`(s.notice_id IS NULL OR s.version <> $1 OR (s.status <> 'ok' AND s.scored_at < now() - interval '1 hour'))`];
-  const args: unknown[] = [SCORE_VERSION];
+  // a normal run redoes live scores; a live run skips notices that already have either kind of current score
+  const current = o.live ? [SCORE_VERSION, LIVE_VERSION] : [SCORE_VERSION];
+  const where: string[] = [`(s.notice_id IS NULL OR s.version <> ALL($1) OR (s.status <> 'ok' AND s.scored_at < now() - interval '1 hour'))`];
+  const args: unknown[] = [current];
   if (o.ids?.length) { args.push(o.ids); where.push(`n.id = ANY($${args.length})`); }
   if (o.since) { args.push(o.since); where.push(`n.approved >= $${args.length}`); }
   if (o.mkood) { args.push(o.mkood); where.push(`n.mkood = $${args.length}`); }
@@ -106,7 +113,7 @@ export async function scoreBatch(db: Db, o: BatchOptions = {}) {
   await Promise.all(Array.from({ length: Math.min(o.concurrency ?? 3, todo.length) }, async () => {
     while (next < todo.length) {
       const id = todo[next++];
-      try { await scoreNotice(db, id); ok++; }
+      try { await scoreNotice(db, id, { live: o.live }); ok++; }
       catch (e) {
         failed++;
         await db.query(
