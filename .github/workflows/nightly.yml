@@ -1,0 +1,74 @@
+# Every night: copy new felling notices into Postgres, score them, and publish the ranked list the map reads.
+# Needs one repository secret: DATABASE_URL. Without it the run exits quietly, so this file is safe to merge before the
+# database exists. Scheduled runs only start from the default branch.
+# Before the first run, fill the database by hand: `migrate`, `regions`, then `backfill` or `copy` (see ingest/README.md).
+name: nightly
+
+on:
+  schedule:
+    - cron: '41 1 * * *' # 01:41 UTC
+  workflow_dispatch:
+
+# One night at a time, and never cut a run short: a half-scored night is redone by the next one, but a half-written feed is not.
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+# The last step commits the ranked list back to the branch.
+permissions:
+  contents: write
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check secret
+        id: check
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "DATABASE_URL is not set: skipping"; echo "go=false" >> "$GITHUB_OUTPUT"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Install and build
+        if: steps.check.outputs.go == 'true'
+        run: |
+          npm ci --ignore-scripts
+          cd ingest
+          npm ci --ignore-scripts
+          npm run build
+      - name: Refresh boundaries on the 1st of the month
+        if: steps.check.outputs.go == 'true'
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then node ingest/dist/cli.cjs regions; fi
+      - name: Load the last 3 days
+        if: steps.check.outputs.go == 'true'
+        run: node ingest/dist/cli.cjs nightly --days 3
+      # About 270 new notices a day at about 0.5 s each from the stored copy. Seven days back also retries any notice
+      # that failed on an earlier night. A change to the scoring rules needs a one-off `score --since <30 days ago>` by hand.
+      - name: Score what is new
+        if: steps.check.outputs.go == 'true'
+        run: node ingest/dist/cli.cjs score --since "$(date -u -d '7 days ago' +%F)" --limit 3000
+      - name: Write the ranked list
+        if: steps.check.outputs.go == 'true'
+        run: node ingest/dist/cli.cjs feed --out public/rank-feed.json
+      # Vercel blocks a deployment whose commit author is not linked to a GitHub account, so commit as the owner's
+      # noreply address, not as github-actions[bot]. The file is git-ignored for local work, hence add -f.
+      - name: Publish the list
+        if: steps.check.outputs.go == 'true'
+        run: |
+          git config user.name "leohsuofnthu"
+          git config user.email "42263429+leohsuofnthu@users.noreply.github.com"
+          git add -f public/rank-feed.json
+          if git diff --cached --quiet; then
+            echo "The list did not change."
+          else
+            git commit -m "chore: ranked list $(date -u +%F)"
+            git push
+          fi
+      - name: Summary
+        if: steps.check.outputs.go == 'true'
+        run: node ingest/dist/cli.cjs status

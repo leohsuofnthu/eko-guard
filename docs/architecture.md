@@ -46,7 +46,7 @@ flowchart TB
     map["<b>Map</b><br/><i>[Container: React, Vite, Leaflet on Vercel]</i><br/>Look first list and pins, notice detail with the<br/>rank card. /api/* is proxied to the GeoServer"]:::container
     feed["<b>Ranked feed</b><br/><i>[Container: static JSON, public/rank-feed.json]</i><br/>Top 400 scored notices open to challenge,<br/>with reasons and coverage. Not published yet"]:::planned
     mcp["<b>MCP server</b><br/><i>[Container: Node, MCP SDK on Fly.io]</i><br/>Search, assess and scan notices, county work lists;<br/>runs locally, not deployed"]:::planned
-    ingest["<b>National pipeline</b><br/><i>[Container: Node CLI]</i><br/>Loads new notices, scores them, writes the feed and<br/>the weekly list. Run by hand; the nightly workflow is written, not enabled"]:::container
+    ingest["<b>National pipeline</b><br/><i>[Container: Node CLI]</i><br/>Loads new notices, scores them, writes the feed and<br/>the weekly list. Run by hand; the nightly workflow is in .github/workflows and waits for the database secret"]:::container
     core["<b>Scoring core</b><br/><i>[Library: TypeScript, src/services]</i><br/>One notice screen and the look-first rank.<br/>Bundled into the three above"]:::core
     db[("<b>National copy</b><br/><i>[Container: Postgres]</i><br/>Notices, stands, regions, stored scores.<br/>Only on one computer; managed host to choose")]:::planned
     tree["<b>Tree-cover service</b><br/><i>[Container: Python on Fly.io]</i><br/>Open land around a notice<br/>on a recent image, on request"]:::container
@@ -93,7 +93,7 @@ flowchart TB
   end
 
   subgraph gha["GitHub Actions, target [deployment node]"]
-    nightly["<b>Nightly job</b><br/><i>[workflow: ingest, score, feed]</i><br/>Written, not enabled"]:::planned
+    nightly["<b>Nightly job</b><br/><i>[workflow: ingest, score, feed]</i><br/>In .github/workflows, waits for the DATABASE_URL secret"]:::planned
   end
 
   subgraph pg["Managed Postgres, target [deployment node]"]
