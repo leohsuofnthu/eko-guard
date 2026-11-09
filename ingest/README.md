@@ -45,6 +45,12 @@ months come back with 0 notices). Loaded, it is about 0.6 GB (930,000 notices, 5
    score what is new, write `public/rank-feed.json` and commit it, which makes Vercel deploy the map with the new list. Without the secret the run does nothing.
 4. Run it once by hand (Actions, "nightly", Run workflow) and look at the log. Scheduled runs only start from the default branch.
 
+**The quick way.** Steps 2 to 4 are in `scripts/deploy.sh`. Save the managed database's connection string in `~/.cumulus-db-url` (`chmod 600`), start
+the local database (`npm run localdb`), then run `./scripts/deploy.sh --check` (looks only, changes nothing) and, when it reads right, `./scripts/deploy.sh`.
+It asks you to type `yes` before it copies the data, before it sets the secret `DATABASE_URL`, and before it runs the workflow (which commits the ranked
+list to main), and then waits for `rank-feed.json` to appear on the live site. It never prints the connection string, only the host. The MCP server on Fly is
+not part of it. The wrong-setup stops and the read-only `--check` were tested; the steps that change things outside this computer were not run.
+
 Scoring cost: about 0.5 s a notice from the stored copy (about 1 s with `--live`), so a night's 270 notices take two or three minutes. A change
 to the scoring rules means scoring the window again by hand, for example `score --since <30 days ago>` (about 65 minutes for 7,700 notices); score
 the last 30 days only, not the whole history (a stored score is about 2.4 KB, so all of it would be about 2 GB).
