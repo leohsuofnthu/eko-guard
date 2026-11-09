@@ -25,7 +25,7 @@ Cumulus has three parts that work together. **Find with the MCP, look with the m
 | Ask Claude about notices | `mcp/README.md`: run it locally for free, or deploy it |
 | Open one notice directly | `/?permit=<notice number>`, for example `/?permit=50000436647`. Archived and old notices work too |
 | Rank a whole county | Build the national copy (`ingest/README.md`), then ask Claude for `rank_notices` |
-| See how it fits together | `docs/architecture.md`: C4 diagrams (context, containers, scoring core) and the main flow |
+| See how it fits together | `docs/architecture.md`: C4 diagrams (context, containers, deployment, scoring core), the main flow and the nightly flow |
 | Show it to someone | `docs/demo.md`: a tested demo script with the questions to ask and what comes back |
 | Work on the code | `CLAUDE.md` has the commands and the rules |
 | See what is left | `TODO.md` |
