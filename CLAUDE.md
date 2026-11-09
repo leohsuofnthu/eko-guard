@@ -25,7 +25,7 @@ React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres 
 ## Deploy
 - MCP: `fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false`
 - Map: Vercel deploys from the branch; check `/?permit=50000436647`
-- Nightly workflow lives in `ingest/nightly-ingest.workflow.yml` until moved to `.github/workflows/`
+- Nightly workflow: `.github/workflows/nightly.yml` (needs the `DATABASE_URL` secret, runs only from main). To move an existing database to a managed host: `node ingest/dist/cli.cjs copy` (see `ingest/README.md`)
 
 ## Known limits
 Stand layer is a Jan 2025 snapshot; strictly protected species and military buffers are not public; dispute window assumed 30 days; nightly load sees notices by approval date only.

@@ -4,11 +4,16 @@ Where the work stands (9 Nov 2026) and what is left.
 
 ## Running now (on one computer; stops if it sleeps, and every command below resumes where it stopped)
 
-- [ ] **History load.** At 2017-11, going back to 2016-01. `cd ingest && DATABASE_URL=postgres://cumulus:cumulus@localhost:54330/cumulus node dist/cli.cjs backfill --from 2016-01`
-      (start the database first with `npm run localdb`).
-- [ ] **Score the last 30 days nationally.** 5,014 of 7,721 scored. `node dist/cli.cjs score --since 2026-10-10 --live --limit 9000`,
-      then `node dist/cli.cjs feed` so the map's list and pins cover it.
-- [ ] **Score again from the stored copy** once the history is complete: a normal `score` run redoes the `v5-live` scores.
+- [x] **History load.** Done on 9 Nov: 929,528 notices from 2016-11-09 (the register has nothing earlier), 131 months, none failed, 581 MB.
+- [ ] **Score the last 30 days again from the stored copy** (replaces the `v5-live` scores): `cd ingest && node dist/cli.cjs score --since 2026-10-10 --limit 9000`
+      (about 65 minutes for 7,700 notices), then `node dist/cli.cjs feed` so the map's list and pins use the new scores.
+
+## Ready, waiting for you
+
+- [x] **Nightly workflow** written: `.github/workflows/nightly.yml` loads the last 3 days, scores what is new, writes and commits `public/rank-feed.json`.
+      It does nothing until the repository secret `DATABASE_URL` exists, and scheduled runs only start once it is on main.
+- [x] **`copy` command** to move the whole database to a managed host. Tested on one computer: all 7 tables identical, content hashes equal, 36 s.
+      Not tested against a managed host (they need an SSL connection; the connection code does not set SSL by itself).
 
 ## Needs you
 
