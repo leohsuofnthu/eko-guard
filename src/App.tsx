@@ -77,6 +77,7 @@ export default function App() {
     error,
     protectedZones,
     permits,
+    permitCoverage,
     sources,
     lastSyncedAt,
     refresh,
@@ -224,6 +225,7 @@ export default function App() {
       onToggleWorkCode={handleToggleWorkCode}
       regionId={query.regionId}
       dateWindowId={query.dateWindowId}
+      permitCoverage={permitCoverage}
       onRegionChange={(regionId) => setQuery((q) => ({ ...q, regionId }))}
       onDateWindowChange={(dateWindowId) => setQuery((q) => ({ ...q, dateWindowId }))}
       watch={watch}

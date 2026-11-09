@@ -92,9 +92,17 @@ export interface ApiSourceStates {
   eelis: ApiSourceStatus;
 }
 
+/** How much of the chosen window is on the map: the newest `shown` of `total` notices (total is null when unknown). */
+export interface PermitCoverage {
+  shown: number;
+  total: number | null;
+}
+
 export interface SpatialAuditResult {
   protectedZones: ProtectedZoneCollection;
   permits: PermitCollection;
   alerts: Alert[];
   sources: ApiSourceStates;
+  /** Absent in results cached before this field existed. */
+  permitCoverage?: PermitCoverage;
 }
