@@ -2,6 +2,7 @@ import { connect, migrate, saveRegions } from './db';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { copyAll, hostOf } from './copy';
 import { digest } from './digest';
 import { buildFeed } from './feed';
 import { backfill, iso, loadRange, nightly, taggerFromDb } from './pipeline';
@@ -23,6 +24,8 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
   digest [--county 0068] [--days 30] [--limit 10]             the same list as plain-words Markdown with map links
                                     (only notices that can still be challenged; redirect to a file to share it)
   feed [--days 30] [--limit 400] [--out ../public/rank-feed.json]   write the ranked list the map reads (JSON, public data only)
+  copy                             move the whole copy to another Postgres: SOURCE_DATABASE_URL is read, DATABASE_URL is filled
+                                    (creates the tables, skips rows already there, counts both sides, deletes nothing)
   status                           counts per county and the last runs`;
 
 (async () => {
@@ -58,6 +61,22 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
       mkdirSync(path.dirname(out), { recursive: true });
       writeFileSync(out, JSON.stringify(feed));
       console.log(`feed written: ${feed.items.length} notices, ${feed.coverage.scored} of ${feed.coverage.notices} in the window scored (${out})`);
+    } else if (cmd === 'copy') {
+      const from = process.env.SOURCE_DATABASE_URL;
+      const to = process.env.DATABASE_URL;
+      if (!from) throw new Error('copy needs SOURCE_DATABASE_URL, the database to read from. DATABASE_URL is the one to fill.');
+      if (from === to) throw new Error('SOURCE_DATABASE_URL and DATABASE_URL are the same database.');
+      const source = connect(from);
+      try {
+        console.log(`copy from ${hostOf(from)} to ${hostOf(to ?? '')}`);
+        const res = await copyAll(source, db);
+        console.table(res);
+        const short = res.filter((r) => r.target < r.source);
+        if (short.length) throw new Error(`target has fewer rows than the source in: ${short.map((r) => r.table).join(', ')}; run copy again`);
+        console.log('copy finished: every table has at least as many rows on the target as on the source');
+      } finally {
+        await source.end();
+      }
     } else if (cmd === 'status') {
       const by = await db.query(`SELECT coalesce(c.name,'(untagged)') AS county, count(*)::int AS notices, round(sum(n.area_ha))::int AS ha, max(n.approved) AS latest
                                  FROM notice n LEFT JOIN county c USING (mkood) GROUP BY 1 ORDER BY 2 DESC`);

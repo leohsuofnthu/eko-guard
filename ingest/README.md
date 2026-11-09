@@ -30,7 +30,24 @@ node dist/cli.cjs score --county 0068 --limit 200  # score notices that have no 
 node dist/cli.cjs score --county 0068 --since 2026-10-01 --live   # before the history is loaded: neighbours from the public server
 node dist/cli.cjs top --county 0068 --days 7       # the triage list: highest rank first
 node dist/cli.cjs digest --county 0068 --days 30 > pärnu.md   # the same list in plain words, with map links, to share
+node dist/cli.cjs feed                             # the ranked list the map reads (public/rank-feed.json)
+SOURCE_DATABASE_URL=postgres://...local... node dist/cli.cjs copy   # DATABASE_URL is filled from SOURCE_DATABASE_URL
 ```
+
+**Putting it online.** The register's data starts in November 2016, so "the full history" is that, not 2016-01 (the earlier
+months come back with 0 notices). Loaded, it is about 0.6 GB (930,000 notices, 581 MB measured on 9 Nov 2026).
+
+1. Create a managed Postgres and keep its connection string out of the chat and out of the repo (a local file with permission 600 is enough).
+2. Fill it. Either run `migrate`, `regions` and `backfill --from 2016-11` against it (hours, and it asks the public server again), or copy the
+   database you already have with `copy` (about 40 seconds on one computer; over a network it depends on the link). `copy` creates the tables, skips rows that
+   are already there, counts both sides at the end and fails if the target has fewer rows. It deletes nothing. Run it again if it stops.
+3. Add the connection string as the repository secret `DATABASE_URL`. `.github/workflows/nightly.yml` then runs every night: load the last 3 days,
+   score what is new, write `public/rank-feed.json` and commit it, which makes Vercel deploy the map with the new list. Without the secret the run does nothing.
+4. Run it once by hand (Actions, "nightly", Run workflow) and look at the log. Scheduled runs only start from the default branch.
+
+Scoring cost: about 0.5 s a notice from the stored copy (about 1 s with `--live`), so a night's 270 notices take two or three minutes. A change
+to the scoring rules means scoring the window again by hand, for example `score --since <30 days ago>` (about 65 minutes for 7,700 notices); score
+the last 30 days only, not the whole history (a stored score is about 2.4 KB, so all of it would be about 2 GB).
 
 **The weekly list.** `digest` is what to hand to a person: the top notices (default 10) that can still be challenged, each
 with its place, size, days left and the reasons in plain sentences, plus a map link. It states how many notices in the window are not scored yet
