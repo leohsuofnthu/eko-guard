@@ -204,3 +204,10 @@ export type ContextFactSource = keyof typeof CONTEXT_FACT_META;
  */
 export const DENSE_SHARE_SINCE_2018 = 0.25;
 export const DENSE_SHARE_LAST_6_MONTHS = 0.05;
+/**
+ * Smallest designated area whose share under notices is worth reading. A notice is typically 1 to 5 ha, so in a patch of
+ * a few hectares one or two plots fill it and the share says nothing about a pattern (a 1 ha peatland read "98 % under
+ * notices" and put a 0.4 ha clear-cut at the top of a county list). Areas below this are left out, which also stops them
+ * from crowding a large protected area out of the two areas that are kept. A first guess, NOT validated.
+ */
+export const MIN_CONCENTRATION_ZONE_HA = 10;

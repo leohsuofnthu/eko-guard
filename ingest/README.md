@@ -39,8 +39,8 @@ with its place, size, days left and the reasons in plain sentences, plus a map l
 `score` runs the same assessment as the map and the MCP (`src/services/screenNotice.ts`), but reads the neighbouring notices from our
 copy instead of the public server (one fetch fewer, about 1 s saved per notice). Other pressure sources and the
 ecological context are still fetched live. With `--live` it reads the neighbouring notices from the public server instead, as the map does: correct before the
-history is loaded, about 1 s slower per notice, and stored as `v4-live` so the next normal `score` run redoes it from
-our copy. Each result is stored with its version (`v4`), facts, gaps,
+history is loaded, about 1 s slower per notice, and stored as `v5-live` so the next normal `score` run redoes it from
+our copy. Each result is stored with its version (`v5`), facts, gaps,
 a percentile among the notices of its own county, and a triage rank (the same formula as the map's look-first rank card, `src/services/triageRank.ts`). The rank orders a work list; it is not
 a measure of risk. Failed notices are retried after an hour.
 

@@ -68,4 +68,13 @@ describe('designationConcentration', () => {
     );
     expect(r.zones.map((z) => z.name)).toEqual(['A', 'B']);
   });
+
+  it('leaves out a patch under 10 ha, so it cannot read as dense or crowd out the real protected area', () => {
+    const tiny = square(0.0008, { name: 'Tiny patch', layerId: 'peatlands' }); // about 3 ha
+    const real = square(0.005, { name: 'Real area', layerId: 'protected' }); // about 125 ha
+    // Notices that would fill the tiny patch completely if it were counted.
+    const r = designationConcentration(focus, zones(tiny, real), [notice('a', 5, 400), notice('b', 5, 30)], 3, NOW);
+    expect(r.zones.map((z) => z.name)).toEqual(['Real area']);
+    expect(designationConcentration(focus, zones(tiny), [notice('a', 5, 400)], 3, NOW).zones).toEqual([]);
+  });
 });

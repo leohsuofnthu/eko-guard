@@ -1,5 +1,6 @@
 import { area, bbox as turfBbox, booleanPointInPolygon, centroid } from '@turf/turf';
 
+import { MIN_CONCENTRATION_ZONE_HA } from '../config/accumulatedImpact';
 import type { PermitFeature, ProtectedZoneCollection, ProtectedZoneFeature } from '../types';
 import type { PressureItem } from './pressureLayers';
 
@@ -65,7 +66,8 @@ export function designationConcentration(
       continue;
     }
     const zoneHa = area(z) / 10_000;
-    if (zoneHa <= 0) continue;
+    // A patch this small is filled by one or two plots: its share is not a pattern (see MIN_CONCENTRATION_ZONE_HA).
+    if (zoneHa < MIN_CONCENTRATION_ZONE_HA) continue;
     let ha2018 = 0;
     let ha6m = 0;
     let n90 = 0;

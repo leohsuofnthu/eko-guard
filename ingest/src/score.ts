@@ -11,7 +11,7 @@ import { concentrationPoints } from '../../src/services/triageRank';
 import type { Db } from './db';
 
 /** Bump when a scoring rule changes: every notice is then scored again by the next run. */
-export const SCORE_VERSION = 'v4'; // v4: shared screenNotice; suggested action names a dense designated area
+export const SCORE_VERSION = 'v5'; // v5: designated areas under 10 ha no longer count for concentration; v4: shared screenNotice
 /** Version stored for a --live score: the next normal run sees it as out of date and redoes it from the stored copy. */
 export const LIVE_VERSION = `${SCORE_VERSION}-live`;
 export const RADIUS_KM = 3;
