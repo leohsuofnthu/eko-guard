@@ -79,8 +79,9 @@ export async function digest(db: Db, o: DigestOptions = {}): Promise<string> {
     (cov.scored < cov.notices ? `${cov.notices - cov.scored} ${cov.notices - cov.scored === 1 ? 'is' : 'are'} not scored yet and cannot appear below.` : 'All are scored.'));
   lines.push('');
   lines.push('**How to read this:** the order is a work list, not a measure of risk and not a finding that a notice is unlawful. ' +
-    'The point values behind it are untuned first guesses (checked against only 4 known cases). The challenge window is estimated as 30 days from approval; ' +
-    'confirm the real date in the decision before relying on it. Open the map link to see the evidence.');
+    'The point values behind it are untuned first guesses (checked against 20 notices from 3 disputes: it flags crowded protected areas well, but missed most of a forest challenged for eagle and woodpecker habitat, which no public layer shows). The days left are an estimate: the Code of Administrative Court Procedure (§ 46) gives 30 days from notification, ' +
+    'and whether the clock for someone who was not notified runs from approval or from publication was left open in a 2022 court order (Tallinn Administrative Court, case 3-22-160). ' +
+    'Confirm the real date before relying on it. Open the map link to see the evidence.');
   lines.push('');
 
   if (!rows.length) {
