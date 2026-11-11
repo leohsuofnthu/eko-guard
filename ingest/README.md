@@ -64,6 +64,19 @@ with its place, size, days left and the reasons in plain sentences, plus a map l
 site and cannot reach the database, so this file is the hand-over; it shows as the "Look first" tab next to the habitat list. The file is generated, listed in
 `.gitignore` and not committed. Rebuild it after each nightly `score`. Where it is not deployed, the map shows the habitat list alone, as before.
 
+**Areas and watching.** `node dist/cli.cjs areas` writes `../public/areas.json` and `../public/feeds/`. For every compensation area, protected area,
+conservation zone, Natura 2000 site and bird area of 10 ha or more it says how much lies under notices since 2018, the last 12 months against the 12 before,
+the notices of the last 90 days, hectares per year, and the notices of the last 60 days. It needs no scores, only the loaded notices, and takes about
+25 seconds (864,000 notices against 1,389 areas; 646 are listed, the rest have no notice). Areas with the same outline (a park that is also a Natura site
+and a bird area) are listed once. A notice counts when its centre lies inside and counts whole, so shares are upper-end figures; the stored copy counts
+one entry per notice, so it reads a little lower than the live figure (Reiu compensation area: 24% here, about 27% live).
+
+The map shows it as the "Areas" tab: find an area, sort by busiest now, most covered or rising fastest, open it for its newest notices, and star it to
+watch it. Watching is kept in the reader's own browser: when they come back, notices approved since their last look are marked. To be told without
+opening the map, each area has an Atom feed (`feeds/area-<code>.xml`) and each county one for notices inside any designated area
+(`feeds/county-<code>.xml`): add it to a feed reader or to a feed-to-email service. No address is stored by us, so there is nothing to sign up for and
+nothing to leak. Feed dates come from the notices, so a file only changes when its notices do.
+
 `score` runs the same assessment as the map and the MCP (`src/services/screenNotice.ts`), but reads the neighbouring notices from our
 copy instead of the public server (one fetch fewer, about 1 s saved per notice). Other pressure sources and the
 ecological context are still fetched live. With `--live` it reads the neighbouring notices from the public server instead, as the map does: correct before the

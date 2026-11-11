@@ -2,6 +2,7 @@ import { connect, migrate, saveRegions } from './db';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { buildAreas } from './areas';
 import { copyAll, hostOf } from './copy';
 import { digest } from './digest';
 import { buildFeed } from './feed';
@@ -24,6 +25,7 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
   digest [--county 0068] [--days 30] [--limit 10]             the same list as plain-words Markdown with map links
                                     (only notices that can still be challenged; redirect to a file to share it)
   feed [--days 30] [--limit 400] [--out ../public/rank-feed.json]   write the ranked list the map reads (JSON, public data only)
+  areas [--out ../public]          write the area report (areas.json) and the feeds people subscribe to (feeds/*.xml)
   copy                             move the whole copy to another Postgres: SOURCE_DATABASE_URL is read, DATABASE_URL is filled
                                     (creates the tables, skips rows already there, counts both sides, deletes nothing)
   status                           counts per county and the last runs`;
@@ -61,6 +63,10 @@ const HELP = `Cumulus ingest. Set DATABASE_URL first.
       mkdirSync(path.dirname(out), { recursive: true });
       writeFileSync(out, JSON.stringify(feed));
       console.log(`feed written: ${feed.items.length} notices, ${feed.coverage.scored} of ${feed.coverage.notices} in the window scored (${out})`);
+    } else if (cmd === 'areas') {
+      const out = path.resolve(opt('out') ?? '../public');
+      const r = await buildAreas(db, out);
+      console.log(`areas written: ${r.listed} of ${r.measured} measured areas have notices since 2018, ${r.feeds} feeds (${r.file})`);
     } else if (cmd === 'copy') {
       const from = process.env.SOURCE_DATABASE_URL;
       const to = process.env.DATABASE_URL;

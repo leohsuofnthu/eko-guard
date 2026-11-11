@@ -1,11 +1,13 @@
 import { ChevronRight, Loader2, Shield } from 'lucide-react';
 import { useMemo, useState, type CSSProperties } from 'react';
 
+import type { AreaReport } from '../../services/areaReport';
 import type { RankFeed } from '../../services/rankFeed';
 import { triage, type TriageBucket } from '../../services/triage';
 import type { Alert } from '../../types';
 import { NordicForest } from '../brand/NordicForest';
 import { AlertCard } from './AlertCard';
+import { AreasList } from './AreasList';
 import { LookFirstList } from './LookFirstList';
 
 interface AlertPanelProps {
@@ -15,9 +17,11 @@ interface AlertPanelProps {
   onFocusAlert: (permitId: string) => void;
   /** The ranked list from `ingest feed`. Without it the panel shows the habitat list alone, as before. */
   feed?: RankFeed | null;
+  /** The area report from `ingest areas`. Without it there is no Areas tab. */
+  areas?: AreaReport | null;
 }
 
-type Tab = 'first' | 'habitat';
+type Tab = 'first' | 'areas' | 'habitat';
 
 const DOT: Record<TriageBucket, string> = {
   urgent: 'bg-ember',
@@ -35,10 +39,17 @@ export function AlertPanel({
   focusedPermitId,
   onFocusAlert,
   feed,
+  areas,
 }: AlertPanelProps) {
   const [tab, setTab] = useState<Tab | null>(null);
   const active: Tab = tab ?? (feed ? 'first' : 'habitat');
   const showFirst = active === 'first' && feed != null;
+  const showAreas = active === 'areas' && areas != null;
+  const tabs: [Tab, string][] = [
+    ...(feed ? ([['first', 'Look first']] as [Tab, string][]) : []),
+    ...(areas ? ([['areas', 'Areas']] as [Tab, string][]) : []),
+    ['habitat', 'Near habitat'],
+  ];
   const groups = useMemo(() => triage(alerts), [alerts]);
   const queue = groups.filter((g) => g.bucket === 'urgent' || g.bucket === 'open').reduce((n, g) => n + g.alerts.length, 0);
   const urgent = groups.find((g) => g.bucket === 'urgent')?.alerts.length ?? 0;
@@ -59,6 +70,8 @@ export function AlertPanel({
           <p className="mt-0.5 text-[11.5px] text-fog-500">
             {showFirst
               ? 'Open to challenge, ranked. Pick one to see why and what surrounds it.'
+              : showAreas
+              ? 'Designated areas: how much is under notices, and what is new. Star one to watch it.'
               : loading
               ? 'Permits on protected habitat, soonest deadline first.'
               : queue === 0
@@ -67,14 +80,9 @@ export function AlertPanel({
           </p>
         </div>
 
-        {feed ? (
+        {tabs.length > 1 ? (
           <div role="tablist" aria-label="List" className="flex gap-1 border-b border-fog-200/80 bg-white/60 px-3 pt-1.5">
-            {(
-              [
-                ['first', 'Look first'],
-                ['habitat', 'Near habitat'],
-              ] as const
-            ).map(([id, label]) => (
+            {tabs.map(([id, label]) => (
               <button
                 key={id}
                 type="button"
@@ -93,6 +101,8 @@ export function AlertPanel({
 
         {showFirst && feed ? (
           <LookFirstList feed={feed} focusedPermitId={focusedPermitId} onFocus={onFocusAlert} />
+        ) : showAreas && areas ? (
+          <AreasList report={areas} focusedPermitId={focusedPermitId} onFocus={onFocusAlert} />
         ) : (
         <div className="custom-scrollbar flex-1 overflow-y-auto p-3">
           {loading ? (

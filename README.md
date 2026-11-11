@@ -51,6 +51,7 @@ npm run build    # type-check and build
 | Validation | Satellite model: 20 hand-inspected patches in one region. Tiers: none against contested notices |
 | Look-first rank card, deep links, old-forest and sea-shore layers | Working (this branch). The rank is an untuned first guess, checked on 20 known notices from 3 disputes and 48 random notices |
 | "Look first" list on the map (ranked notices with reasons, filters, open any notice) | Working locally from `public/rank-feed.json`, written by `ingest feed`. The file is not committed or deployed, so the live demo does not have it yet. Only scored notices appear, and the list says how much of the window is scored |
+| "Areas" tab: every designated area of 10 ha or more with how much is under notices, the trend, its newest notices, a star to watch it and a feed to follow it | Working locally from `public/areas.json` and `public/feeds/`, written by `ingest areas`. Not deployed yet (same nightly job). Watching lives in the reader's browser; nobody has tried it with a feed reader or a feed-to-email service yet |
 | MCP server and national pipeline | Working in tests and locally. Not yet deployed or loaded with national data |
 | Production | The live demo runs the previous version until this branch is merged and deployed. The satellite button is hidden there until `VITE_TREECOVER_API` is set in Vercel |
 

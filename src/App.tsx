@@ -16,6 +16,7 @@ import {
   type AuditQuery,
 } from './config/regions';
 import { useRankFeed } from './hooks/useRankFeed';
+import { fetchAreaReport, type AreaReport } from './services/areaReport';
 import { groupByPlace, rankBand } from './services/rankFeed';
 import { useSpatialAudit } from './hooks/useSpatialAudit';
 import {
@@ -88,6 +89,15 @@ export default function App() {
   });
 
   const { feed: rankFeed } = useRankFeed();
+  // The area report, loaded once. It stays null where the file is not deployed, and the Areas tab is then not shown.
+  const [areaReport, setAreaReport] = useState<AreaReport | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchAreaReport(controller.signal).then((r) => {
+      if (!controller.signal.aborted) setAreaReport(r);
+    });
+    return () => controller.abort();
+  }, []);
   // The places to pin on the national overview: the best-ranked ones, at most 30, without the ordinary tail.
   const rankPins = useMemo(
     () => (rankFeed ? groupByPlace(rankFeed.items).filter((g) => rankBand(g.best.rank) !== 'later').slice(0, 30) : []),
@@ -313,6 +323,7 @@ export default function App() {
             focusedPermitId={focusPermitId}
             onFocusAlert={handleFocusAlert}
             feed={rankFeed}
+            areas={areaReport}
           />
         )}
       </div>
