@@ -30,6 +30,9 @@ dist-ssr
 
 # Ranked list the map reads, rebuilt by `ingest feed`; generated, so never committed
 public/rank-feed.json
+# Area report and the feeds people subscribe to, rebuilt by `ingest areas`; generated the same way
+public/areas.json
+public/feeds/
 
 # Tree-cover job output and Python caches
 public/tree-cover/

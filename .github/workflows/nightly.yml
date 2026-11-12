@@ -55,18 +55,22 @@ jobs:
       - name: Write the ranked list
         if: steps.check.outputs.go == 'true'
         run: node ingest/dist/cli.cjs feed --out public/rank-feed.json
+      # The area report and the feeds people subscribe to (about half a minute; reads five designated-area layers).
+      - name: Write the area report and the feeds
+        if: steps.check.outputs.go == 'true'
+        run: node ingest/dist/cli.cjs areas --out public
       # Vercel blocks a deployment whose commit author is not linked to a GitHub account, so commit as the owner's
-      # noreply address, not as github-actions[bot]. The file is git-ignored for local work, hence add -f.
-      - name: Publish the list
+      # noreply address, not as github-actions[bot]. The files are git-ignored for local work, hence add -f.
+      - name: Publish the list, the area report and the feeds
         if: steps.check.outputs.go == 'true'
         run: |
           git config user.name "leohsuofnthu"
           git config user.email "42263429+leohsuofnthu@users.noreply.github.com"
-          git add -f public/rank-feed.json
+          git add -f public/rank-feed.json public/areas.json public/feeds
           if git diff --cached --quiet; then
-            echo "The list did not change."
+            echo "Nothing changed."
           else
-            git commit -m "chore: ranked list $(date -u +%F)"
+            git commit -m "chore: ranked list and area report $(date -u +%F)"
             git push
           fi
       - name: Summary
