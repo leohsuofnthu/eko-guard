@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import type { Layer, PathOptions } from 'leaflet';
 
@@ -36,23 +37,24 @@ export function ProtectedZoneLayer({
   data,
   dimmed = false,
 }: ProtectedZoneLayerProps) {
-  const dataKey =
-    data.features.length === 0
-      ? 'habitats-empty'
-      : data.features
-          .map((f) => `${String(f.id ?? f.properties.name)}:${f.properties.layerId}`)
-          .join('|');
+  const dataKey = useMemo(
+    () =>
+      data.features.length === 0
+        ? 'habitats-empty'
+        : data.features.map((f) => `${String(f.id ?? f.properties.name)}:${f.properties.layerId}`).join('|'),
+    [data],
+  );
+  // Stable between renders: react-leaflet restyles every feature whenever `style` is a new function.
+  const style = useCallback(
+    (feature?: { properties?: { layerId?: string } }) => styleForLayer(feature?.properties?.layerId as HabitatLayerId | undefined, dimmed),
+    [dimmed],
+  );
 
   return (
     <GeoJSON
       key={`${dataKey}|dim:${dimmed ? 1 : 0}`}
       data={data}
-      style={(feature) =>
-        styleForLayer(
-          feature?.properties?.layerId as HabitatLayerId | undefined,
-          dimmed,
-        )
-      }
+      style={style as never}
       onEachFeature={(feature, layer: Layer) => {
         layer.bindTooltip(
           `<div class="font-sans text-sm">

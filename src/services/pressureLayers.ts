@@ -1,6 +1,6 @@
 import { area, bbox as turfBbox, centroid } from '@turf/turf';
 import type { Feature, Geometry } from 'geojson';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import {
   FELLING_WEIGHT,
@@ -273,8 +273,10 @@ export function usePressureNearby(focus: PermitFeature | null, radiusKm: number)
     };
   }, [focus, id, boxKm]);
 
-  if (!id) return { status: 'idle' };
-  if (cached) return { status: 'ready', data: cached };
-  if (loaded?.key === key) return { status: 'ready', data: loaded.data };
-  return { status: 'loading' };
+  // The same object while the data is the same: a new one on every render made every memo below recompute the geometry.
+  const data = !id ? undefined : (cached ?? (loaded?.key === key ? loaded.data : undefined));
+  return useMemo(
+    () => (!id ? { status: 'idle' } : data ? { status: 'ready', data } : { status: 'loading' }),
+    [id, data],
+  );
 }

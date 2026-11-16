@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import type { Layer, Path, PathOptions } from 'leaflet';
 import type { Feature } from 'geojson';
@@ -84,10 +84,19 @@ export function PermitsLayer({
   const focusIdRef = useRef(focusPermitId);
   focusIdRef.current = focusPermitId;
 
-  const dataKey =
-    data.features.length === 0
-      ? 'permits-empty'
-      : data.features.map((f) => f.properties.id).join('|');
+  const dataKey = useMemo(
+    () => (data.features.length === 0 ? 'permits-empty' : data.features.map((f) => f.properties.id).join('|')),
+    [data],
+  );
+
+  // Stable between renders: react-leaflet restyles every feature whenever `style` is a new function.
+  const style = useCallback(
+    (feature?: Feature) => {
+      const props = (feature as Feature<PolygonGeometry, PermitProperties>).properties;
+      return getPermitStyle(props.status, props.workCode, styleModeFor(props.id, focusPermitId));
+    },
+    [focusPermitId],
+  );
 
   useEffect(() => {
     layersById.current.clear();
@@ -135,15 +144,7 @@ export function PermitsLayer({
     <GeoJSON
       key={dataKey}
       data={data}
-      style={(feature) => {
-        const props = (feature as Feature<PolygonGeometry, PermitProperties>)
-          .properties;
-        return getPermitStyle(
-          props.status,
-          props.workCode,
-          styleModeFor(props.id, focusPermitId),
-        );
-      }}
+      style={style}
       onEachFeature={(feature, layer: Layer) => {
         const props = (feature as Feature<PolygonGeometry, PermitProperties>)
           .properties;

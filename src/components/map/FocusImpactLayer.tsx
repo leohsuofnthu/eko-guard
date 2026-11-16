@@ -12,8 +12,10 @@ import { BUILDINGS_HALF_KM, type ContextFeature } from '../../services/contextLa
 import { resultImageUrl } from '../../services/treeCover';
 import { ClippedImageOverlay } from './ClippedImageOverlay';
 
-const COLOR = Object.fromEntries(PRESSURE_SOURCES.map((s) => [s.id, s.color]));
 const MAX_DOTS_PER_SOURCE = 120;
+const DOT_STYLE: Record<string, PathOptions> = Object.fromEntries(
+  PRESSURE_SOURCES.map((s) => [s.id, { color: '#fff', weight: 1, fillColor: s.color, fillOpacity: 0.85 }]),
+);
 /** Stacking order of the satellite layers: trees at the bottom, notice outlines on top. */
 const SATELLITE_LAYERS: Extract<OverlayKey, 'trees' | 'open_notice' | 'open_free' | 'outlines'>[] = ['trees', 'open_notice', 'open_free', 'outlines'];
 
@@ -97,6 +99,22 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
       return n < MAX_DOTS_PER_SOURCE;
     });
   }, [assessment]);
+
+  // Built once per permit: fresh pathOptions on every render made react-leaflet restyle every dot on each click.
+  const dotMarkers = useMemo(
+    () =>
+      dots.map((r, i) => (
+        <CircleMarker
+          key={i}
+          center={[r.item.lat, r.item.lon]}
+          radius={r.item.source === 'permit' || r.item.source === 'clearcut' ? 3.5 : 5.5}
+          pathOptions={DOT_STYLE[r.item.source] ?? DOT_STYLE.permit}
+        >
+          <Tooltip>{`${r.item.label} · ${r.km.toFixed(1)} km`}</Tooltip>
+        </CircleMarker>
+      )),
+    [dots],
+  );
 
   return (
     <>
@@ -188,23 +206,7 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
         pathOptions={{ color: '#ffffff', weight: 2, dashArray: '7 6', fillOpacity: 0 }}
         interactive={false}
       />
-      {layers.dots
-        ? dots.map((r, i) => (
-            <CircleMarker
-              key={i}
-              center={[r.item.lat, r.item.lon]}
-              radius={r.item.source === 'permit' || r.item.source === 'clearcut' ? 3.5 : 5.5}
-              pathOptions={{
-                color: '#fff',
-                weight: 1,
-                fillColor: COLOR[r.item.source],
-                fillOpacity: 0.85,
-              }}
-            >
-              <Tooltip>{`${r.item.label} · ${r.km.toFixed(1)} km`}</Tooltip>
-            </CircleMarker>
-          ))
-        : null}
+      {layers.dots ? dotMarkers : null}
     </>
   );
 }

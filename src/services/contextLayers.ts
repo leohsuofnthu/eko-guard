@@ -246,10 +246,12 @@ export function useContextLayers(focus: PermitFeature | null, radiusKm: number):
     };
   }, [focus, key, boxKm]);
 
-  if (!id) return { status: 'idle' };
-  if (cached) return { status: 'ready', data: cached };
-  if (loaded?.key === key) return { status: 'ready', data: loaded.data };
-  return { status: 'loading' };
+  // The same object while the data is the same: a new one on every render made every memo below recompute the geometry.
+  const data = !id ? undefined : (cached ?? (loaded?.key === key ? loaded.data : undefined));
+  return useMemo(
+    () => (!id ? { status: 'idle' } : data ? { status: 'ready', data } : { status: 'loading' }),
+    [id, data],
+  );
 }
 
 // ---------------------------------------------------------------- readings used by the assessment
