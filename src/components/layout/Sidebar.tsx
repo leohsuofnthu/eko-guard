@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  CircleHelp,
   Loader2,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -410,6 +411,13 @@ export function Sidebar({
         <div className={`${menuOpen ? 'flex' : 'hidden'} items-center gap-1.5 border-t border-fog-200 px-3.5 py-2 text-[10px] text-fog-500 lg:flex`}>
           <StatusIcon status={overallStatus} />
           <span>{statusLabel(overallStatus)}</span>
+          <a
+            href="/help/"
+            className="ml-auto inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-brand-700 hover:bg-brand-50 hover:text-brand-800"
+          >
+            <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
+            How it works
+          </a>
         </div>
       </div>
     </aside>

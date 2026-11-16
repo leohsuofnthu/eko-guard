@@ -7,7 +7,7 @@ The story: **Claude finds the notices, the map shows the evidence, and both give
 
 ## Before you start (2 minutes, once)
 
-Connect Claude to the live server: in claude.ai, Settings, Connectors, Add custom connector, URL
+Connect Claude to the live server: in claude.ai, Customize, Connectors, Add custom connector (an Owner does this on Team plans), URL
 `https://cumulus-mcp.fly.dev/mcp`; in Claude Code, `claude mcp add --transport http cumulus https://cumulus-mcp.fly.dev/mcp`.
 Check it first: `cd mcp && npm run smoke -- https://cumulus-mcp.fly.dev/mcp` (every line PASS). The server stops when
 idle, so the first question after a quiet spell takes a few seconds longer.

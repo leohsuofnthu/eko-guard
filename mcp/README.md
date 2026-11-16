@@ -10,9 +10,9 @@ Public data only. A screening aid, not a legal finding.
 
 The server runs at **`https://cumulus-mcp.fly.dev/mcp`**. No sign-in.
 
-- **claude.ai** (web or desktop): Settings, Connectors, Add custom connector, URL `https://cumulus-mcp.fly.dev/mcp`. Your
-  plan must allow custom connectors. In a chat, check that Cumulus is switched on in the tools menu; the first tool call
-  may ask you to allow it.
+- **claude.ai** (web or desktop): Customize, Connectors, Add custom connector, URL `https://cumulus-mcp.fly.dev/mcp`. On a
+  Team or Enterprise plan only an Owner can add it; members then connect and switch it on. A Free plan allows one custom
+  connector. In a chat, turn it on with "+", Connectors; the first tool call may ask you to allow it.
 - **Claude Code**: `claude mcp add --transport http cumulus https://cumulus-mcp.fly.dev/mcp`
 
 Then ask in plain words, for example:

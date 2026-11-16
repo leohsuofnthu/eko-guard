@@ -41,6 +41,7 @@ Cumulus has three parts that work together. **Find with the MCP, look with the m
 
 | I want to... | Do this |
 | --- | --- |
+| Understand how it works, without the code | Open [the help page](https://eko-guard-live.vercel.app/help/) (`public/help/index.html`; diagram sources in `docs/help-diagrams.md`) |
 | Look at notices on the map | Open the [live demo](https://eko-guard-live.vercel.app), or `npm ci && npm run dev` |
 | Ask Claude about notices | Add `https://cumulus-mcp.fly.dev/mcp` as a custom connector in Claude (`mcp/README.md`) |
 | Open one notice directly | `/?permit=<notice number>`, for example `/?permit=50000436647`. Archived and old notices work too |
