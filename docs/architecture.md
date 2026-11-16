@@ -249,6 +249,6 @@ redone from the copy later.
 - **A layer that fails to load reads "not measured", never "none".** The rank lists these under `not_measured`.
 - **Old notices are judged as of their approval date** (concentration in designated areas), not by what happened since.
 - **The rank orders a work list.** It is not a risk measure and not a legal finding. Point values are untuned first
-  guesses: 40 known notices from 5 disputes (19 of them unconfirmed candidates) and 48 random notices so far.
+  guesses: 81 known notices from 13 disputes (many unconfirmed candidates) and 48 random notices so far.
 - **No cache service.** The public server answers a repeat request in about 0.2 s, and the MCP keeps results for an hour
   in memory. A shared cache (Redis) only pays off with several MCP machines.

@@ -7,7 +7,7 @@ Cumulus is a screening aid for people who watch forest felling notices (for exam
 *Formerly EKO-Guard. The live demo and GitHub addresses below still carry the old name until they are moved.*
 [Live demo](https://eko-guard-live.vercel.app) · [GitHub](https://github.com/leohsuofnthu/eko-guard)
 
-> **A screening aid, not a legal finding.** The scores use untuned first-guess weights, checked so far on 40 contested notices from 5 disputes. Read the notice and the Board's reason, and check the site, before acting on any tier.
+> **A screening aid, not a legal finding.** The scores use untuned first-guess weights, checked so far on 81 contested notices from 13 disputes. Read the notice and the Board's reason, and check the site, before acting on any tier.
 
 ## How it works
 
@@ -61,7 +61,7 @@ Everything below is live as of 16 November 2026. How it runs, and what to do whe
 | Area | State |
 | --- | --- |
 | Map: live permits, habitat overlap, queue, permit panel, layers, basemaps, deep links, responsive layout | Live |
-| Look-first rank card, old-forest and sea-shore layers | Live. The rank is an untuned first guess, checked on 40 known notices from 5 disputes (19 of them unconfirmed candidates) and 48 random notices |
+| Look-first rank card, old-forest and sea-shore layers | Live. The rank is an untuned first guess, checked on 81 known notices from 13 disputes and 48 random notices |
 | "Look first" list on the map | Live. The nightly job writes `rank-feed.json`: the top 400 scored notices still open to challenge, with reasons. 6,578 of the 6,579 notices of the last 30 days are scored |
 | "Areas" tab and feeds | Live. The nightly job writes `areas.json` and 661 Atom feeds: 646 designated areas of 10 ha or more with notices since 2018. Watching lives in the reader's browser. Nobody has tried the feeds with a feed reader or a feed-to-email service yet |
 | Pressure and Sensitivity tiers from records (notices, clearcuts, mining, peat, species) | Live, compared with a baseline of 63 other felling notices (see [`docs/scoring.md`](docs/scoring.md)) |
@@ -131,7 +131,7 @@ The MCP and the pipeline have their own checks: `npm run smoke` in `mcp/` and `n
 - Not built in Docker locally; the Fly builds are the only ones that have run.
 - The MCP has no sign-in: anyone with its address can use it (60 requests a minute per address).
 - GitHub starts the nightly job hours after its 01:41 UTC schedule (about 08:30 UTC in November 2026).
-- Tune the look-first rank on a library of about 30 contested notices with sources (40 notices from 5 disputes so far; `ingest/cases/contested.json`).
+- Tune the look-first rank on a library of about 30 contested notices with sources (81 notices from 13 disputes so far; `ingest/cases/contested.json`).
 - Not public, so not covered: exact sites of the most protected species, permanent habitats, military-land buffers.
 - Rename the repository, the Vercel project and the live demo address from EKO-Guard to Cumulus.
 - A summary of the situation written by an AI model (needs a backend to keep the API key).

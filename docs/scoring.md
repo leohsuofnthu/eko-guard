@@ -5,7 +5,7 @@ How Cumulus judges a permit: the look-first rank that orders the work list, the 
 the map, in the MCP server and in the nightly job. For a plain-language version see the help page (`/help/`).
 
 **A screening aid, not a legal finding.** The rank orders a work list; it is not a measure of risk. The point values are
-untuned first guesses, checked on 40 known notices from 5 disputes (19 of them unconfirmed candidates) and 48 random ones.
+untuned first guesses, checked on 81 known notices from 13 disputes (many unconfirmed candidates) and 48 random ones.
 
 ## The permit panel
 
@@ -42,7 +42,7 @@ One number, with its reasons listed, so you can see why a notice came up near th
 | Forest used for recreation: RMK site, hiking or health trail within 1 km, or a general-plan recreation area within 300 m (v6) | 1 |
 | Clear-felling inside a general-plan green network (v6) | 0.5 |
 
-The formula lives in `src/services/triageRank.ts` and is shared by the map, the MCP (`assess_permit`, `scan_recent_notices`) and the stored scores; the MCP and the stored scores reach it through one shared screen, `src/services/screenNotice.ts`. Latest check (`npm run calibrate`, 16 Nov 2026, score version v6, today's data): 40 known contested notices from 5 disputes against the same 48 random ones. Random notices: median 6, 90th percentile 10 (v5: 5 and 9). Because v6 adds points, compare versions at the same share of random notices flagged, and count disputes rather than notices:
+The formula lives in `src/services/triageRank.ts` and is shared by the map, the MCP (`assess_permit`, `scan_recent_notices`) and the stored scores; the MCP and the stored scores reach it through one shared screen, `src/services/screenNotice.ts`. Version comparison (`npm run calibrate`, 16 Nov 2026, today's data) on the first 40 known contested notices from 5 disputes against the same 48 random ones. Random notices: median 6, 90th percentile 10 (v5: 5 and 9). Because v6 adds points, compare versions at the same share of random notices flagged, and count disputes rather than notices:
 
 | Flag if rank is at least | Random notices flagged | Reiu (3) | Päraküla (19, unconfirmed) | 3-21-2074 (1) | Käo (16) | Ikla (1) | Disputes caught |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,6 +51,8 @@ The formula lives in `src/services/triageRank.ts` and is shared by the map, the 
 | v6: 12 | 4% | 3 | 15 | 1 | 0 | 0 | 3 of 5 |
 
 So v6 keeps the same three disputes at half the false-alarm rate. Ikla rose from 3.5 to 7.5 (homes nearby) but is still below the line; Käo's median moved from 5.5 to 6.5. The map's "next" band moved from 10 to 11 for the same reason (`rankBand` in `src/services/rankFeed.ts`). The Päraküla ranks use today's neighbouring notices and species records, so they are partly hindsight. Earlier check (v5, 9 Nov 2026, 20 known notices): at rank 10 or more, 3 of 20 known cases and 4 of 48 random notices (8%); at 8 or more, 6 of 20 against 12 of 48, no better than chance.
+
+Wider check (16 Nov 2026, v6, 13 disputes, 81 notices; the random sample is drawn again, so its numbers move a little): at rank 11 or more, 4% of random notices are flagged and 6 of 13 disputes are caught (Reiu 15.5, Mõtuse 14.5, 3-21-2074 14, Rubina 13.5, Päraküla 13, Nõlva 12, medians). Just below: Vaadimäe 10 and Oodsipalu 10. Missed: Kohila 8.75, Nursipalu 7.75, Ikla 7.5, Käo 6.5 and Mustjõe 3. Mustjõe is the clearest gap: 21 confirmed notices in a capercaillie hens' breeding area, mostly thinning, and the capercaillie permanent habitats are a closed layer (HTTP 401). Six of the 13 disputes are about capercaillie, so access to that layer would help more than any point value.
 
 What that says: the rank finds notices crowded inside a protected area (Reiu). It does not see what the Käo forest challenge was about: habitat of the white-tailed eagle and the three-toed woodpecker, the green network and a conflict with the municipal general plan. No public layer we use shows those, so this is a gap in the data, not something to fix by changing point values. Sixteen of the 20 are one forest and were picked by the people who challenged them, so this is a first look, not an error rate.
 

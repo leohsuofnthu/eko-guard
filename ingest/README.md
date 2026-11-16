@@ -88,7 +88,7 @@ a percentile among the notices of its own county, and a triage rank (the same fo
 a measure of risk. Failed notices are retried after an hour.
 
 Check the rank against known cases: `npm run calibrate` scores the contested notices in `cases/contested.json`
-and a seeded random sample, and prints where the known cases fall (`--controls N`, `--cases file`). Forty known notices from five disputes (sixteen from one forest, nineteen unconfirmed) is still too few to tune on; the aim is about 30, each with a source.
+and a seeded random sample, and prints where the known cases fall (`--controls N`, `--cases file`). Eighty-one known notices from thirteen disputes (many unconfirmed) is still too few to tune on; the aim is about 30, each with a source.
 
 Check against the live path: `npm run compare -- <notice> [<notice> ...]` loads a notice's whole
 neighbourhood into a throwaway Postgres and scores it both ways. On three notices tiers and sensitivity

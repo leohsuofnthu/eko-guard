@@ -65,7 +65,7 @@ every answer says how many notices in the window have not been scored yet.
 
 The look-first rank is the same number as the map's rank card and the stored scores: all three use
 `src/services/screenNotice.ts` (see `../docs/architecture.md`). It orders a work list; it is not a measure of risk
-and not a finding that a notice is unlawful. Point values are untuned first guesses (40 known notices from 5 disputes (19 of them unconfirmed candidates) and 48 random notices so far). Layers that could not be read are listed as "not measured".
+and not a finding that a notice is unlawful. Point values are untuned first guesses (81 known notices from 13 disputes (many unconfirmed candidates) and 48 random notices so far). Layers that could not be read are listed as "not measured".
 
 ## Settings (environment variables)
 
