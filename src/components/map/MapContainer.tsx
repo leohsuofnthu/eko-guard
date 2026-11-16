@@ -1,4 +1,4 @@
-import { ArrowLeft, Loader2, LocateFixed } from 'lucide-react';
+import { ArrowLeft, CircleHelp, Loader2, LocateFixed } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   MapContainer as LeafletMap,
@@ -293,6 +293,14 @@ export function MapView({
           <LocateFixed className="h-3 w-3" />
           Reset view
         </button>
+        <a
+          href="/help/"
+          title="How Cumulus works: using the map, what the rank means, the satellite check, asking Claude"
+          className="inline-flex items-center gap-1 rounded-md border border-brand-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-brand-800 shadow-sm hover:bg-brand-50"
+        >
+          <CircleHelp className="h-3 w-3" aria-hidden="true" />
+          How it works
+        </a>
       </div>
 
       {isOverview && activeCluster && (
