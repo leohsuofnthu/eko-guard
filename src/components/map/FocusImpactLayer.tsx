@@ -1,14 +1,14 @@
 import { bbox as turfBbox } from '@turf/turf';
 import type { FeatureCollection, Geometry } from 'geojson';
-import type { PathOptions } from 'leaflet';
+import L, { type PathOptions } from 'leaflet';
 import { useMemo } from 'react';
-import { Circle, CircleMarker, GeoJSON, Pane, Tooltip } from 'react-leaflet';
+import { Circle, CircleMarker, GeoJSON, Pane, Rectangle, Tooltip } from 'react-leaflet';
 
 import { PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
 import type { OverlayKey } from '../../config/basemaps';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import { distanceToBoxKm } from '../../services/accumulatedImpact';
-import type { ContextFeature } from '../../services/contextLayers';
+import { BUILDINGS_HALF_KM, type ContextFeature } from '../../services/contextLayers';
 import { resultImageUrl } from '../../services/treeCover';
 import { ClippedImageOverlay } from './ClippedImageOverlay';
 
@@ -34,6 +34,29 @@ const waterStyle = (f?: ContextFeature): PathOptions =>
   f?.properties?.zone === 'water'
     ? { color: '#0ea5e9', weight: 1, fillColor: '#0ea5e9', fillOpacity: 0.3 }
     : { color: '#38bdf8', weight: 1, fillColor: '#38bdf8', fillOpacity: 0.15 };
+/** Bright lime so it reads over dark forest imagery; corridors a little stronger than core areas. */
+const greenNetworkStyle = (f?: ContextFeature): PathOptions =>
+  /koridor/i.test(String(f?.properties?.kihi_nimi ?? ''))
+    ? { color: '#bef264', weight: 2.5, opacity: 0.95, dashArray: '8 5', fillColor: '#d9f99d', fillOpacity: 0.3 }
+    : { color: '#a3e635', weight: 2.5, opacity: 0.95, dashArray: '8 5', fillColor: '#d9f99d', fillOpacity: 0.2 };
+const TRAIL = '#c026d3';
+const trailStyle = (f?: ContextFeature): PathOptions =>
+  f?.geometry.type === 'Polygon' || f?.geometry.type === 'MultiPolygon'
+    ? { color: TRAIL, weight: 1, dashArray: '3 3', fillColor: '#e879f9', fillOpacity: 0.14 }
+    : { color: TRAIL, weight: 2.5, opacity: 0.95 };
+const trailPoint = (_f: unknown, latlng: L.LatLng) =>
+  L.circleMarker(latlng, { pane: 'context-layers', radius: 5, color: '#ffffff', weight: 1.5, fillColor: TRAIL, fillOpacity: 1 });
+const homeStyle = (): PathOptions => ({ color: '#92400e', weight: 1, fillColor: '#fbbf24', fillOpacity: 0.85 });
+/** The square the rank counts buildings in: BUILDINGS_HALF_KM on each side of the permit's centre. */
+const countSquare = (lon: number, lat: number): L.LatLngBoundsExpression => {
+  const dLat = BUILDINGS_HALF_KM / 111;
+  const dLon = BUILDINGS_HALF_KM / (111 * Math.cos((lat * Math.PI) / 180));
+  return [[lat - dLat, lon - dLon], [lat + dLat, lon + dLon]];
+};
+const trailTooltip = (f: ContextFeature, layer: L.Layer) => {
+  const name = f.properties?.nimi ? `${f.properties.kind}: ${f.properties.nimi}` : String(f.properties?.kind ?? '');
+  if (name) layer.bindTooltip(name, { sticky: true });
+};
 
 interface Props {
   analysis: FocusAnalysis;
@@ -58,6 +81,10 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
       water: toCollection(within(contextData.water)),
       oldstands: toCollection(within(contextData.oldStands)),
       seashore: toCollection(within(contextData.seashore)),
+      greennetwork: toCollection(within(contextData.greenNetwork ?? [])),
+      trails: toCollection(within(contextData.recreation ?? [])),
+      homes: toCollection(contextData.homes ?? []),
+      buildingCount: contextData.buildings ?? null,
     };
   }, [contextData, lon, lat, settings.radiusKm]);
 
@@ -106,8 +133,11 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
             : null
         : null}
       {context ? (
-        // Above the satellite images, below the dots; none of it takes clicks.
+        // Above the satellite images, below the dots. Only trails take the pointer, to show their names.
         <Pane name="context-layers" style={{ zIndex: 450 }}>
+          {layers.greennetwork && context.greennetwork.features.length ? (
+            <GeoJSON key={`greennetwork|${focusId}|${settings.radiusKm}`} data={context.greennetwork} style={greenNetworkStyle} interactive={false} />
+          ) : null}
           {layers.water && context.water.features.length ? (
             <GeoJSON key={`water|${focusId}|${settings.radiusKm}`} data={context.water} style={waterStyle} interactive={false} />
           ) : null}
@@ -122,6 +152,33 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
           ) : null}
           {layers.roads && context.roads.features.length ? (
             <GeoJSON key={`roads|${focusId}|${settings.radiusKm}`} data={context.roads} style={roadStyle} interactive={false} />
+          ) : null}
+          {layers.homes ? (
+            <>
+              <Rectangle
+                key={`homes-square|${focusId}`}
+                bounds={countSquare(lon, lat)}
+                pathOptions={{ color: '#f59e0b', weight: 1.5, dashArray: '5 4', fill: false }}
+              >
+                <Tooltip sticky>
+                  {context.buildingCount == null
+                    ? 'Buildings could not be counted'
+                    : `${context.buildingCount} buildings in this 1 km square (10 or more add points to the rank)`}
+                </Tooltip>
+              </Rectangle>
+              {context.homes.features.length ? (
+                <GeoJSON key={`homes|${focusId}`} data={context.homes} style={homeStyle} interactive={false} />
+              ) : null}
+            </>
+          ) : null}
+          {layers.trails && context.trails.features.length ? (
+            <GeoJSON
+              key={`trails|${focusId}|${settings.radiusKm}`}
+              data={context.trails}
+              style={trailStyle as never}
+              pointToLayer={trailPoint}
+              onEachFeature={trailTooltip as never}
+            />
           ) : null}
         </Pane>
       ) : null}

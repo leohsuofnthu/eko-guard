@@ -49,7 +49,8 @@ export const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/
 export const LABELS_ATTRIBUTION = 'Labels © Esri';
 
 /** Layers drawn over the imagery for the selected permit. */
-export type OverlayKey = 'trees' | 'open_notice' | 'open_free' | 'outlines' | 'dots' | 'nesting' | 'roads' | 'water' | 'oldstands' | 'seashore';
+export type OverlayKey =
+  | 'trees' | 'open_notice' | 'open_free' | 'outlines' | 'dots' | 'nesting' | 'roads' | 'water' | 'oldstands' | 'seashore' | 'greennetwork' | 'trails' | 'homes';
 
 /** The Layers menu is grouped, so three kinds of layer do not read as one long list. */
 export type OverlayGroup = 'satellite' | 'nearby' | 'context';
@@ -78,6 +79,9 @@ export const OVERLAYS: {
   { key: 'water', group: 'context', label: 'Shore and water zones', color: '#38bdf8', hint: 'Shore restriction and water protection zones', needsSatellite: false },
   { key: 'oldstands', group: 'context', label: 'Old pine and spruce (100+ yr)', color: '#b45309', hint: 'Metsaregister stands of pine or spruce aged 100 years or more, within 2 km. A January 2025 snapshot: stands cut since then are not shown', needsSatellite: false },
   { key: 'seashore', group: 'context', label: 'Sea-shore zones', color: '#0284c7', hint: 'Sea-shore building ban, restriction and water-protection zones (Keskkonnaamet). Drawn when they reach into the radius', needsSatellite: false },
+  { key: 'greennetwork', group: 'context', label: 'Green network (general plans)', color: '#a3e635', hint: 'Green network areas and corridors from municipal general plans. Not every plan is in the public data, and county-plan networks are not public, so a blank map does not mean no green network', needsSatellite: false },
+  { key: 'trails', group: 'context', label: 'Trails and recreation', color: '#c026d3', hint: 'RMK recreation sites, RMK hiking trails, health trails, and recreation areas in general plans', needsSatellite: false },
+  { key: 'homes', group: 'context', label: 'Buildings counted for the rank', color: '#f59e0b', hint: 'Buildings in the Land Board register inside the 1 km square around the permit that the rank counts (10 or more add points). Today\'s register, so a house built after the notice also shows', needsSatellite: false },
 ];
 
 export type OverlayToggles = Record<OverlayKey, boolean>;
@@ -93,6 +97,9 @@ export const DEFAULT_OVERLAYS: OverlayToggles = {
   water: false,
   oldstands: false,
   seashore: false,
+  greennetwork: false,
+  trails: false,
+  homes: false,
 };
 
 const STORAGE_KEY = 'eko-guard-basemap';

@@ -59,15 +59,15 @@ const SPECS = {
   },
   // Score v6: signals that tell contested notices apart (see docs/scoring.md, "How the v6 reasons were chosen").
   keyHabitats: { name: 'Key habitats', typeName: 'eelis:kr_vep', props: 'shape', count: 300 },
-  rmkSites: { name: 'RMK recreation sites', typeName: 'huvipunkt:rmk_kylastustaristu', props: 'shape,nimi', count: 200 },
-  rmkTrails: { name: 'RMK hiking trails', typeName: 'huvipunkt:rmk_matkarada_j', props: 'shape,nimi', count: 100 },
-  healthTrails: { name: 'Health trails', typeName: 'huvipunkt:eestiterviserada_j', props: 'shape,nimi', count: 100 },
-  planRecreation: { name: 'Recreation areas in general plans', typeName: 'planeeringud:yld_plan_puhke', props: 'shape', count: 100 },
-  greenNetwork: { name: 'Green network in general plans', typeName: 'planeeringud:yld_plan_rohev', props: 'shape,kihi_nimi', count: 100 },
+  rmkSites: { name: 'RMK recreation sites', typeName: 'huvipunkt:rmk_kylastustaristu', props: 'shape,nimi', count: 300 },
+  rmkTrails: { name: 'RMK hiking trails', typeName: 'huvipunkt:rmk_matkarada_j', props: 'shape,nimi', count: 200 },
+  healthTrails: { name: 'Health trails', typeName: 'huvipunkt:eestiterviserada_j', props: 'shape,nimi', count: 200 },
+  planRecreation: { name: 'Recreation areas in general plans', typeName: 'planeeringud:yld_plan_puhke', props: 'shape', count: 200 },
+  greenNetwork: { name: 'Green network in general plans', typeName: 'planeeringud:yld_plan_rohev', props: 'shape,kihi_nimi', count: 400 },
+  // One request gives both the count (numberMatched, used by the rank) and up to `count` footprints to draw.
+  buildings: { name: 'Buildings (ETAK)', typeName: 'etak:e_401_hoone_ka', props: 'shape', count: 1500 },
 } satisfies Record<string, Spec>;
 
-/** Buildings are counted, not downloaded: a town can have thousands within the box. */
-const BUILDINGS = { name: 'Buildings (ETAK)', typeName: 'etak:e_401_hoone_ka' };
 /** Half the side of the square in which buildings are counted (so "within about 500 m" of the permit's centre). */
 export const BUILDINGS_HALF_KM = 0.5;
 /** How far recreation sites and trails, and key habitats, are looked for. */
@@ -93,6 +93,8 @@ export interface ContextData {
   greenNetwork?: ContextFeature[];
   /** Buildings counted within about 500 m of the permit's centre; null when the count failed. */
   buildings?: number | null;
+  /** Their footprints, for the map (capped; the count above is the full number). */
+  homes?: ContextFeature[];
   /** Layers that failed to load. */
   failed: string[];
   /** Layers where more features matched than we downloaded. */
@@ -105,7 +107,7 @@ async function getFeatures(
   lat: number,
   boxKm: number,
   signal: AbortSignal,
-): Promise<{ features: ContextFeature[]; truncated: boolean }> {
+): Promise<{ features: ContextFeature[]; truncated: boolean; matched: number }> {
   const box = bboxParam(lon, lat, boxKm);
   const filter = spec.cql ? `&cql_filter=${encodeURIComponent(`BBOX(shape,${box.replace(/,EPSG:4326$/, ",'EPSG:4326'")}) AND ${spec.cql}`)}` : `&bbox=${box}`;
   const url =
@@ -117,19 +119,8 @@ async function getFeatures(
   if (!res.ok) throw new Error(`${spec.name}: HTTP ${res.status}`);
   const json = (await res.json()) as { features?: ContextFeature[]; numberMatched?: number };
   const features = (json.features ?? []).filter((f) => f.geometry);
-  return { features, truncated: (json.numberMatched ?? 0) > features.length };
-}
-
-async function countFeatures(typeName: string, lon: number, lat: number, halfKm: number, signal: AbortSignal): Promise<number> {
-  const box = bboxParam(lon, lat, halfKm).replace(/,EPSG:4326$/, ",'EPSG:4326'");
-  const url =
-    `/api/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&resultType=hits` +
-    `&typeNames=${encodeURIComponent(typeName)}&cql_filter=${encodeURIComponent(`BBOX(shape,${box})`)}`;
-  const res = await fetch(url, { signal });
-  if (!res.ok) throw new Error(`${typeName}: HTTP ${res.status}`);
-  const m = /numberMatched="(\d+)"/.exec(await res.text());
-  if (!m) throw new Error(`${typeName}: no count`);
-  return Number(m[1]);
+  const matched = typeof json.numberMatched === 'number' ? json.numberMatched : features.length;
+  return { features, truncated: matched > features.length, matched };
 }
 
 export async function fetchContext(
@@ -139,15 +130,17 @@ export async function fetchContext(
   signal: AbortSignal,
 ): Promise<ContextData> {
   const nestingBox = Math.min(boxKm, NESTING_BOX_MAX_KM);
-  // Fixed small boxes: these signals are about the permit's own surroundings, whatever the scoring radius.
+  // The score measures fixed distances from the permit; the map draws the green network and trails across the whole
+  // radius, so those are fetched for at least the scoring box. Key habitats only matter within 200 m.
+  const recBox = Math.max(boxKm, RECREATION_KM + 0.3);
   const [keyHabitats, rmkSites, rmkTrails, healthTrails, planRecreation, greenNetwork, buildings] = await Promise.allSettled([
     getFeatures(SPECS.keyHabitats, lon, lat, KEY_HABITAT_KM + 0.3, signal),
-    getFeatures(SPECS.rmkSites, lon, lat, RECREATION_KM + 0.3, signal),
-    getFeatures(SPECS.rmkTrails, lon, lat, RECREATION_KM + 0.3, signal),
-    getFeatures(SPECS.healthTrails, lon, lat, RECREATION_KM + 0.3, signal),
-    getFeatures(SPECS.planRecreation, lon, lat, PLAN_RECREATION_KM + 0.3, signal),
-    getFeatures(SPECS.greenNetwork, lon, lat, 0.3, signal),
-    countFeatures(BUILDINGS.typeName, lon, lat, BUILDINGS_HALF_KM, signal),
+    getFeatures(SPECS.rmkSites, lon, lat, recBox, signal),
+    getFeatures(SPECS.rmkTrails, lon, lat, recBox, signal),
+    getFeatures(SPECS.healthTrails, lon, lat, recBox, signal),
+    getFeatures(SPECS.planRecreation, lon, lat, recBox, signal),
+    getFeatures(SPECS.greenNetwork, lon, lat, boxKm, signal),
+    getFeatures(SPECS.buildings, lon, lat, BUILDINGS_HALF_KM, signal),
   ]);
   const [nesting, roads, shore, water, oldStands, seaBan, seaRestriction, seaWater] = await Promise.allSettled([
     getFeatures(SPECS.nesting, lon, lat, nestingBox, signal),
@@ -190,9 +183,14 @@ export async function fetchContext(
   ];
   data.greenNetwork = take(greenNetwork, SPECS.greenNetwork);
   if (buildings.status === 'rejected') {
-    data.failed.push(BUILDINGS.name);
+    data.failed.push(SPECS.buildings.name);
     data.buildings = null;
-  } else data.buildings = buildings.value;
+    data.homes = [];
+  } else {
+    data.buildings = buildings.value.matched;
+    data.homes = buildings.value.features;
+    if (buildings.value.truncated) data.truncated.push(SPECS.buildings.name);
+  }
   return data;
 }
 
