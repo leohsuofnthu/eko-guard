@@ -103,6 +103,17 @@ describe('readContext: v6 signals', () => {
     expect(readContext(focus, { ...fetched, keyHabitats: [over] }, 3).keyHabitat).toEqual({ near: true, overlaps: true });
   });
 
+  it('v7: names a town within 1 km, not one 2 km away, and finds a valuable landscape within 100 m', () => {
+    const town = feat(square(24.82, 58.1, 24.83, 58.11), { nimi: 'Küla', kind: 'town or village' }); // about 500 m east
+    const far = feat(square(24.845, 58.1, 24.85, 58.11), { nimi: 'Kaugel', kind: 'town or village' }); // about 2 km east
+    const plan = feat(square(24.8115, 58.1, 24.815, 58.11), { kind: 'settlement area in the general plan' });
+    const r = readContext(focus, { ...fetched, settlements: [town, far, plan], landscapes: [feat(square(24.8115, 58.1, 24.815, 58.11), {})] }, 3);
+    expect(r.settlement).toEqual({ near: ['Küla', 'settlement area in the general plan'] });
+    expect(r.landscape).toEqual({ inside: true });
+    const failedR = readContext(focus, { ...fetched, settlements: [], landscapes: [], failed: ['Valuable landscapes in general plans'] }, 3);
+    expect([failedR.settlement, failedR.landscape]).toEqual([{ near: [] }, null]);
+  });
+
   it('reads the green network from the permit centre, and failed layers as null', () => {
     expect(readContext(focus, { ...fetched, greenNetwork: [feat(square(24.79, 58.09, 24.82, 58.12), {})] }, 3).greenNetwork).toEqual({ inside: true });
     const r = readContext(focus, { ...fetched, failed: ['Green network in general plans', 'Key habitats', 'Health trails'] }, 3);

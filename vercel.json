@@ -15,5 +15,46 @@
       "source": "/api/metsaregister/:path*",
       "destination": "https://gsavalik.envir.ee/geoserver/metsaregister/:path*"
     }
+  ],
+  "headers": [
+    {
+      "source": "/api/eelis/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "max-age=21600"
+        }
+      ]
+    },
+    {
+      "source": "/api/geoserver/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/api/metsaregister/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "max-age=600"
+        }
+      ]
+    }
   ]
 }

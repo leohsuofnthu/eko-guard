@@ -161,6 +161,8 @@ export function MapView({
         maxBounds={maxBounds}
         maxBoundsViscosity={1}
         zoomControl={false}
+        // One canvas per pane instead of an SVG element per shape: thousands of notices, roads and buildings stay smooth.
+        preferCanvas
         className="h-full w-full"
         style={{ height: '100%', width: '100%' }}
       >

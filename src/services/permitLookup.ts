@@ -1,19 +1,28 @@
 import type { PermitFeature } from '../types';
 
 /**
- * One notice by number with its geometry, valid layer first and then the archive, in the shape the scoring code
+ * One notice by number with its geometry, from the valid layer or else the archive (both asked at once), in the shape the scoring code
  * expects. Uses the app's relative /api URL: the servers (MCP, ingest) route it to the public GeoServer with a shim.
  */
 export async function loadPermit(id: string): Promise<PermitFeature | null> {
   const safe = id.replace(/[^0-9A-Za-z_-]/g, '');
-  for (const layer of ['metsaregister:teatis', 'metsaregister:teatis_arhiiv']) {
+  const layers = ['metsaregister:teatis', 'metsaregister:teatis_arhiiv'];
+  // Both registers are asked at once; the valid one wins when both answer.
+  const answers = layers.map(async (layer) => {
     const q = new URLSearchParams({
       service: 'WFS', version: '2.0.0', request: 'GetFeature', outputFormat: 'application/json', srsName: 'EPSG:4326',
       typeNames: layer, count: '1', CQL_FILTER: `teatise_nr='${safe}'`,
     });
     const r = await fetch(`/api/metsaregister/ows?${q}`);
     if (!r.ok) throw new Error(`WFS ${r.status}`);
-    const f = ((await r.json()) as any).features?.[0];
+    return ((await r.json()) as any).features?.[0];
+  });
+  // Settle both first so a failed archive request never leaves an unhandled rejection.
+  const settled = await Promise.allSettled(answers);
+  for (const [i, layer] of layers.entries()) {
+    const s = settled[i];
+    if (s.status === 'rejected') throw s.reason;
+    const f = s.value;
     if (!f?.geometry) continue;
     const p = f.properties ?? {};
     const ms = (v: unknown) => {

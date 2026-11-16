@@ -4,6 +4,14 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change rarely, so they get their own file that browsers keep across deploys.
+        manualChunks: (id) => (/node_modules\/(react|react-dom|scheduler|leaflet|react-leaflet|@react-leaflet)\//.test(id) ? 'vendor' : /node_modules\/@turf|node_modules\/(polyclip-ts|robust-predicates|rbush|concaveman|splaytree|point-in-polygon-hao)/.test(id) ? 'geo' : undefined),
+      },
+    },
+  },
   server: {
     proxy: {
       // Mining, peat, clearcut and species layers live in several GeoServer workspaces

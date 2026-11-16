@@ -61,11 +61,15 @@ export function permitFilter(regionId: RegionId, dateWindowId: DateWindowId, now
   return `${box} AND otsus_kinnitatud_kp >= '${since}'`;
 }
 
+/** Fields the map reads from each listed notice. Leaving out otsuse_pohjendus (a letter per notice) cuts the download to about a quarter. */
+const LIST_FIELDS = 'shape,teatise_nr,kinnistu_nimetus,metskond,katastri_nr,eraldise_nr,pindala,too_kood,raiutav_maht,otsus,otsus_kinnitatud_kp,kehtiv_kuni';
+
 /** The newest PERMIT_CAP notices in the window. otsuse_pohjendus is not asked for here; fetchPermitDecisionReason loads it later. */
 export function permitsUrl(regionId: RegionId, dateWindowId: DateWindowId, now?: number): string {
   return (
     `${METS_FEATURES}&outputFormat=application/json&srsName=EPSG:4326` +
     `&count=${PERMIT_CAP}&sortBy=otsus_kinnitatud_kp+D` +
+    `&propertyName=${LIST_FIELDS}` +
     `&cql_filter=${encodeURIComponent(permitFilter(regionId, dateWindowId, now))}`
   );
 }
@@ -402,13 +406,14 @@ export async function fetchLoggingPermits(
 }
 
 /**
- * One notice by its number, from the valid register and then the archive. Used by deep links (?permit=...), which can
+ * One notice by its number, from the valid register or else the archive (both asked at once). Used by deep links (?permit=...), which can
  * point at a notice that is old, archived or outside the area the map has loaded.
  */
 export async function fetchPermitById(teatiseNr: string): Promise<PermitFeature | null> {
   const safe = teatiseNr.replace(/[^0-9A-Za-z_-]/g, '');
   if (!safe) return null;
-  for (const layer of ['teatis', 'teatis_arhiiv']) {
+  // Ask the valid register and the archive at once; prefer the valid one.
+  const lookups = ['teatis', 'teatis_arhiiv'].map(async (layer) => {
     const url =
       `/api/metsaregister/ows?service=WFS&version=2.0.0&request=GetFeature` +
       `&typeNames=metsaregister:${layer}` +
@@ -416,11 +421,16 @@ export async function fetchPermitById(teatiseNr: string): Promise<PermitFeature 
       `&CQL_FILTER=${encodeURIComponent(`teatise_nr='${safe}'`)}`;
     try {
       const found = normalizePermits(await fetchGeoJSON(url)).features[0];
-      if (found?.geometry) return found;
+      return found?.geometry ? found : null;
     } catch (error) {
       console.warn(`Notice ${safe} not read from ${layer}`, error);
+      return null;
     }
-  }
+  });
+  const valid = await lookups[0];
+  if (valid) return valid;
+  const archived = await lookups[1];
+  if (archived) return archived;
   return null;
 }
 

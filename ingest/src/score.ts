@@ -11,7 +11,7 @@ import { concentrationPoints } from '../../src/services/triageRank';
 import type { Db } from './db';
 
 /** Bump when a scoring rule changes: every notice is then scored again by the next run. */
-export const SCORE_VERSION = 'v6'; // v6: homes nearby, state-forest clear-felling, key habitat nearby, recreation, green network; v5: designated areas under 10 ha no longer count for concentration; v4: shared screenNotice
+export const SCORE_VERSION = 'v7'; // v7: town or village within 1 km, valuable landscape; v6: homes nearby, state-forest clear-felling, key habitat nearby, recreation, green network; v5: designated areas under 10 ha no longer count for concentration; v4: shared screenNotice
 /** Version stored for a --live score: the next normal run sees it as out of date and redoes it from the stored copy. */
 export const LIVE_VERSION = `${SCORE_VERSION}-live`;
 export const RADIUS_KM = 3;

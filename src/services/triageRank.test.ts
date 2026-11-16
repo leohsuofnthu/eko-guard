@@ -46,8 +46,19 @@ describe('triage rank', () => {
     } as never;
     expect(v6Inputs(focus, ctx)).toEqual({
       buildingsNear: 12, recreationNear: null, keyHabitatNear: false, stateForest: true, greenNetwork: false,
+      settlementNear: null, valuableLandscape: null,
       notMeasured: ['recreation sites and trails'],
     });
+  });
+
+  it('v7: a point for a town or village within 1 km and a point for a valuable landscape, for any felling', () => {
+    const t = computeTriage({ ...base, settlementNear: ['Märjamaa alev'], valuableLandscape: true });
+    expect(t.parts.map((p) => [p.key, p.points])).toEqual([['settlement', 1], ['landscape', 1]]);
+    expect(t.rank).toBe(2);
+    expect(computeTriage({ ...base, settlementNear: [], valuableLandscape: false }).rank).toBe(0);
+    expect(v6Inputs({ properties: {} } as never, { settlement: null, landscape: null } as never).notMeasured).toEqual([
+      'towns and villages nearby', 'valuable landscapes',
+    ]);
   });
 
   it('counts at most three designated areas', () => {

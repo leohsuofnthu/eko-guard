@@ -66,6 +66,9 @@ const SPECS = {
   greenNetwork: { name: 'Green network in general plans', typeName: 'planeeringud:yld_plan_rohev', props: 'shape,kihi_nimi', count: 400 },
   // One request gives both the count (numberMatched, used by the rank) and up to `count` footprints to draw.
   buildings: { name: 'Buildings (ETAK)', typeName: 'etak:e_401_hoone_ka', props: 'shape', count: 1500 },
+  towns: { name: 'Towns and villages (dense settlement)', typeName: 'planeeringud:ehak_tiheasustus', props: 'shape,nimi', count: 50 },
+  planSettlement: { name: 'Settlement areas in general plans', typeName: 'planeeringud:yld_plan_tiheasustus', props: 'shape', count: 100 },
+  landscape: { name: 'Valuable landscapes in general plans', typeName: 'planeeringud:yld_plan_vaartmaastik', props: 'shape,kihi_nimi', count: 100 },
 } satisfies Record<string, Spec>;
 
 /** Half the side of the square in which buildings are counted (so "within about 500 m" of the permit's centre). */
@@ -74,6 +77,9 @@ export const BUILDINGS_HALF_KM = 0.5;
 export const RECREATION_KM = 1;
 export const PLAN_RECREATION_KM = 0.3;
 export const KEY_HABITAT_KM = 0.2;
+/** v7: a town, village or planned settlement area this close counts as "near a settlement"; a valuable landscape this close counts as inside it. */
+export const SETTLEMENT_KM = 1;
+export const LANDSCAPE_KM = 0.1;
 
 export interface ContextData {
   /** Red and yellow stands only. White stands are neither drawn nor counted. */
@@ -91,6 +97,10 @@ export interface ContextData {
   recreation?: ContextFeature[];
   /** General-plan green network areas near the permit. */
   greenNetwork?: ContextFeature[];
+  /** v7: towns and villages (EHAK dense settlement) and general-plan settlement areas, tagged with `kind`. */
+  settlements?: ContextFeature[];
+  /** v7: general-plan valuable landscapes. */
+  landscapes?: ContextFeature[];
   /** Buildings counted within about 500 m of the permit's centre; null when the count failed. */
   buildings?: number | null;
   /** Their footprints, for the map (capped; the count above is the full number). */
@@ -133,7 +143,7 @@ export async function fetchContext(
   // The score measures fixed distances from the permit; the map draws the green network and trails across the whole
   // radius, so those are fetched for at least the scoring box. Key habitats only matter within 200 m.
   const recBox = Math.max(boxKm, RECREATION_KM + 0.3);
-  const [keyHabitats, rmkSites, rmkTrails, healthTrails, planRecreation, greenNetwork, buildings] = await Promise.allSettled([
+  const [keyHabitats, rmkSites, rmkTrails, healthTrails, planRecreation, greenNetwork, buildings, towns, planSettlement, landscape] = await Promise.allSettled([
     getFeatures(SPECS.keyHabitats, lon, lat, KEY_HABITAT_KM + 0.3, signal),
     getFeatures(SPECS.rmkSites, lon, lat, recBox, signal),
     getFeatures(SPECS.rmkTrails, lon, lat, recBox, signal),
@@ -141,6 +151,9 @@ export async function fetchContext(
     getFeatures(SPECS.planRecreation, lon, lat, recBox, signal),
     getFeatures(SPECS.greenNetwork, lon, lat, boxKm, signal),
     getFeatures(SPECS.buildings, lon, lat, BUILDINGS_HALF_KM, signal),
+    getFeatures(SPECS.towns, lon, lat, SETTLEMENT_KM + 0.3, signal),
+    getFeatures(SPECS.planSettlement, lon, lat, SETTLEMENT_KM + 0.3, signal),
+    getFeatures(SPECS.landscape, lon, lat, LANDSCAPE_KM + 0.3, signal),
   ]);
   const [nesting, roads, shore, water, oldStands, seaBan, seaRestriction, seaWater] = await Promise.allSettled([
     getFeatures(SPECS.nesting, lon, lat, nestingBox, signal),
@@ -182,6 +195,11 @@ export async function fetchContext(
     ...tag(take(planRecreation, SPECS.planRecreation), 'recreation area in the general plan'),
   ];
   data.greenNetwork = take(greenNetwork, SPECS.greenNetwork);
+  data.settlements = [
+    ...tag(take(towns, SPECS.towns), 'town or village'),
+    ...tag(take(planSettlement, SPECS.planSettlement), 'settlement area in the general plan'),
+  ];
+  data.landscapes = take(landscape, SPECS.landscape);
   if (buildings.status === 'rejected') {
     data.failed.push(SPECS.buildings.name);
     data.buildings = null;
@@ -294,6 +312,14 @@ export interface GreenNetworkReading {
   /** The permit's centre lies in a general-plan green network area. Plans do not cover every municipality. */
   inside: boolean;
 }
+export interface SettlementReading {
+  /** Towns and villages within 1 km by name, or "settlement area in the general plan". Empty when none. */
+  near: string[];
+}
+export interface LandscapeReading {
+  /** A valuable landscape of the general plan lies within 100 m of the permit. Not every plan marks them. */
+  inside: boolean;
+}
 export interface ContextReading {
   /** null when the layer failed to load. */
   nesting: NestingReading | null;
@@ -307,6 +333,9 @@ export interface ContextReading {
   recreation?: RecreationReading | null;
   keyHabitat?: KeyHabitatReading | null;
   greenNetwork?: GreenNetworkReading | null;
+  /** v7 signals, same convention. */
+  settlement?: SettlementReading | null;
+  landscape?: LandscapeReading | null;
   failed: string[];
   truncated: string[];
   decision: DecisionReading;
@@ -474,8 +503,29 @@ export function readContext(
         ? null
         : { inside: touching(data.greenNetwork, 0).some((f) => booleanIntersects(f, centroid(focus))) };
 
+  const settlement: SettlementReading | null | undefined =
+    data.settlements === undefined
+      ? undefined
+      : failed.has(SPECS.towns.name) || failed.has(SPECS.planSettlement.name)
+        ? null
+        : {
+            near: [
+              ...new Set(
+                touching(data.settlements, SETTLEMENT_KM).map((f) =>
+                  f.properties?.nimi ? String(f.properties.nimi) : String(f.properties?.kind),
+                ),
+              ),
+            ],
+          };
+  const landscape: LandscapeReading | null | undefined =
+    data.landscapes === undefined
+      ? undefined
+      : failed.has(SPECS.landscape.name)
+        ? null
+        : { inside: touching(data.landscapes, LANDSCAPE_KM).length > 0 };
+
   return {
-    nesting, roads, water, oldStands, seashore, people, recreation, keyHabitat, greenNetwork,
+    nesting, roads, water, oldStands, seashore, people, recreation, keyHabitat, greenNetwork, settlement, landscape,
     failed: data.failed, truncated: data.truncated, decision,
   };
 }

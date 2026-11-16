@@ -88,6 +88,10 @@ export interface TriageInput {
   stateForest?: boolean;
   /** v6. The permit's centre lies in a general-plan green network area. */
   greenNetwork?: boolean | null;
+  /** v7. Towns, villages or planned settlement areas within 1 km, by name. */
+  settlementNear?: string[] | null;
+  /** v7. A valuable landscape of the general plan within 100 m. */
+  valuableLandscape?: boolean | null;
   /** Layers that could not be read. They add no points, and the rank says so instead of reading as "nothing found". */
   notMeasured?: string[];
 }
@@ -102,6 +106,8 @@ export function v6Inputs(focus: PermitFeature, ctx: ContextReading) {
     ...(ctx.recreation === null ? ['recreation sites and trails'] : []),
     ...(ctx.keyHabitat === null ? ['key habitats nearby'] : []),
     ...(ctx.greenNetwork === null ? ['green network'] : []),
+    ...(ctx.settlement === null ? ['towns and villages nearby'] : []),
+    ...(ctx.landscape === null ? ['valuable landscapes'] : []),
   ];
   return {
     buildingsNear: ctx.people?.buildings ?? null,
@@ -109,6 +115,8 @@ export function v6Inputs(focus: PermitFeature, ctx: ContextReading) {
     keyHabitatNear: ctx.keyHabitat ? ctx.keyHabitat.near && !ctx.keyHabitat.overlaps : null,
     stateForest: focus.properties.ownership === 'state',
     greenNetwork: ctx.greenNetwork?.inside ?? null,
+    settlementNear: ctx.settlement?.near ?? null,
+    valuableLandscape: ctx.landscape?.inside ?? null,
     notMeasured,
   };
 }
@@ -152,5 +160,8 @@ export function computeTriage(i: TriageInput): Triage {
   add('keyhabitat', 'Key habitat nearby', i.keyHabitatNear ? 1 : 0, 'A registered key habitat lies within 200 m');
   add('recreation', 'Forest used for recreation', i.recreationNear?.length ? 1 : 0, (i.recreationNear ?? []).slice(0, 3).join('; '));
   add('greennetwork', 'Clear-felling in a green network', i.greenNetwork && i.clearFelling ? 0.5 : 0, 'Inside a green network area of the general plan (plans do not cover every area)');
+  // v7: residents' disputes (Märjamaa, Nursipalu, Vaadimäe, Valgevälja) sit next to a town or village; 6% of random notices do.
+  add('settlement', 'Forest next to a town or village', i.settlementNear?.length ? 1 : 0, `Within 1 km: ${(i.settlementNear ?? []).slice(0, 3).join(', ')}`);
+  add('landscape', 'Valuable landscape', i.valuableLandscape ? 1 : 0, 'Within 100 m of a valuable landscape in the general plan (Valgevälja, 3-22-44); 6% of random notices');
   return { rank: parts.reduce((s, p) => s + p.points, 0), parts, notMeasured: i.notMeasured ?? [] };
 }

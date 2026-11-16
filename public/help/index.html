@@ -280,13 +280,15 @@ footer{border-top:1px solid var(--line);padding-top:var(--s4);font-size:14px;col
           <tr><td>A registered key habitat within 200 m that the permit does not overlap</td><td class="num">1</td></tr>
           <tr><td>Forest used for recreation: an RMK site, hiking or health trail within 1 km, or a recreation area in the general plan within 300 m</td><td class="num">1</td></tr>
           <tr><td>Clear-felling inside a green network area of the general plan</td><td class="num">0.5</td></tr>
+          <tr><td>A town or village, or a settlement area in the general plan, within 1 km</td><td class="num">1</td></tr>
+          <tr><td>A valuable landscape of the general plan within 100 m</td><td class="num">1</td></tr>
         </tbody>
       </table></div>
       <p>A layer that could not be loaded gives no points and is listed as <b>not measured</b>, never as "nothing found". Designated areas under 10 ha are left out of the concentration reason: one or two plots fill them, so their share says nothing about a pattern.</p>
     </section>
     <section id="checked">
       <h2>How the rank was checked</h2>
-      <p>The rank was run on permits that people actually disputed, and on 48 permits drawn at random (check of 16 November 2026, score version v6). 26 disputes could be scored, from court rulings and Board decisions. A dispute counts as caught when most of its permits rank 11 or more, a line only 4% of random permits reach. 8 of 26 are caught.</p>
+      <p>The rank was run on permits that people actually disputed, and on 48 permits drawn at random (check of 16 November 2026, score version v7). 27 disputes could be scored, from court rulings and Board decisions. A dispute counts as caught when most of its permits rank 11 or more, a line only 4% of random permits reach. 10 of 27 are caught (8 before the town and landscape points were added).</p>
       <div class="tbl"><table>
         <thead><tr><th>Dispute</th><th>Place</th><th>About</th><th>Median rank</th><th>Caught?</th></tr></thead>
         <tbody>
@@ -298,17 +300,18 @@ footer{border-top:1px solid var(--line);padding-top:var(--s4);font-size:14px;col
           <tr><td><b>Päraküla</b> (2021)*</td><td>Pärnu</td><td>Green network, Supreme Court</td><td class="num">13</td><td>Yes</td></tr>
           <tr><td><b>Nõlva</b> (2020)</td><td>Kehtna, Rapla county</td><td>Capercaillie</td><td class="num">12</td><td>Yes</td></tr>
           <tr><td><b>Ihamaru</b> (2021)</td><td>Põlva county</td><td>Green network; court found the permit unlawful</td><td class="num">11.5</td><td>Yes</td></tr>
-          <tr><td><b>Case 3-22-44</b> (2022)</td><td>—</td><td>Natura site</td><td class="num">10.5</td><td>Just below</td></tr>
-          <tr><td><b>Vaadimäe</b>, <b>Oodsipalu</b> (2020)</td><td>Põlva and Võru counties</td><td>Lesser spotted eagle; capercaillie</td><td class="num">10</td><td>Just below</td></tr>
-          <tr><td><b>Kohila</b> (2020)</td><td>Rapla county</td><td>Goshawk</td><td class="num">8.75</td><td>No</td></tr>
-          <tr><td><b>Valgevälja</b> (2021)</td><td>Haapsalu, Lääne county</td><td>Valuable landscape; court found the permits unlawful (best permit 11.5)</td><td class="num">8</td><td>No</td></tr>
+          <tr><td><b>Case 3-22-44</b> (2022)</td><td>—</td><td>Natura site</td><td class="num">11.5</td><td>Yes</td></tr>
+          <tr><td><b>Vaadimäe</b> (2020)</td><td>Põlva county</td><td>Lesser spotted eagle</td><td class="num">11</td><td>Yes</td></tr>
+          <tr><td><b>Oodsipalu</b> (2020)</td><td>Võru county</td><td>Capercaillie</td><td class="num">10</td><td>Just below</td></tr>
+          <tr><td><b>Valgevälja</b> (2021)</td><td>Haapsalu, Lääne county</td><td>Valuable landscape; court found the permits unlawful</td><td class="num">10</td><td>Just below</td></tr>
+          <tr><td><b>Kohila</b> (2020)</td><td>Rapla county</td><td>Goshawk</td><td class="num">9.75</td><td>No</td></tr>
+          <tr><td><b>Nursipalu</b> (2024)*</td><td>Sõmerpalu, Võru county</td><td>Residents next to a training area, Supreme Court</td><td class="num">8.75</td><td>No</td></tr>
+          <tr><td><b>Ikla</b> (2020)</td><td>Pärnu county coast</td><td>Old pine next to a village</td><td class="num">8.5</td><td>No</td></tr>
+          <tr><td><b>Märjamaa</b> forest park (2020)*</td><td>Märjamaa, Rapla county</td><td>Town forest park, residents and NGOs</td><td class="num">8</td><td>No</td></tr>
+          <tr><td><b>Pärnumaa</b> state forest (2025–26)</td><td>Pärnu county</td><td>Capercaillie, green network; 3 cases sent back to court (best permit 12.5)</td><td class="num">8</td><td>No</td></tr>
           <tr><td><b>Case 3-22-395</b> (2022)</td><td>—</td><td>Not stated in the ruling</td><td class="num">8</td><td>No</td></tr>
-          <tr><td><b>Nursipalu</b> (2024)*</td><td>Sõmerpalu, Võru county</td><td>Residents next to a training area, Supreme Court</td><td class="num">7.75</td><td>No</td></tr>
-          <tr><td><b>Pärnumaa</b> state forest (2025–26)</td><td>Pärnu county</td><td>Capercaillie, green network; 3 cases sent back to court (best permit 12.5)</td><td class="num">7.5</td><td>No</td></tr>
-          <tr><td><b>Ikla</b> (2020)</td><td>Pärnu county coast</td><td>Old pine next to a village</td><td class="num">7.5</td><td>No</td></tr>
-          <tr><td><b>Märjamaa</b> forest park (2020)*</td><td>Märjamaa, Rapla county</td><td>Town forest park, residents and NGOs</td><td class="num">7</td><td>No</td></tr>
+          <tr><td><b>Käo forest</b> (2022)</td><td>Tartu county</td><td>Eagle and woodpecker habitat, general plan</td><td class="num">7.5</td><td>No</td></tr>
           <tr><td><b>Orajõe</b> (2022)</td><td>Häädemeeste, Pärnu county</td><td>Green network</td><td class="num">7</td><td>No</td></tr>
-          <tr><td><b>Käo forest</b> (2022)</td><td>Tartu county</td><td>Eagle and woodpecker habitat, general plan</td><td class="num">6</td><td>No</td></tr>
           <tr><td>Case 3-22-351 (2022)</td><td>—</td><td>Not stated in the ruling</td><td class="num">6</td><td>No</td></tr>
           <tr><td><b>Häädemeeste</b> (2022)</td><td>Pärnu county</td><td>Capercaillie</td><td class="num">5</td><td>No</td></tr>
           <tr><td><b>Nesting season</b>, case 3-21-1813 (2021)</td><td>—</td><td>Felling while birds nest</td><td class="num">5</td><td>No</td></tr>
@@ -318,7 +321,7 @@ footer{border-top:1px solid var(--line);padding-top:var(--s4);font-size:14px;col
           <tr><td><b>Aimla</b> (2022)</td><td>—</td><td>Not stated in the ruling</td><td class="num">1</td><td>No</td></tr>
         </tbody>
       </table></div>
-      <p><b>What that means.</b> The rank finds permits crowded into protected areas, in planned or designated capercaillie habitat, and next to people. It misses grounds that no public map shows: most capercaillie habitats are a closed layer (Mustjõe, Taali and Häädemeeste rank 3 to 5), and eagle sites and nesting are hidden (Käo, case 3-22-350, case 3-21-1813). Two disputes the courts won (Ihamaru, Valgevälja) have a permit at 11.5. Getting access to the capercaillie layer would help more than changing any points. 26 disputes is still a first look, not an error rate.</p>
+      <p><b>What that means.</b> The rank finds permits crowded into protected areas, in planned or designated capercaillie habitat, and next to people. It misses grounds that no public map shows: most capercaillie habitats are a closed layer (Mustjõe, Taali and Häädemeeste rank 3 to 5), and eagle sites and nesting are hidden (Käo, case 3-22-350, case 3-21-1813). Of the two disputes the courts won, Ihamaru is caught and Valgevälja is just below. Getting access to the capercaillie layer would help more than changing any points. 27 disputes is still a first look, not an error rate.</p>
       <p class="note">* Matched to the dispute by date, place, number and area of permits; no document lists their numbers. Several smaller disputes are matched the same way. The ranks use today's data, so they are partly hindsight.</p>
     </section>
     <section id="tiers">
