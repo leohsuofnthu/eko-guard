@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:county:0081</id>
+  <title>Cumulus: new felling notices inside designated areas, Valga maakond</title>
+  <updated>2026-11-13T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001254200:county:0081</id>
+    <title>SR, 0.3 ha, approved 2026-11-13</title>
+    <updated>2026-11-13T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254200"/>
+    <summary>Notice 50001254200 in Otepää looduspark (protected area). The window to challenge it closes about 2026-12-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001257821:county:0081</id>
+    <title>Gradual felling, 0.7 ha, approved 2026-11-13</title>
+    <updated>2026-11-13T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001257821"/>
+    <summary>Notice 50001257821 in Otepää looduspark (protected area). The window to challenge it closes about 2026-12-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254419:county:0081</id>
+    <title>Thinning, 1.3 ha, approved 2026-11-06</title>
+    <updated>2026-11-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254419"/>
+    <summary>Notice 50001254419 in Koiva-Mustjõe maastikukaitseala (protected area). The window to challenge it closes about 2026-12-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254246:county:0081</id>
+    <title>Thinning, 0.4 ha, approved 2026-11-05</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254246"/>
+    <summary>Notice 50001254246 in Otepää looduspark (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001250630:county:0081</id>
+    <title>Thinning, 0.2 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001250630"/>
+    <summary>Notice 50001250630 in Otepää looduspark (protected area). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001251444:county:0081</id>
+    <title>SR, 0.1 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001251444"/>
+    <summary>Notice 50001251444 in Otepää looduspark (protected area). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001251445:county:0081</id>
+    <title>Thinning, 0.2 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001251445"/>
+    <summary>Notice 50001251445 in Otepää looduspark (protected area). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001251448:county:0081</id>
+    <title>Thinning, 0.1 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001251448"/>
+    <summary>Notice 50001251448 in Otepää looduspark (protected area). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001251935:county:0081</id>
+    <title>SR, 0.8 ha, approved 2026-10-30</title>
+    <updated>2026-10-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001251935"/>
+    <summary>Notice 50001251935 in Lasa loodusala (Natura 2000). The window to challenge it closes about 2026-11-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001251936:county:0081</id>
+    <title>SR, 1.3 ha, approved 2026-10-30</title>
+    <updated>2026-10-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001251936"/>
+    <summary>Notice 50001251936 in Lasa loodusala (Natura 2000). The window to challenge it closes about 2026-11-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001251937:county:0081</id>
+    <title>SR, 3.3 ha, approved 2026-10-30</title>
+    <updated>2026-10-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001251937"/>
+    <summary>Notice 50001251937 in Lasa loodusala (Natura 2000). The window to challenge it closes about 2026-11-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001251938:county:0081</id>
+    <title>SR, 1.6 ha, approved 2026-10-30</title>
+    <updated>2026-10-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001251938"/>
+    <summary>Notice 50001251938 in Lasa loodusala (Natura 2000). The window to challenge it closes about 2026-11-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001248833:county:0081</id>
+    <title>SR, 0.3 ha, approved 2026-10-28</title>
+    <updated>2026-10-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001248833"/>
+    <summary>Notice 50001248833 in Otepää looduspark (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001251396:county:0081</id>
+    <title>SR, 0.6 ha, approved 2026-10-26</title>
+    <updated>2026-10-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001251396"/>
+    <summary>Notice 50001251396 in Otepää hoiuala (conservation zone). The window to challenge it closes about 2026-11-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001244876:county:0081</id>
+    <title>SR, 4.7 ha, approved 2026-10-22</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244876"/>
+    <summary>Notice 50001244876 in Otepää looduspark (protected area). The window to challenge it closes about 2026-11-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001244877:county:0081</id>
+    <title>SR, 0.6 ha, approved 2026-10-22</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244877"/>
+    <summary>Notice 50001244877 in Otepää looduspark (protected area). The window to challenge it closes about 2026-11-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001244878:county:0081</id>
+    <title>SR, 4.6 ha, approved 2026-10-22</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244878"/>
+    <summary>Notice 50001244878 in Otepää looduspark (protected area). The window to challenge it closes about 2026-11-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001244881:county:0081</id>
+    <title>SR, 2 ha, approved 2026-10-22</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244881"/>
+    <summary>Notice 50001244881 in Otepää looduspark (protected area). The window to challenge it closes about 2026-11-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001244882:county:0081</id>
+    <title>SR, 0.7 ha, approved 2026-10-22</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244882"/>
+    <summary>Notice 50001244882 in Otepää looduspark (protected area). The window to challenge it closes about 2026-11-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001244883:county:0081</id>
+    <title>SR, 0.2 ha, approved 2026-10-22</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244883"/>
+    <summary>Notice 50001244883 in Otepää looduspark (protected area). The window to challenge it closes about 2026-11-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001244884:county:0081</id>
+    <title>SR, 0.3 ha, approved 2026-10-22</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244884"/>
+    <summary>Notice 50001244884 in Otepää looduspark (protected area). The window to challenge it closes about 2026-11-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001244519:county:0081</id>
+    <title>SR, 1.3 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244519"/>
+    <summary>Notice 50001244519 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245700:county:0081</id>
+    <title>SR, 0.5 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245700"/>
+    <summary>Notice 50001245700 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245701:county:0081</id>
+    <title>SR, 0.4 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245701"/>
+    <summary>Notice 50001245701 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245702:county:0081</id>
+    <title>SR, 0.3 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245702"/>
+    <summary>Notice 50001245702 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245703:county:0081</id>
+    <title>SR, 0.2 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245703"/>
+    <summary>Notice 50001245703 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245705:county:0081</id>
+    <title>SR, 0.9 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245705"/>
+    <summary>Notice 50001245705 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245704:county:0081</id>
+    <title>Thinning, 0.5 ha, approved 2026-10-20</title>
+    <updated>2026-10-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245704"/>
+    <summary>Notice 50001245704 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242236:county:0081</id>
+    <title>SR, 0.7 ha, approved 2026-10-19</title>
+    <updated>2026-10-19T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242236"/>
+    <summary>Notice 50001242236 in Otepää looduspark (protected area). The window to challenge it closes about 2026-11-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001243628:county:0081</id>
+    <title>SR, 1.5 ha, approved 2026-10-16</title>
+    <updated>2026-10-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001243628"/>
+    <summary>Notice 50001243628 in Koiva-Mustjõe maastikukaitseala (protected area). The window to challenge it closes about 2026-11-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001244340:county:0081</id>
+    <title>Corridor clearing, 0 ha, approved 2026-10-06</title>
+    <updated>2026-10-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244340"/>
+    <summary>Notice 50001244340 in Tikste maastikukaitseala (protected area). The window to challenge it closes about 2026-11-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001236713:county:0081</id>
+    <title>SR, 2.6 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001236713"/>
+    <summary>Notice 50001236713 in Otepää looduspark (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001236714:county:0081</id>
+    <title>SR, 2.3 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001236714"/>
+    <summary>Notice 50001236714 in Otepää looduspark (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001236715:county:0081</id>
+    <title>SR, 1.7 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001236715"/>
+    <summary>Notice 50001236715 in Otepää looduspark (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001236716:county:0081</id>
+    <title>SR, 0.6 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001236716"/>
+    <summary>Notice 50001236716 in Otepää looduspark (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001236717:county:0081</id>
+    <title>SR, 2 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001236717"/>
+    <summary>Notice 50001236717 in Otepää looduspark (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001236719:county:0081</id>
+    <title>SR, 4 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001236719"/>
+    <summary>Notice 50001236719 in Otepää looduspark (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001236722:county:0081</id>
+    <title>SR, 0.9 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001236722"/>
+    <summary>Notice 50001236722 in Otepää looduspark (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001240784:county:0081</id>
+    <title>Gradual felling, 1.2 ha, approved 2026-09-25</title>
+    <updated>2026-09-25T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001240784"/>
+    <summary>Notice 50001240784 in Koiva-Mustjõe maastikukaitseala (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242872:county:0081</id>
+    <title>Thinning, 0.8 ha, approved 2026-09-24</title>
+    <updated>2026-09-24T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242872"/>
+    <summary>Notice 50001242872 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-24 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242873:county:0081</id>
+    <title>Thinning, 1.2 ha, approved 2026-09-24</title>
+    <updated>2026-09-24T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242873"/>
+    <summary>Notice 50001242873 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-24 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238232:county:0081</id>
+    <title>Thinning, 0.7 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238232"/>
+    <summary>Notice 50001238232 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238672:county:0081</id>
+    <title>Thinning, 0.5 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238672"/>
+    <summary>Notice 50001238672 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238747:county:0081</id>
+    <title>Thinning, 0.5 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238747"/>
+    <summary>Notice 50001238747 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238814:county:0081</id>
+    <title>Thinning, 0.4 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238814"/>
+    <summary>Notice 50001238814 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238831:county:0081</id>
+    <title>Thinning, 0.6 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238831"/>
+    <summary>Notice 50001238831 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001239335:county:0081</id>
+    <title>Thinning, 1.9 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001239335"/>
+    <summary>Notice 50001239335 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001239475:county:0081</id>
+    <title>Thinning, 1.4 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001239475"/>
+    <summary>Notice 50001239475 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001239557:county:0081</id>
+    <title>Thinning, 0.7 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001239557"/>
+    <summary>Notice 50001239557 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

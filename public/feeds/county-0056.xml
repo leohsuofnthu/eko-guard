@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:county:0056</id>
+  <title>Cumulus: new felling notices inside designated areas, Lääne maakond</title>
+  <updated>2026-11-02T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001254025:county:0056</id>
+    <title>Gradual felling, 0.8 ha, approved 2026-11-02</title>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254025"/>
+    <summary>Notice 50001254025 in Matsalu rahvuspark (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254026:county:0056</id>
+    <title>Gradual felling, 0.1 ha, approved 2026-11-02</title>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254026"/>
+    <summary>Notice 50001254026 in Matsalu rahvuspark (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254027:county:0056</id>
+    <title>Gradual felling, 0.2 ha, approved 2026-11-02</title>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254027"/>
+    <summary>Notice 50001254027 in Matsalu rahvuspark (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254028:county:0056</id>
+    <title>SR, 0.9 ha, approved 2026-11-02</title>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254028"/>
+    <summary>Notice 50001254028 in Matsalu rahvuspark (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254030:county:0056</id>
+    <title>Gradual felling, 0.6 ha, approved 2026-11-02</title>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254030"/>
+    <summary>Notice 50001254030 in Matsalu rahvuspark (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254245:county:0056</id>
+    <title>Gradual felling, 1.1 ha, approved 2026-11-02</title>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254245"/>
+    <summary>Notice 50001254245 in Matsalu rahvuspark (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001250206:county:0056</id>
+    <title>Thinning, 2.3 ha, approved 2026-10-19</title>
+    <updated>2026-10-19T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001250206"/>
+    <summary>Notice 50001250206 in Annamõisa hüvitusala (compensation area). The window to challenge it closes about 2026-11-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001250231:county:0056</id>
+    <title>Thinning, 1.2 ha, approved 2026-10-19</title>
+    <updated>2026-10-19T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001250231"/>
+    <summary>Notice 50001250231 in Marimetsa looduskaitseala (protected area). The window to challenge it closes about 2026-11-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245677:county:0056</id>
+    <title>Thinning, 0.6 ha, approved 2026-10-06</title>
+    <updated>2026-10-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245677"/>
+    <summary>Notice 50001245677 in Marimetsa-Õmma hoiuala (Läänemaa) (conservation zone). The window to challenge it closes about 2026-11-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245678:county:0056</id>
+    <title>SR, 0.7 ha, approved 2026-10-06</title>
+    <updated>2026-10-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245678"/>
+    <summary>Notice 50001245678 in Marimetsa-Õmma hoiuala (Läänemaa) (conservation zone). The window to challenge it closes about 2026-11-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242051:county:0056</id>
+    <title>KR, 0.4 ha, approved 2026-09-18</title>
+    <updated>2026-09-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242051"/>
+    <summary>Notice 50001242051 in Väinamere hoiuala (Läänemaa) (conservation zone). The window to challenge it closes about 2026-10-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242052:county:0056</id>
+    <title>Gradual felling, 0.4 ha, approved 2026-09-18</title>
+    <updated>2026-09-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242052"/>
+    <summary>Notice 50001242052 in Väinamere hoiuala (Läänemaa) (conservation zone). The window to challenge it closes about 2026-10-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:county:0052</id>
+  <title>Cumulus: new felling notices inside designated areas, Järva maakond</title>
+  <updated>2026-11-13T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001252192:county:0052</id>
+    <title>SR, 1.5 ha, approved 2026-11-13</title>
+    <updated>2026-11-13T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252192"/>
+    <summary>Notice 50001252192 in Saarjõe maastikukaitseala (protected area). The window to challenge it closes about 2026-12-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249610:county:0052</id>
+    <title>Clear-cutting, 0.3 ha, approved 2026-11-05</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249610"/>
+    <summary>Notice 50001249610 in Türi maastikukaitseala (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249611:county:0052</id>
+    <title>Gradual felling, 1 ha, approved 2026-11-05</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249611"/>
+    <summary>Notice 50001249611 in Türi maastikukaitseala (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249612:county:0052</id>
+    <title>Clear-cutting, 0.6 ha, approved 2026-11-05</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249612"/>
+    <summary>Notice 50001249612 in Türi maastikukaitseala (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249613:county:0052</id>
+    <title>Gradual felling, 1.4 ha, approved 2026-11-05</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249613"/>
+    <summary>Notice 50001249613 in Türi maastikukaitseala (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001247362:county:0052</id>
+    <title>Thinning, 1.2 ha, approved 2026-10-27</title>
+    <updated>2026-10-27T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001247362"/>
+    <summary>Notice 50001247362 in Nõmme raba looduskaitseala (protected area). The window to challenge it closes about 2026-11-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001247363:county:0052</id>
+    <title>Thinning, 2.9 ha, approved 2026-10-27</title>
+    <updated>2026-10-27T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001247363"/>
+    <summary>Notice 50001247363 in Nõmme raba looduskaitseala (protected area). The window to challenge it closes about 2026-11-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001246527:county:0052</id>
+    <title>Clear-cutting, 0.4 ha, approved 2026-10-06</title>
+    <updated>2026-10-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001246527"/>
+    <summary>Notice 50001246527 in Türi maastikukaitseala (protected area). The window to challenge it closes about 2026-11-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001237402:county:0052</id>
+    <title>SR, 3.9 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001237402"/>
+    <summary>Notice 50001237402 in Türi maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001237403:county:0052</id>
+    <title>SR, 1.2 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001237403"/>
+    <summary>Notice 50001237403 in Türi maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001237447:county:0052</id>
+    <title>Thinning, 2.1 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001237447"/>
+    <summary>Notice 50001237447 in Kõnnumaa loodusala (Natura 2000). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001237472:county:0052</id>
+    <title>Thinning, 1.4 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001237472"/>
+    <summary>Notice 50001237472 in Linnumängu loodusala (Natura 2000). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001236728:county:0052</id>
+    <title>Gradual felling, 0.6 ha, approved 2026-09-18</title>
+    <updated>2026-09-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001236728"/>
+    <summary>Notice 50001236728 in Kõrvemaa maastikukaitseala (protected area). The window to challenge it closes about 2026-10-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

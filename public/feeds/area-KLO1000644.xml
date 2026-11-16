@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO1000644</id>
+  <title>Cumulus: new felling notices in Elva maastikukaitseala (protected area)</title>
+  <updated>2026-11-06T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001252427:area:KLO1000644</id>
+    <title>Thinning, 0.2 ha, approved 2026-11-06</title>
+    <updated>2026-11-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252427"/>
+    <summary>Notice 50001252427 in Elva maastikukaitseala (protected area). The window to challenge it closes about 2026-12-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001252443:area:KLO1000644</id>
+    <title>Thinning, 2.4 ha, approved 2026-11-06</title>
+    <updated>2026-11-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252443"/>
+    <summary>Notice 50001252443 in Elva maastikukaitseala (protected area). The window to challenge it closes about 2026-12-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001252448:area:KLO1000644</id>
+    <title>Thinning, 3.3 ha, approved 2026-11-06</title>
+    <updated>2026-11-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252448"/>
+    <summary>Notice 50001252448 in Elva maastikukaitseala (protected area). The window to challenge it closes about 2026-12-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001252450:area:KLO1000644</id>
+    <title>Thinning, 2.7 ha, approved 2026-11-06</title>
+    <updated>2026-11-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252450"/>
+    <summary>Notice 50001252450 in Elva maastikukaitseala (protected area). The window to challenge it closes about 2026-12-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001252455:area:KLO1000644</id>
+    <title>Thinning, 1.2 ha, approved 2026-11-06</title>
+    <updated>2026-11-06T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252455"/>
+    <summary>Notice 50001252455 in Elva maastikukaitseala (protected area). The window to challenge it closes about 2026-12-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

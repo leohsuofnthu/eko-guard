@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:RAH0000557</id>
+  <title>Cumulus: new felling notices in Taarikõnnu loodusala (Natura 2000)</title>
+  <updated>2026-09-21T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001238287:area:RAH0000557</id>
+    <title>Thinning, 1.2 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238287"/>
+    <summary>Notice 50001238287 in Taarikõnnu loodusala (Natura 2000). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238845:area:RAH0000557</id>
+    <title>Thinning, 5 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238845"/>
+    <summary>Notice 50001238845 in Taarikõnnu loodusala (Natura 2000). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238875:area:RAH0000557</id>
+    <title>Thinning, 8.9 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238875"/>
+    <summary>Notice 50001238875 in Taarikõnnu loodusala (Natura 2000). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001239370:area:RAH0000557</id>
+    <title>Thinning, 5.2 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001239370"/>
+    <summary>Notice 50001239370 in Taarikõnnu loodusala (Natura 2000). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001239489:area:RAH0000557</id>
+    <title>Thinning, 1.4 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001239489"/>
+    <summary>Notice 50001239489 in Taarikõnnu loodusala (Natura 2000). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

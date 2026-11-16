@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO2000295</id>
+  <title>Cumulus: new felling notices in Valgeranna hoiuala (conservation zone)</title>
+  <updated>2026-10-16T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001243769:area:KLO2000295</id>
+    <title>RD, 0.7 ha, approved 2026-10-16</title>
+    <updated>2026-10-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001243769"/>
+    <summary>Notice 50001243769 in Valgeranna hoiuala (conservation zone). The window to challenge it closes about 2026-11-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO1000456</id>
+  <title>Cumulus: new felling notices in Alatskivi maastikukaitseala (protected area)</title>
+  <updated>2026-11-05T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001252972:area:KLO1000456</id>
+    <title>Thinning, 0.2 ha, approved 2026-11-05</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252972"/>
+    <summary>Notice 50001252972 in Alatskivi maastikukaitseala (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001252973:area:KLO1000456</id>
+    <title>SR, 0.3 ha, approved 2026-11-05</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252973"/>
+    <summary>Notice 50001252973 in Alatskivi maastikukaitseala (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001252974:area:KLO1000456</id>
+    <title>SR, 1.5 ha, approved 2026-11-05</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252974"/>
+    <summary>Notice 50001252974 in Alatskivi maastikukaitseala (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001252975:area:KLO1000456</id>
+    <title>SR, 1.8 ha, approved 2026-11-05</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001252975"/>
+    <summary>Notice 50001252975 in Alatskivi maastikukaitseala (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

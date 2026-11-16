@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:RAH0000573</id>
+  <title>Cumulus: new felling notices in Sookuninga loodusala (Natura 2000)</title>
+  <updated>2026-11-04T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001249094:area:RAH0000573</id>
+    <title>Thinning, 0.5 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249094"/>
+    <summary>Notice 50001249094 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249095:area:RAH0000573</id>
+    <title>Thinning, 3.2 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249095"/>
+    <summary>Notice 50001249095 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249096:area:RAH0000573</id>
+    <title>Thinning, 2 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249096"/>
+    <summary>Notice 50001249096 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249097:area:RAH0000573</id>
+    <title>Thinning, 0.6 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249097"/>
+    <summary>Notice 50001249097 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249098:area:RAH0000573</id>
+    <title>Thinning, 1.9 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249098"/>
+    <summary>Notice 50001249098 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249099:area:RAH0000573</id>
+    <title>Thinning, 0.2 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249099"/>
+    <summary>Notice 50001249099 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249101:area:RAH0000573</id>
+    <title>Thinning, 2 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249101"/>
+    <summary>Notice 50001249101 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249102:area:RAH0000573</id>
+    <title>Thinning, 3.1 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249102"/>
+    <summary>Notice 50001249102 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

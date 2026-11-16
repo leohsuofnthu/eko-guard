@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO1000480</id>
+  <title>Cumulus: new felling notices in Kallukse maastikukaitseala (protected area)</title>
+  <updated>2026-11-02T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001253002:area:KLO1000480</id>
+    <title>Thinning, 9.2 ha, approved 2026-11-02</title>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001253002"/>
+    <summary>Notice 50001253002 in Kallukse maastikukaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001253016:area:KLO1000480</id>
+    <title>Clear-cutting, 1.5 ha, approved 2026-11-02</title>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001253016"/>
+    <summary>Notice 50001253016 in Kallukse maastikukaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001253017:area:KLO1000480</id>
+    <title>Thinning, 0.9 ha, approved 2026-11-02</title>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001253017"/>
+    <summary>Notice 50001253017 in Kallukse maastikukaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

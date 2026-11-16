@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO1000285</id>
+  <title>Cumulus: new felling notices in Keeri-Karijärve looduskaitseala (protected area)</title>
+  <updated>2026-10-23T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001245885:area:KLO1000285</id>
+    <title>SR, 0.2 ha, approved 2026-10-23</title>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245885"/>
+    <summary>Notice 50001245885 in Keeri-Karijärve looduskaitseala (protected area). The window to challenge it closes about 2026-11-22 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245890:area:KLO1000285</id>
+    <title>Thinning, 1 ha, approved 2026-10-23</title>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245890"/>
+    <summary>Notice 50001245890 in Keeri-Karijärve looduskaitseala (protected area). The window to challenge it closes about 2026-11-22 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001249559:area:KLO1000285</id>
+    <title>RD, 0.1 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001249559"/>
+    <summary>Notice 50001249559 in Keeri-Karijärve looduskaitseala (protected area). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245886:area:KLO1000285</id>
+    <title>Thinning, 1 ha, approved 2026-10-16</title>
+    <updated>2026-10-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245886"/>
+    <summary>Notice 50001245886 in Keeri-Karijärve looduskaitseala (protected area). The window to challenge it closes about 2026-11-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245889:area:KLO1000285</id>
+    <title>Thinning, 0.2 ha, approved 2026-10-16</title>
+    <updated>2026-10-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245889"/>
+    <summary>Notice 50001245889 in Keeri-Karijärve looduskaitseala (protected area). The window to challenge it closes about 2026-11-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

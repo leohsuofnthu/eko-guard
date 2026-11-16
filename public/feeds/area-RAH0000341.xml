@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:RAH0000341</id>
+  <title>Cumulus: new felling notices in Angasilla loodusala (Natura 2000)</title>
+  <updated>2026-11-04T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001253470:area:RAH0000341</id>
+    <title>Gradual felling, 1.5 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001253470"/>
+    <summary>Notice 50001253470 in Angasilla loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001253471:area:RAH0000341</id>
+    <title>Gradual felling, 1 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001253471"/>
+    <summary>Notice 50001253471 in Angasilla loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001253468:area:RAH0000341</id>
+    <title>Thinning, 0.2 ha, approved 2026-11-03</title>
+    <updated>2026-11-03T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001253468"/>
+    <summary>Notice 50001253468 in Angasilla loodusala (Natura 2000). The window to challenge it closes about 2026-12-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001253469:area:RAH0000341</id>
+    <title>Thinning, 0.6 ha, approved 2026-11-03</title>
+    <updated>2026-11-03T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001253469"/>
+    <summary>Notice 50001253469 in Angasilla loodusala (Natura 2000). The window to challenge it closes about 2026-12-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001247835:area:RAH0000341</id>
+    <title>KR, 4.3 ha, approved 2026-10-09</title>
+    <updated>2026-10-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001247835"/>
+    <summary>Notice 50001247835 in Angasilla loodusala (Natura 2000). The window to challenge it closes about 2026-11-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001247836:area:RAH0000341</id>
+    <title>KR, 3.2 ha, approved 2026-10-09</title>
+    <updated>2026-10-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001247836"/>
+    <summary>Notice 50001247836 in Angasilla loodusala (Natura 2000). The window to challenge it closes about 2026-11-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

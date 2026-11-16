@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO1000758</id>
+  <title>Cumulus: new felling notices in Sõrve looduskaitseala (protected area)</title>
+  <updated>2026-09-30T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001242035:area:KLO1000758</id>
+    <title>SR, 2.6 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242035"/>
+    <summary>Notice 50001242035 in Sõrve looduskaitseala (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242036:area:KLO1000758</id>
+    <title>SR, 0.3 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242036"/>
+    <summary>Notice 50001242036 in Sõrve looduskaitseala (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242037:area:KLO1000758</id>
+    <title>SR, 1.6 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242037"/>
+    <summary>Notice 50001242037 in Sõrve looduskaitseala (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242038:area:KLO1000758</id>
+    <title>SR, 1.4 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242038"/>
+    <summary>Notice 50001242038 in Sõrve looduskaitseala (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242039:area:KLO1000758</id>
+    <title>SR, 0.4 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242039"/>
+    <summary>Notice 50001242039 in Sõrve looduskaitseala (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242040:area:KLO1000758</id>
+    <title>SR, 0.6 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242040"/>
+    <summary>Notice 50001242040 in Sõrve looduskaitseala (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242041:area:KLO1000758</id>
+    <title>SR, 6.3 ha, approved 2026-09-30</title>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242041"/>
+    <summary>Notice 50001242041 in Sõrve looduskaitseala (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

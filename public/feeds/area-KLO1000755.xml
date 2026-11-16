@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO1000755</id>
+  <title>Cumulus: new felling notices in Varbola rannamoodustiste maastikukaitseala (protected area)</title>
+  <updated>2026-11-04T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001254187:area:KLO1000755</id>
+    <title>SR, 3.4 ha, approved 2026-11-04</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254187"/>
+    <summary>Notice 50001254187 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242429:area:KLO1000755</id>
+    <title>Clear-cutting, 0.5 ha, approved 2026-10-02</title>
+    <updated>2026-10-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242429"/>
+    <summary>Notice 50001242429 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-11-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242426:area:KLO1000755</id>
+    <title>Thinning, 4.1 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242426"/>
+    <summary>Notice 50001242426 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242427:area:KLO1000755</id>
+    <title>SR, 0.8 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242427"/>
+    <summary>Notice 50001242427 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242428:area:KLO1000755</id>
+    <title>Clear-cutting, 0.8 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242428"/>
+    <summary>Notice 50001242428 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242430:area:KLO1000755</id>
+    <title>Thinning, 0.4 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242430"/>
+    <summary>Notice 50001242430 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242639:area:KLO1000755</id>
+    <title>Gradual felling, 1.4 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242639"/>
+    <summary>Notice 50001242639 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242640:area:KLO1000755</id>
+    <title>Thinning, 0.9 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242640"/>
+    <summary>Notice 50001242640 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242641:area:KLO1000755</id>
+    <title>Thinning, 0.2 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242641"/>
+    <summary>Notice 50001242641 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

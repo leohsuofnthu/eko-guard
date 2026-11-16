@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO1000193</id>
+  <title>Cumulus: new felling notices in Tündre looduskaitseala (protected area)</title>
+  <updated>2026-10-21T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001244519:area:KLO1000193</id>
+    <title>SR, 1.3 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001244519"/>
+    <summary>Notice 50001244519 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242872:area:KLO1000193</id>
+    <title>Thinning, 0.8 ha, approved 2026-09-24</title>
+    <updated>2026-09-24T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242872"/>
+    <summary>Notice 50001242872 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-24 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001242873:area:KLO1000193</id>
+    <title>Thinning, 1.2 ha, approved 2026-09-24</title>
+    <updated>2026-09-24T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001242873"/>
+    <summary>Notice 50001242873 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-24 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238232:area:KLO1000193</id>
+    <title>Thinning, 0.7 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238232"/>
+    <summary>Notice 50001238232 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238672:area:KLO1000193</id>
+    <title>Thinning, 0.5 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238672"/>
+    <summary>Notice 50001238672 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238747:area:KLO1000193</id>
+    <title>Thinning, 0.5 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238747"/>
+    <summary>Notice 50001238747 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238814:area:KLO1000193</id>
+    <title>Thinning, 0.4 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238814"/>
+    <summary>Notice 50001238814 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001238831:area:KLO1000193</id>
+    <title>Thinning, 0.6 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001238831"/>
+    <summary>Notice 50001238831 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001239335:area:KLO1000193</id>
+    <title>Thinning, 1.9 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001239335"/>
+    <summary>Notice 50001239335 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001239475:area:KLO1000193</id>
+    <title>Thinning, 1.4 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001239475"/>
+    <summary>Notice 50001239475 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001239557:area:KLO1000193</id>
+    <title>Thinning, 0.7 ha, approved 2026-09-21</title>
+    <updated>2026-09-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001239557"/>
+    <summary>Notice 50001239557 in Tündre looduskaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>

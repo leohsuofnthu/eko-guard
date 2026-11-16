@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO1000284</id>
+  <title>Cumulus: new felling notices in Kesselaiu maastikukaitseala (protected area)</title>
+  <updated>2018-01-01T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+
+</feed>

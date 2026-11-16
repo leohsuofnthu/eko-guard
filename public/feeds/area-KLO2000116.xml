@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:cumulus:feed:area:KLO2000116</id>
+  <title>Cumulus: new felling notices in Koiva-Mustjõe luha hoiuala (conservation zone)</title>
+  <updated>2026-10-21T00:00:00Z</updated>
+  <author><name>Cumulus</name></author>
+  <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001245700:area:KLO2000116</id>
+    <title>SR, 0.5 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245700"/>
+    <summary>Notice 50001245700 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245701:area:KLO2000116</id>
+    <title>SR, 0.4 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245701"/>
+    <summary>Notice 50001245701 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245702:area:KLO2000116</id>
+    <title>SR, 0.3 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245702"/>
+    <summary>Notice 50001245702 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245703:area:KLO2000116</id>
+    <title>SR, 0.2 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245703"/>
+    <summary>Notice 50001245703 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245705:area:KLO2000116</id>
+    <title>SR, 0.9 ha, approved 2026-10-21</title>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245705"/>
+    <summary>Notice 50001245705 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001245704:area:KLO2000116</id>
+    <title>Thinning, 0.5 ha, approved 2026-10-20</title>
+    <updated>2026-10-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001245704"/>
+    <summary>Notice 50001245704 in Koiva-Mustjõe luha hoiuala (conservation zone). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+</feed>
