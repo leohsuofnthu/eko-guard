@@ -2,7 +2,9 @@
 
 **In one line:** copy every notice into Postgres, score them, and let Claude (through `../mcp`) ask "which notices in this county deserve a look first?".
 
-Steps, in order: **1** create a Postgres database, **2** `migrate`, **3** `regions`, **4** `backfill`, **5** `score`, **6** give the MCP the `DATABASE_URL`, **7** run `nightly` every night. Commands are below.
+**Live:** a Neon Postgres in Frankfurt holds every notice since 2016-11-09 (930,084 on 16 Nov 2026, 582 MB), and the GitHub Actions job `nightly` keeps it current and publishes the list and the area report. Running it: `../docs/operations.md`.
+
+Steps to build one from scratch, in order: **1** create a Postgres database, **2** `migrate`, **3** `regions`, **4** `backfill`, **5** `score`, **6** give the MCP the `DATABASE_URL`, **7** run `nightly` every night. Commands are below.
 
 Copies every Estonian forest felling notice into Postgres, tags each with its settlement, municipality
 and county, and keeps the copy current. Questions and scoring then read the copy, not the public map
@@ -10,7 +12,7 @@ server: about 8,000 notices were approved nationwide in the 30 days to 7 Nov 202
 too many to assess live.
 
 Public data only (Metsaregister and EHAK boundaries through the public GeoServer). Plain Postgres, no
-extensions, so any managed host works (Supabase, Neon, Fly Postgres).
+extensions, so any managed host works. The live one is Neon (Free plan: 1 GB storage, 100 compute hours a month).
 
 **No database yet?** `npm run localdb` (in `ingest/`, after `npm ci`) starts a Postgres on your own computer, with
 the data kept in `~/.cumulus-pg`. Leave that window open and set `DATABASE_URL` to the address it prints. It is for
@@ -43,16 +45,16 @@ months come back with 0 notices). Loaded, it is about 0.6 GB (930,000 notices, 5
    are already there, counts both sides at the end and fails if the target has fewer rows. It deletes nothing. Run it again if it stops.
 3. Add the connection string as the repository secret `DATABASE_URL`. `.github/workflows/nightly.yml` then runs every night: load the last 3 days,
    score what is new, write `public/rank-feed.json` and commit it, which makes Vercel deploy the map with the new list. Without the secret the run does nothing.
-4. Run it once by hand (Actions, "nightly", Run workflow) and look at the log. Scheduled runs only start from the default branch.
+4. Run it once by hand (Actions, "nightly", Run workflow) and look at the log. Scheduled runs only start from the default branch, and GitHub starts them hours late.
 
 **The quick way.** Steps 2 to 4 are in `scripts/deploy.sh`. Save the managed database's connection string in `~/.cumulus-db-url` (`chmod 600`), start
 the local database (`npm run localdb`), then run `./scripts/deploy.sh --check` (looks only, changes nothing) and, when it reads right, `./scripts/deploy.sh`.
 It asks you to type `yes` before it copies the data, before it sets the secret `DATABASE_URL`, and before it runs the workflow (which commits the ranked
 list to main), and then waits for `rank-feed.json` to appear on the live site. It never prints the connection string, only the host. The MCP server on Fly is
-not part of it. The wrong-setup stops and the read-only `--check` were tested; the steps that change things outside this computer were not run.
+not part of it. It was run end to end on 16 Nov 2026: the copy of 930,000 notices to Neon took about 10 minutes, the first workflow run 16.5 minutes.
 
 Scoring cost: about 0.5 s a notice from the stored copy (about 1 s with `--live`), so a night's 270 notices take two or three minutes. A change
-to the scoring rules means scoring the window again by hand, for example `score --since <30 days ago>` (about 65 minutes for 7,700 notices); score
+to the scoring rules means scoring the window again by hand against the live database, for example `score --since <30 days ago>` (about 65 minutes for 7,700 notices); score
 the last 30 days only, not the whole history (a stored score is about 2.4 KB, so all of it would be about 2 GB).
 
 **The weekly list.** `digest` is what to hand to a person: the top notices (default 10) that can still be challenged, each
@@ -61,13 +63,13 @@ with its place, size, days left and the reasons in plain sentences, plus a map l
 
 **The list on the map.** `node dist/cli.cjs feed` writes `../public/rank-feed.json`: the top 400 scored notices that can still be challenged
 (`--days`, `--limit`, `--out` change that), with the reasons, small labels and the coverage (how many notices of the window are scored). The map is a static
-site and cannot reach the database, so this file is the hand-over; it shows as the "Look first" tab next to the habitat list. The file is generated, listed in
-`.gitignore` and not committed. Rebuild it after each nightly `score`. Where it is not deployed, the map shows the habitat list alone, as before.
+site and cannot reach the database, so this file is the hand-over; it shows as the "Look first" tab next to the habitat list. The file is git-ignored for
+local work; the nightly job writes it and commits it with `git add -f`. Without it the map shows the habitat list alone.
 
 **Areas and watching.** `node dist/cli.cjs areas` writes `../public/areas.json` and `../public/feeds/`. For every compensation area, protected area,
 conservation zone, Natura 2000 site and bird area of 10 ha or more it says how much lies under notices since 2018, the last 12 months against the 12 before,
 the notices of the last 90 days, hectares per year, and the notices of the last 60 days. It needs no scores, only the loaded notices, and takes about
-25 seconds (864,000 notices against 1,389 areas; 646 are listed, the rest have no notice). Areas with the same outline (a park that is also a Natura site
+25 seconds (930,000 notices against 1,389 areas; 646 are listed, the rest have no notice). The nightly job writes and commits both. Areas with the same outline (a park that is also a Natura site
 and a bird area) are listed once. A notice counts when its centre lies inside and counts whole, so shares are upper-end figures; the stored copy counts
 one entry per notice, so it reads a little lower than the live figure (Reiu compensation area: 24% here, about 27% live).
 

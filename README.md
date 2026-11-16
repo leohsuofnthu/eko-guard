@@ -9,6 +9,26 @@ Cumulus is a screening aid for people who watch forest felling notices (for exam
 
 > **A screening aid, not a legal finding.** The scores use heuristic weights that have not been validated against contested cases. Read the notice and the Board's reason, and check the site, before acting on any tier.
 
+## How it works
+
+```mermaid
+flowchart LR
+  a["<b>1. Every night</b><br/>collect the new felling<br/>permits from the state<br/>forest register"]
+  b["<b>2. Look around each one</b><br/>protected area? cutting nearby?<br/>old forest? nesting season?"]
+  c["<b>3. Make a look-first list</b><br/>points for each reason,<br/>reasons shown"]
+  d["<b>4. People decide</b><br/>on the map, by following<br/>an area, or by asking Claude"]
+  a --> b --> c --> d
+  classDef step fill:#2f6b4a,stroke:#1f4a33,color:#fff
+  classDef you fill:#2c5577,stroke:#1d3c56,color:#fff
+  class a,b,c step
+  class d you
+```
+
+Two parts use AI: **Claude** answers questions in plain words, looking everything up in Cumulus rather than inventing
+numbers, and a **satellite model** shows whether the forest around a permit is still standing (right about 8 times in
+10). The order of the list is **not** AI: it is written rules, each shown with its reason, and it is a to-do order, not
+a verdict. For engineers, the full diagrams are in [`docs/architecture.md`](docs/architecture.md).
+
 ## Start here
 
 Cumulus has three parts that work together. **Find with the MCP, look with the map.**
@@ -16,15 +36,16 @@ Cumulus has three parts that work together. **Find with the MCP, look with the m
 | Part | What it is | Who uses it |
 | --- | --- | --- |
 | **Map** (`src/`) | The website: pick a notice, see what surrounds it, why it ranks where it does | Anyone, in the browser |
-| **MCP server** (`mcp/`) | Lets Claude search and rank notices, and hands back a link that opens each one on the map | Anyone with Claude |
-| **National pipeline** (`ingest/`) | Copies every notice into Postgres and scores them, so "which notices in this county deserve a look?" can be answered | The person running the deployment |
+| **MCP server** (`mcp/`) | Lets Claude search and rank notices, and hands back a link that opens each one on the map. Live at `https://cumulus-mcp.fly.dev/mcp` | Anyone with Claude |
+| **National pipeline** (`ingest/`) | Keeps every notice since November 2016 in Postgres and scores the new ones each night, so "which notices in this county deserve a look?" can be answered | Runs by itself on GitHub Actions |
 
 | I want to... | Do this |
 | --- | --- |
 | Look at notices on the map | Open the [live demo](https://eko-guard-live.vercel.app), or `npm ci && npm run dev` |
-| Ask Claude about notices | `mcp/README.md`: run it locally for free, or deploy it |
+| Ask Claude about notices | Add `https://cumulus-mcp.fly.dev/mcp` as a custom connector in Claude (`mcp/README.md`) |
 | Open one notice directly | `/?permit=<notice number>`, for example `/?permit=50000436647`. Archived and old notices work too |
-| Rank a whole county | Build the national copy (`ingest/README.md`), then ask Claude for `rank_notices` |
+| Rank a whole county | Ask Claude, for example "Which notices in Pärnu county from the last 7 days should we look at first?" |
+| Run, check or fix the live system | `docs/operations.md`: what runs where, health checks, failures, secrets, cost, turning it off |
 | See how it fits together | `docs/architecture.md`: C4 diagrams (context, containers, deployment, scoring core), the main flow and the nightly flow |
 | Show it to someone | `docs/demo.md`: a tested demo script with the questions to ask and what comes back |
 | Work on the code | `CLAUDE.md` has the commands and the rules |
@@ -35,25 +56,25 @@ Quick start for the map:
 ```bash
 npm ci
 npm run dev      # http://127.0.0.1:5173
-npm test         # 39 unit tests
+npm test         # 64 unit tests
 npm run build    # type-check and build
 ```
 
 ## Status
 
+Everything below is live as of 16 November 2026. How it runs, and what to do when it breaks: [`docs/operations.md`](docs/operations.md).
+
 | Area | State |
 | --- | --- |
-| Live permits, habitat overlap, queue, permit panel, layers, basemaps, responsive layout | Working |
-| Pressure and Sensitivity tiers from records (notices, clearcuts, mining, peat, species) | Working, compared with a baseline of 63 other felling notices (see Baselines) |
-| Satellite check (on request) | Working. Backend deployed on Fly (`cumulus-tree.fly.dev`, tested end to end); the front end only shows the button when `VITE_TREECOVER_API` is set |
-| Satellite-aware tiers, per-notice weighting, pending-area facts | Working for scenes from summer **2026** (the year the baselines were measured); other years fall back to records only. Seen end to end on one Haanja permit; not validated |
-| Baselines | 63 random valid notices, measured on 2026-06-29 to 2026-08-27 scenes. Small: the 90th percentile rests on about six circles |
-| Validation | Satellite model: 20 hand-inspected patches in one region. Tiers: none against contested notices |
-| Look-first rank card, deep links, old-forest and sea-shore layers | Working (this branch). The rank is an untuned first guess, checked on 20 known notices from 3 disputes and 48 random notices |
-| "Look first" list on the map (ranked notices with reasons, filters, open any notice) | Working locally from `public/rank-feed.json`, written by `ingest feed`. The file is not committed or deployed, so the live demo does not have it yet. Only scored notices appear, and the list says how much of the window is scored |
-| "Areas" tab: every designated area of 10 ha or more with how much is under notices, the trend, its newest notices, a star to watch it and a feed to follow it | Working locally from `public/areas.json` and `public/feeds/`, written by `ingest areas`. Not deployed yet (same nightly job). Watching lives in the reader's browser; nobody has tried it with a feed reader or a feed-to-email service yet |
-| MCP server and national pipeline | Working in tests and locally. Not yet deployed or loaded with national data |
-| Production | The live demo runs the previous version until this branch is merged and deployed. The satellite button is hidden there until `VITE_TREECOVER_API` is set in Vercel |
+| Map: live permits, habitat overlap, queue, permit panel, layers, basemaps, deep links, responsive layout | Live |
+| Look-first rank card, old-forest and sea-shore layers | Live. The rank is an untuned first guess, checked on 20 known notices from 3 disputes and 48 random notices |
+| "Look first" list on the map | Live. The nightly job writes `rank-feed.json`: the top 400 scored notices still open to challenge, with reasons. 6,578 of the 6,579 notices of the last 30 days are scored |
+| "Areas" tab and feeds | Live. The nightly job writes `areas.json` and 661 Atom feeds: 646 designated areas of 10 ha or more with notices since 2018. Watching lives in the reader's browser. Nobody has tried the feeds with a feed reader or a feed-to-email service yet |
+| Pressure and Sensitivity tiers from records (notices, clearcuts, mining, peat, species) | Live, compared with a baseline of 63 other felling notices (see Baselines) |
+| Satellite check (on request) | Live (`cumulus-tree.fly.dev`). Satellite-aware tiers work for scenes from summer **2026**, the year the baselines were measured; other years fall back to records only. Seen end to end on one Haanja permit; not validated |
+| MCP server | Live at `https://cumulus-mcp.fly.dev/mcp`: 9 tools, including the county work lists from the database. No sign-in |
+| National database and nightly job | Live: Neon Postgres in Frankfurt (930,084 notices since 2016-11-09, 582 MB) and a GitHub Actions job every night |
+| Validation | Satellite model: 20 hand-inspected patches in one region. Rank: 20 contested notices, of which 16 are one forest. Tiers: none against contested notices |
 
 ## Using it
 
@@ -117,7 +138,7 @@ Pressure counts cutting, mining and peat. **Species are never part of pressure**
 
 | Source | Layer |
 | --- | --- |
-| Forest notices (2018 on) | Metsaregister `teatis` (valid) and `teatis_arhiiv` (archived, 800,000+). A notice is intent, not proof of felling |
+| Forest notices (2018 on) | Metsaregister `teatis` (valid) and `teatis_arhiiv` (archived, 900,000+). A notice is intent, not proof of felling |
 | Clearcuts 2011–2016 | `veeveeb:lageraiealad` |
 | Mining | `kpo_avalik_ressurss_251` (deposits), `katri:usage_give_mining_action` (state leases) |
 | Peat extraction | `etak:e_307_turbavali_a` |
@@ -248,21 +269,30 @@ scripts/                  buildWeightedBaseline.ts
 
 ## Deploy
 
-The front end is a static site; the satellite job runs as a small container. They are deployed separately, and the site works without the backend (the button stays hidden).
+The live system has five parts on four services. Day-to-day running, health checks, secrets, costs and how to turn it off
+are in [`docs/operations.md`](docs/operations.md). This section is for setting a part up again from scratch.
 
-**Front end (Vercel)**
+| Part | Host | Set up with |
+| --- | --- | --- |
+| Map and its files | Vercel | Import the repository; `vercel.json` holds the rewrites (Render also works via `render.yaml`) |
+| Database, nightly job, first data | Neon, GitHub Actions | `scripts/deploy.sh` (see `ingest/README.md`, "Putting it online") |
+| MCP server | Fly.io `cumulus-mcp` | `mcp/README.md`, "Deploy" |
+| Tree-cover service | Fly.io `cumulus-tree` | Below |
 
-1. Import the repository in Vercel (no keys needed); `vercel.json` already holds the rewrites. Render also works via `render.yaml`.
-2. To enable the satellite check set `VITE_TREECOVER_API` to the backend URL (Production and Preview) and **redeploy**: Vite writes it into the build.
+**Front end (Vercel).** The satellite button appears only when `VITE_TREECOVER_API` is set to the tree-cover service's
+address in Vercel (Production and Preview); it is set today. Vite writes it into the build, so change it and redeploy:
 
-   ```bash
-   vercel env add VITE_TREECOVER_API production
-   npx vercel --prod
-   ```
+```bash
+vercel env add VITE_TREECOVER_API production
+npx vercel --prod
+```
 
-3. Vercel blocks a deployment whose commit author GitHub cannot match to an account ("Deployment was blocked"). Commit with an address linked to your GitHub account, for example `<id>+<login>@users.noreply.github.com`.
+Vercel blocks a deployment whose commit author GitHub cannot match to an account ("Deployment was blocked"). Commit with
+an address linked to your GitHub account, for example `<id>+<login>@users.noreply.github.com`. The nightly job already does.
 
-**Back end (Fly.io)**: a 2 GB machine that stops when idle, results on a 1 GB volume, roughly $0–5 a month (an estimate). Fly builds the image remotely, so Docker is not needed locally.
+**Tree-cover service (Fly.io).** A 2 GB machine that stops when idle and keeps results on a 1 GB volume. Fly has no free
+tier, but waives bills under $5 a month; light use stays under it. Fly builds the image remotely, so Docker is not needed
+locally. Run these from the repository root:
 
 ```bash
 fly auth login
@@ -272,14 +302,15 @@ fly deploy --app cumulus-tree --remote-only --ha=false     # --ha=false: one mac
 curl https://cumulus-tree.fly.dev/api/tree/jobs/none         # {"state": "none", ...}
 ```
 
-A first request after the machine stops takes a few seconds longer. If an analysis is ever killed for lack of memory, raise `memory` in `fly.toml` to 4 GB. Change `CORS_ORIGIN` in `fly.toml` when the site moves.
+A first request after the machine stops takes a few seconds longer. If an analysis is ever killed for lack of memory,
+raise `memory` in `fly.toml` to 4 GB. Change `CORS_ORIGIN` in `fly.toml` when the site moves.
 
 ## Development
 
 ```bash
 npm ci
 npm run dev        # http://127.0.0.1:5173
-npm test           # 39 unit tests (vitest): scoring rules, layer readings, rank, the shared notice screen
+npm test           # 64 unit tests (vitest): scoring rules, layer readings, rank, the shared notice screen, area report
 npm run build      # type-check and build
 npm run lint       # oxlint
 ```
@@ -296,9 +327,10 @@ The MCP and the pipeline have their own checks: `npm run smoke` in `mcp/` and `n
 - The queue ranks by deadline and habitat overlap only; bird records, pressure and the satellite refine a permit once it is opened.
 - Notice layers are capped per request (the panel says when a load is partial); a dense 5 km box can hit the archive cap.
 - Distances use bounding boxes, not polygon edges, and a notice counts whole even if only its edge is inside the radius.
-- Not built in Docker locally; the Fly build is the only one that has run.
+- Not built in Docker locally; the Fly builds are the only ones that have run.
+- The MCP has no sign-in: anyone with its address can use it (60 requests a minute per address).
+- GitHub starts the nightly job hours after its 01:41 UTC schedule (about 08:30 UTC in November 2026).
 - Tune the look-first rank on a library of about 30 contested notices with sources (20 notices from 3 disputes so far; `ingest/cases/contested.json`).
 - Not public, so not covered: exact sites of the most protected species, permanent habitats, military-land buffers.
-- Enable the satellite button in production: set `VITE_TREECOVER_API` in Vercel and redeploy.
 - Rename the repository, the Vercel project and the live demo address from EKO-Guard to Cumulus.
 - A summary of the situation written by an AI model (needs a backend to keep the API key).

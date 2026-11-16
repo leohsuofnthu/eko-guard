@@ -17,15 +17,18 @@ React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres 
 - Coordinates are lon,lat. Use `propertyName` to limit payload.
 
 ## Commands
-- App: `npm ci`, `npx vitest run` (39 tests), `npx tsc --noEmit`, `npm run build`
+- App: `npm ci`, `npx vitest run` (64 tests), `npx tsc --noEmit`, `npm run build`
 - MCP: `npm ci` in the repo root first (the MCP bundles `src/`), then in `mcp/`: `npm ci`, `npm run build`, `npm start` (port 8787), `npm run smoke`
-- Ingest: root `npm ci`, then in `ingest/`: `npm ci`, `npm run build`, then `node dist/cli.cjs migrate | regions | backfill --from 2025-01 | score | top | status | nightly`; also `npm run calibrate`, `compare`, `itest`, `localdb` (local Postgres on :54330, data in ~/.cumulus-pg)
-- Docs: `README.md` (overview and map), `mcp/README.md`, `ingest/README.md`; keep them short and in step with the code
+- Ingest: root `npm ci`, then in `ingest/`: `npm ci`, `npm run build`, then `node dist/cli.cjs migrate | regions | backfill --from 2025-01 | nightly | score | top | digest | feed | areas | status | copy`; also `npm run calibrate`, `compare`, `itest`, `localdb` (local Postgres on :54330, data in ~/.cumulus-pg)
+- Docs: `README.md` (overview and map), `mcp/README.md`, `ingest/README.md`, `docs/architecture.md`, `docs/operations.md` (running the live system); keep them short and in step with the code
 
-## Deploy
-- MCP: `fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false`
-- Map: Vercel deploys from the branch; check `/?permit=50000436647`
-- Nightly workflow: `.github/workflows/nightly.yml` (needs the `DATABASE_URL` secret, runs only from main). To move an existing database to a managed host: `node ingest/dist/cli.cjs copy` (see `ingest/README.md`)
+## Deploy (all live; runbook in `docs/operations.md`)
+- Map: Vercel deploys every push to `main` (https://eko-guard-live.vercel.app); check `/?permit=50000436647`
+- Nightly: `.github/workflows/nightly.yml` on GitHub Actions, secret `DATABASE_URL`, commits `rank-feed.json`, `areas.json` and `feeds/` to `main`. Starts hours after 01:41 UTC
+- Database: Neon Postgres, Frankfurt. The connection string lives in `~/.cumulus-db-url` (600), the GitHub secret and the Fly secret; never print it
+- MCP: Fly app `cumulus-mcp` (https://cumulus-mcp.fly.dev/mcp): `fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false`, then `cd mcp && npm run smoke -- https://cumulus-mcp.fly.dev/mcp`
+- Tree cover: Fly app `cumulus-tree`: `fly deploy --app cumulus-tree --remote-only --ha=false` from the repo root (never from `~`: Fly uploads the working directory)
+- Changing a scoring rule: bump `SCORE_VERSION` in `ingest/src/score.ts`, rescore the last 30 days, redeploy the MCP
 
 ## Known limits
 Stand layer is a Jan 2025 snapshot; strictly protected species and military buffers are not public; dispute window assumed 30 days; nightly load sees notices by approval date only.

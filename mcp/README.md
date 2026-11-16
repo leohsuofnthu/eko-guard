@@ -6,37 +6,43 @@ Public data only. A screening aid, not a legal finding.
 **Find with the MCP, look with the map.** Ask Claude which notices deserve a look. Every notice it returns has an
 `open_in_platform` link that opens that notice on the Cumulus map, with the evidence and the layers.
 
-## Try it on your own computer (free, 5 minutes)
+## Use it (live, nothing to install)
+
+The server runs at **`https://cumulus-mcp.fly.dev/mcp`**. No sign-in.
+
+- **claude.ai** (web or desktop): Settings, Connectors, Add custom connector, URL `https://cumulus-mcp.fly.dev/mcp`. Your
+  plan must allow custom connectors. In a chat, check that Cumulus is switched on in the tools menu; the first tool call
+  may ask you to allow it.
+- **Claude Code**: `claude mcp add --transport http cumulus https://cumulus-mcp.fly.dev/mcp`
+
+Then ask in plain words, for example:
+- "What can't the Cumulus screen see?" (it reads the blind-spots resource)
+- "Which notices in Pärnu county from the last 7 days should we look at first? Top 5 with reasons and map links."
+- "Which clear-fellings were approved in the Reiu compensation area in January 2024?"
+- "Scan the Luitemaa nature reserve for notices from the last 60 days. Which should I look at first?"
+- "Assess permit 50000678441: why does it rank where it does? Give me the map link."
+- "Overview of felling in Estonia in the last 30 days: which municipalities have the most area under notices?"
+
+If nobody has used it for a while, the first answer takes a few seconds longer while the machine starts. A tested demo
+script is in `../docs/demo.md`.
+
+## Run it on your own computer (for development)
 
 You need Node 20 or newer. Run these from the **repository root**, then from `mcp/`. The server bundles the map's
 scoring code, so the root install is required.
 
-```powershell
+```bash
 npm ci                       # repo root: the map's packages
 cd mcp
 npm ci
 npm run build
-$env:PORT=8787; npm start    # leave this window open. Linux/macOS: PORT=8787 npm start
+PORT=8787 npm start          # leave this window open. PowerShell: $env:PORT=8787; npm start
 ```
 
 Check it in a second window (`cd mcp`, then `npm run smoke`). It needs internet, because it asks the public map server.
-All checks should say `PASS`.
-
-Connect it to Claude Code, once:
-
-```powershell
-claude mcp add --transport http cumulus http://localhost:8787/mcp
-```
-
-Then run `claude` and ask, for example:
-- "Which clear-fellings were approved in the Reiu compensation area in January 2024?"
-- "Scan the Luitemaa nature reserve for notices from the last 60 days. Which should I look at first?"
-- "Assess permit 50000678441: why does it rank where it does? Give me the map link."
-- "What does the screen not see?" (it reads the blind-spots resource)
-
-A tested demo script is in `../docs/demo.md`.
-
-claude.ai on the web cannot reach `localhost`. To use it there, give the server a public address (see Deploy).
+All checks should say `PASS`. Connect a local Claude Code to it with
+`claude mcp add --transport http cumulus-local http://localhost:8787/mcp`. For the two database tools, start it with
+`DATABASE_URL="$(cat ~/.cumulus-db-url)" PORT=8787 npm start`.
 
 ## Tools
 
@@ -70,27 +76,24 @@ and not a finding that a notice is unlawful. Point values are untuned first gues
 | `DATABASE_URL` | unset | Turns on `rank_notices` and `region_summary` |
 | `RATE_PER_MIN` | 60 | Requests a minute per client IP |
 
-No sign-in: the server only reads public data. `GET /healthz` returns `ok`.
+No sign-in: the server only reads public data and the stored scores, so anyone with the address can use it; share it with people you trust, since heavy use spends the database's free compute hours. `GET /healthz` returns `ok`.
 
-## Deploy so others can use it
+## Deploy
 
-A scan can take up to about 20 s, so it runs as a long-lived server (Fly.io config included), not as serverless functions.
-Fly has no free tier for new accounts; with `auto_stop_machines` the machine only runs while in use, so light use costs
-a few dollars a month at most. Any host that runs a Docker container works (`Dockerfile`; the build context is the repo
-root).
+Live on Fly.io as `cumulus-mcp`: one machine (shared CPU, 1 GB) in Stockholm that stops when idle, so it costs nothing
+while unused; if it ran all month it would be about $6.70. A scan can take up to about 20 s, so it runs as a long-lived
+server, not as serverless functions. Any host that runs a Docker container works (`Dockerfile`; the build context is the
+repo root). Day-to-day running is in `../docs/operations.md`.
 
-```powershell
-fly auth login
-fly apps create cumulus-mcp --org personal
+Run from the repository root:
+
+```bash
+fly apps create cumulus-mcp --org personal                     # once
+{ printf 'DATABASE_URL='; cat ~/.cumulus-db-url; } | fly secrets import --app cumulus-mcp --stage   # turns on the database tools
 fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false
 curl https://cumulus-mcp.fly.dev/healthz                       # ok
-cd mcp; npm run smoke -- https://cumulus-mcp.fly.dev/mcp      # same checks against the live URL
+cd mcp && npm run smoke -- https://cumulus-mcp.fly.dev/mcp     # every line PASS
 ```
 
-To turn on the database tools, build the national copy (see `../ingest/README.md`), then set the secret in your own
-terminal: `fly secrets set DATABASE_URL=... --app cumulus-mcp`.
-
-## Connect from claude.ai
-
-Settings, Connectors, Add custom connector, URL `https://cumulus-mcp.fly.dev/mcp`. Anyone with the URL can add it
-the same way. From Claude Code: `claude mcp add --transport http cumulus https://cumulus-mcp.fly.dev/mcp`.
+The secret is read from the file and piped in, so it never appears on a command line or in shell history. Redeploy after
+any change to `src/services/` or `mcp/`, so the MCP scores with the same rules as the map.

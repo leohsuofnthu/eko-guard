@@ -5,16 +5,12 @@ MCP on 9 Nov 2026 (step 5 was not read again); numbers move as new notices are a
 
 The story: **Claude finds the notices, the map shows the evidence, and both give the same rank.**
 
-## Before you start (5 minutes, once)
+## Before you start (2 minutes, once)
 
-```powershell
-npm ci                                   # repo root
-cd mcp; npm ci; npm run build
-node dist/server.cjs                     # leave open; add DATABASE_URL first for step 4
-# second window
-npm run smoke                            # every line PASS
-claude mcp add --transport http cumulus http://localhost:8787/mcp
-```
+Connect Claude to the live server: in claude.ai, Settings, Connectors, Add custom connector, URL
+`https://cumulus-mcp.fly.dev/mcp`; in Claude Code, `claude mcp add --transport http cumulus https://cumulus-mcp.fly.dev/mcp`.
+Check it first: `cd mcp && npm run smoke -- https://cumulus-mcp.fly.dev/mcp` (every line PASS). The server stops when
+idle, so the first question after a quiet spell takes a few seconds longer.
 
 Ask step 2 once before the audience arrives, so the first answer is instant (results are kept for an hour).
 
