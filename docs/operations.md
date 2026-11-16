@@ -100,11 +100,24 @@ are trying it.
 
 ## Access and abuse
 
-- **The MCP has no sign-in.** Anyone with the URL can use it. Its tools only read public data and the stored scores, and
-  each client IP is limited to 60 requests a minute (`RATE_PER_MIN`). Heavy use costs Neon compute hours, so share the
-  URL with people you trust.
-- **The tree-cover service** runs one job at a time, queues at most 6, allows 6 jobs per visitor an hour and only accepts
-  calls from the map's address (`CORS_ORIGIN` in `fly.toml`; change it when the site moves).
+- **Fly.io has no spending cap and no billing alerts.** The cost ceiling comes from the setup instead: each app has one
+  machine, and Fly only starts and stops existing machines, never adds more. So the worst case is both machines running
+  all month (the figures in the table above) plus outbound traffic at about $0.02/GB in Europe. **Never raise the machine
+  count** (`fly scale count`) without rechecking this.
+- **The MCP has no sign-in.** Anyone with the URL can use it. Its tools only read public data and the stored scores.
+  Limits: 60 requests a minute per IP (`RATE_PER_MIN`), 1,500 a day per IP (`RATE_PER_DAY`), 300 a minute in all
+  (`GLOBAL_PER_MIN`), and at most 40 requests in flight per machine (`fly.mcp.toml`). Heavy use costs Neon compute hours,
+  so share the URL with people you trust.
+- **The tree-cover service** runs one job at a time, queues at most 6, allows 6 jobs per visitor an hour and 150 a day in
+  all (`MAX_JOBS_PER_DAY`), at most 40 requests in flight (`fly.toml`), and only accepts calls from the map's address
+  (`CORS_ORIGIN` in `fly.toml`; change it when the site moves).
+- **Kill switch.** If the Fly billing page or the logs (`fly logs --app cumulus-mcp`) show abuse, stop the app
+  completely; requests then fail instead of waking it. Undo with `fly scale count 1`.
+  ```bash
+  fly scale count 0 --app cumulus-mcp --yes
+  fly scale count 0 --app cumulus-tree --yes
+  ```
+  After a surprise bill, write to billing@fly.io: Fly has an accident-forgiveness policy.
 - Nothing personal is stored anywhere: no accounts, no email addresses. Watching an area is kept in the reader's browser.
 
 ## Setting it up from scratch

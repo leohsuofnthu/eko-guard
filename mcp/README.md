@@ -75,6 +75,8 @@ and not a finding that a notice is unlawful. Point values are untuned first gues
 | `PLATFORM_URL` | `https://eko-guard-live.vercel.app` | Address used in `open_in_platform` links |
 | `DATABASE_URL` | unset | Turns on `rank_notices` and `region_summary` |
 | `RATE_PER_MIN` | 60 | Requests a minute per client IP |
+| `RATE_PER_DAY` | 1500 | Requests a day per client IP |
+| `GLOBAL_PER_MIN` | 300 | Requests a minute from all clients together |
 
 No sign-in: the server only reads public data and the stored scores, so anyone with the address can use it; share it with people you trust, since heavy use spends the database's free compute hours. `GET /healthz` returns `ok`.
 

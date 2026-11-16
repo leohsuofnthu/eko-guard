@@ -15,6 +15,11 @@ primary_region = "arn" # Stockholm, closest to Estonia
   auto_stop_machines = "stop"
   auto_start_machines = true
   min_machines_running = 0
+  # Hard cap on connections per machine: extra requests wait or fail instead of costing more.
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 20
+    hard_limit = 40
 
 [[vm]]
   size = "shared-cpu-2x"

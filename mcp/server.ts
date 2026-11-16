@@ -393,10 +393,22 @@ app.use(express.json({ limit: '100kb' }));
 const RATE_PER_MIN = Number(process.env.RATE_PER_MIN ?? 60);
 const hits = new Map<string, { n: number; reset: number }>();
 setInterval(() => { const t = Date.now(); for (const [k, v] of hits) if (v.reset < t) hits.delete(k); }, 60_000).unref();
+// Many addresses together, and one address over a day: caps on load, egress and database use, since Fly has no spending cap.
+const GLOBAL_PER_MIN = Number(process.env.GLOBAL_PER_MIN ?? 300);
+const RATE_PER_DAY = Number(process.env.RATE_PER_DAY ?? 1500);
+const allHits = { n: 0, reset: 0 };
+const daily = new Map<string, { n: number; reset: number }>();
+setInterval(() => { const t = Date.now(); for (const [k, v] of daily) if (v.reset < t) daily.delete(k); }, 3_600_000).unref();
+function count(m: Map<string, { n: number; reset: number }>, ip: string, ms: number): number {
+  const t = Date.now(); const h = m.get(ip);
+  if (!h || h.reset < t) { m.set(ip, { n: 1, reset: t + ms }); return 1; }
+  return ++h.n;
+}
 function limited(ip: string): boolean {
-  const t = Date.now(); const h = hits.get(ip);
-  if (!h || h.reset < t) { hits.set(ip, { n: 1, reset: t + 60_000 }); return false; }
-  return ++h.n > RATE_PER_MIN;
+  const t = Date.now();
+  if (allHits.reset < t) { allHits.n = 0; allHits.reset = t + 60_000; }
+  if (++allHits.n > GLOBAL_PER_MIN) return true;
+  return count(hits, ip, 60_000) > RATE_PER_MIN || count(daily, ip, 86_400_000) > RATE_PER_DAY;
 }
 // stateless: a fresh server + transport per request, nothing kept between calls
 app.post('/mcp', async (req, res) => {

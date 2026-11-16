@@ -24,6 +24,9 @@ MAX_AGE_DAYS = 30                  # a cached result newer than this is reused
 OUT = ""
 MAX_QUEUE = int(os.environ.get("MAX_QUEUE", "6"))                      # jobs waiting or running at once
 MAX_JOBS_PER_IP_HOUR = int(os.environ.get("MAX_JOBS_PER_IP_HOUR", "6"))
+# All visitors together: many addresses cannot keep the machine busy around the clock.
+MAX_JOBS_PER_DAY = int(os.environ.get("MAX_JOBS_PER_DAY", "150"))
+DAY_JOBS: list[float] = []
 HITS: dict[str, list[float]] = {}
 LOCK = threading.Semaphore(1)
 RUNNING: set[str] = set()
@@ -115,6 +118,10 @@ class Handler(BaseHTTPRequestHandler):
             recent = [t for t in HITS.get(ip, []) if now - t < 3600]
             if len(recent) >= MAX_JOBS_PER_IP_HOUR:
                 return self._json(429, {"error": "Hourly analysis limit reached. Try again later."})
+            DAY_JOBS[:] = [t for t in DAY_JOBS if now - t < 86400]
+            if len(DAY_JOBS) >= MAX_JOBS_PER_DAY:
+                return self._json(429, {"error": "Today's analysis limit is reached. Try again tomorrow."})
+            DAY_JOBS.append(now)
             HITS[ip] = recent + [now]
             RUNNING.add(pid)
             prog = os.path.join(OUT, pid, "progress.json")
