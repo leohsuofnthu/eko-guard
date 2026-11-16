@@ -43,7 +43,7 @@ Where the work stands (16 Nov 2026) and what is left. Running the live system: `
 
 ## Checking the rank
 
-- [ ] **More known cases, each with a source.** 81 notices from 13 disputes so far (Mustjõe 21 and Käo 16 confirmed from court documents; many others matched by date, place, count and area and marked unconfirmed). Biggest gap: capercaillie habitats are a closed layer, and Mustjõe ranks at a median of 3 (interim
+- [ ] **More known cases, each with a source.** 153 notices from 28 disputes so far (Mustjõe 21 and Käo 16 confirmed from court documents; many others matched by date, place, count and area and marked unconfirmed). Biggest gap: capercaillie habitats are a closed layer, and Mustjõe ranks at a median of 3 (interim
       suspension, case 3-22-160). Aim for about 30 from different places.
 - [ ] **Data the rank cannot see.** It ranks the Käo forest notices like random ones: their grounds (eagle and woodpecker
       habitat, green network, general plan) are in no public layer we use. A gap in the data, not in the point values.
