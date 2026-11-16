@@ -100,10 +100,13 @@ export function groupByPlace(items: RankFeedItem[]): RankGroup[] {
   });
 }
 
-/** How strongly to draw a rank. Only a display band for a work list, not a risk class: about 1% of notices reach 13, 8% reach 10. */
+/**
+ * How strongly to draw a rank. Only a display band for a work list, not a risk class. Score v6 adds points, so the
+ * "next" band moved from 10 to 11 to keep the same share of random notices (48 random notices: 4% reach 13, 8% reach 11).
+ */
 export type RankBand = 'first' | 'next' | 'later';
 export function rankBand(rank: number): RankBand {
-  return rank >= 13 ? 'first' : rank >= 10 ? 'next' : 'later';
+  return rank >= 13 ? 'first' : rank >= 11 ? 'next' : 'later';
 }
 
 export interface Chip {

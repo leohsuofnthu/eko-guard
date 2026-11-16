@@ -72,6 +72,44 @@ describe('readContext: old stands and sea-shore zones', () => {
   });
 });
 
+describe('readContext: v6 signals', () => {
+  const square = (w: number, s: number, e: number, n: number) => ({ type: 'Polygon' as const, coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] });
+  const pt = (lon: number, lat: number) => ({ type: 'Point' as const, coordinates: [lon, lat] });
+  const focus = { type: 'Feature', properties: { id: 'T', approvedAtMs: Date.parse('2025-03-01') }, geometry: square(24.8, 58.1, 24.81, 58.11) } as never;
+  const feat = (g: object, properties: Record<string, unknown>) => ({ type: 'Feature' as const, geometry: g as never, properties });
+  const empty = { nesting: [], roads: [], water: [], oldStands: [], seashore: [], failed: [] as string[], truncated: [] as string[] };
+  const fetched = { ...empty, keyHabitats: [], recreation: [], greenNetwork: [], buildings: 0 };
+
+  it('leaves the signals undefined when they were not fetched, so older callers are unaffected', () => {
+    const r = readContext(focus, empty, 3);
+    expect([r.people, r.recreation, r.keyHabitat, r.greenNetwork]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it('passes the building count through, and reads a failed count as not measured', () => {
+    expect(readContext(focus, { ...fetched, buildings: 42 }, 3).people).toEqual({ buildings: 42 });
+    expect(readContext(focus, { ...fetched, buildings: null }, 3).people).toBeNull();
+  });
+
+  it('names a trail within 1 km and ignores a plan recreation area 1 km away (its limit is 300 m)', () => {
+    const trail = feat(pt(24.82, 58.105), { kind: 'RMK hiking trail', nimi: 'Rada' }); // about 600 m east
+    const plan = feat(square(24.825, 58.1, 24.83, 58.11), { kind: 'recreation area in the general plan' }); // about 900 m east
+    expect(readContext(focus, { ...fetched, recreation: [trail, plan] }, 3).recreation!.near).toEqual(['RMK hiking trail: Rada']);
+  });
+
+  it('tells a key habitat next to the permit from one it overlaps', () => {
+    const beside = feat(square(24.8115, 58.1, 24.815, 58.11), {}); // about 90 m east
+    expect(readContext(focus, { ...fetched, keyHabitats: [beside] }, 3).keyHabitat).toEqual({ near: true, overlaps: false });
+    const over = feat(square(24.805, 58.1, 24.815, 58.11), {});
+    expect(readContext(focus, { ...fetched, keyHabitats: [over] }, 3).keyHabitat).toEqual({ near: true, overlaps: true });
+  });
+
+  it('reads the green network from the permit centre, and failed layers as null', () => {
+    expect(readContext(focus, { ...fetched, greenNetwork: [feat(square(24.79, 58.09, 24.82, 58.12), {})] }, 3).greenNetwork).toEqual({ inside: true });
+    const r = readContext(focus, { ...fetched, failed: ['Green network in general plans', 'Key habitats', 'Health trails'] }, 3);
+    expect([r.greenNetwork, r.keyHabitat, r.recreation]).toEqual([null, null, null]);
+  });
+});
+
 describe('stand request', () => {
   it('quotes the coordinate system inside the CQL box, which the server requires', async () => {
     const urls: string[] = [];

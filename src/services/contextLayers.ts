@@ -57,7 +57,23 @@ const SPECS = {
     props: 'shape,kood',
     count: 500,
   },
+  // Score v6: signals that tell contested notices apart (see docs/scoring.md, "How the v6 reasons were chosen").
+  keyHabitats: { name: 'Key habitats', typeName: 'eelis:kr_vep', props: 'shape', count: 300 },
+  rmkSites: { name: 'RMK recreation sites', typeName: 'huvipunkt:rmk_kylastustaristu', props: 'shape,nimi', count: 200 },
+  rmkTrails: { name: 'RMK hiking trails', typeName: 'huvipunkt:rmk_matkarada_j', props: 'shape,nimi', count: 100 },
+  healthTrails: { name: 'Health trails', typeName: 'huvipunkt:eestiterviserada_j', props: 'shape,nimi', count: 100 },
+  planRecreation: { name: 'Recreation areas in general plans', typeName: 'planeeringud:yld_plan_puhke', props: 'shape', count: 100 },
+  greenNetwork: { name: 'Green network in general plans', typeName: 'planeeringud:yld_plan_rohev', props: 'shape,kihi_nimi', count: 100 },
 } satisfies Record<string, Spec>;
+
+/** Buildings are counted, not downloaded: a town can have thousands within the box. */
+const BUILDINGS = { name: 'Buildings (ETAK)', typeName: 'etak:e_401_hoone_ka' };
+/** Half the side of the square in which buildings are counted (so "within about 500 m" of the permit's centre). */
+export const BUILDINGS_HALF_KM = 0.5;
+/** How far recreation sites and trails, and key habitats, are looked for. */
+export const RECREATION_KM = 1;
+export const PLAN_RECREATION_KM = 0.3;
+export const KEY_HABITAT_KM = 0.2;
 
 export interface ContextData {
   /** Red and yellow stands only. White stands are neither drawn nor counted. */
@@ -69,6 +85,14 @@ export interface ContextData {
   oldStands: ContextFeature[];
   /** Sea-shore zones, tagged with `zone`: the zone's name. */
   seashore: ContextFeature[];
+  /** Registered key habitats (VEP) near the permit. Absent when not fetched (older callers, tests). */
+  keyHabitats?: ContextFeature[];
+  /** RMK sites, RMK hiking trails, health trails and general-plan recreation areas, tagged with `kind`. */
+  recreation?: ContextFeature[];
+  /** General-plan green network areas near the permit. */
+  greenNetwork?: ContextFeature[];
+  /** Buildings counted within about 500 m of the permit's centre; null when the count failed. */
+  buildings?: number | null;
   /** Layers that failed to load. */
   failed: string[];
   /** Layers where more features matched than we downloaded. */
@@ -96,6 +120,18 @@ async function getFeatures(
   return { features, truncated: (json.numberMatched ?? 0) > features.length };
 }
 
+async function countFeatures(typeName: string, lon: number, lat: number, halfKm: number, signal: AbortSignal): Promise<number> {
+  const box = bboxParam(lon, lat, halfKm).replace(/,EPSG:4326$/, ",'EPSG:4326'");
+  const url =
+    `/api/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&resultType=hits` +
+    `&typeNames=${encodeURIComponent(typeName)}&cql_filter=${encodeURIComponent(`BBOX(shape,${box})`)}`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`${typeName}: HTTP ${res.status}`);
+  const m = /numberMatched="(\d+)"/.exec(await res.text());
+  if (!m) throw new Error(`${typeName}: no count`);
+  return Number(m[1]);
+}
+
 export async function fetchContext(
   lon: number,
   lat: number,
@@ -103,6 +139,16 @@ export async function fetchContext(
   signal: AbortSignal,
 ): Promise<ContextData> {
   const nestingBox = Math.min(boxKm, NESTING_BOX_MAX_KM);
+  // Fixed small boxes: these signals are about the permit's own surroundings, whatever the scoring radius.
+  const [keyHabitats, rmkSites, rmkTrails, healthTrails, planRecreation, greenNetwork, buildings] = await Promise.allSettled([
+    getFeatures(SPECS.keyHabitats, lon, lat, KEY_HABITAT_KM + 0.3, signal),
+    getFeatures(SPECS.rmkSites, lon, lat, RECREATION_KM + 0.3, signal),
+    getFeatures(SPECS.rmkTrails, lon, lat, RECREATION_KM + 0.3, signal),
+    getFeatures(SPECS.healthTrails, lon, lat, RECREATION_KM + 0.3, signal),
+    getFeatures(SPECS.planRecreation, lon, lat, PLAN_RECREATION_KM + 0.3, signal),
+    getFeatures(SPECS.greenNetwork, lon, lat, 0.3, signal),
+    countFeatures(BUILDINGS.typeName, lon, lat, BUILDINGS_HALF_KM, signal),
+  ]);
   const [nesting, roads, shore, water, oldStands, seaBan, seaRestriction, seaWater] = await Promise.allSettled([
     getFeatures(SPECS.nesting, lon, lat, nestingBox, signal),
     getFeatures(SPECS.roads, lon, lat, boxKm, signal),
@@ -134,6 +180,19 @@ export async function fetchContext(
     ...take(seaRestriction, SPECS.seaRestriction).map((f) => ({ ...f, properties: { ...f.properties, zone: SPECS.seaRestriction.name } })),
     ...take(seaWater, SPECS.seaWater).map((f) => ({ ...f, properties: { ...f.properties, zone: SPECS.seaWater.name } })),
   ];
+  data.keyHabitats = take(keyHabitats, SPECS.keyHabitats);
+  const tag = (feats: ContextFeature[], kind: string) => feats.map((f) => ({ ...f, properties: { ...f.properties, kind } }));
+  data.recreation = [
+    ...tag(take(rmkSites, SPECS.rmkSites), 'RMK recreation site'),
+    ...tag(take(rmkTrails, SPECS.rmkTrails), 'RMK hiking trail'),
+    ...tag(take(healthTrails, SPECS.healthTrails), 'health trail'),
+    ...tag(take(planRecreation, SPECS.planRecreation), 'recreation area in the general plan'),
+  ];
+  data.greenNetwork = take(greenNetwork, SPECS.greenNetwork);
+  if (buildings.status === 'rejected') {
+    data.failed.push(BUILDINGS.name);
+    data.buildings = null;
+  } else data.buildings = buildings.value;
   return data;
 }
 
@@ -219,6 +278,24 @@ export interface ShoreReading {
   /** Names of the sea-shore zones within 500 m of the permit (0 m when it lies inside). */
   zones: string[];
 }
+export interface PeopleReading {
+  /** Buildings within about 500 m of the permit's centre (a 1 km square). Today's count, not the count at approval. */
+  buildings: number;
+}
+export interface RecreationReading {
+  /** What lies near: "RMK hiking trail: Name", "health trail", "recreation area in the general plan". */
+  near: string[];
+}
+export interface KeyHabitatReading {
+  /** A registered key habitat within 200 m of the permit. */
+  near: boolean;
+  /** The permit overlaps one (that already counts through the habitat-overlap rule). */
+  overlaps: boolean;
+}
+export interface GreenNetworkReading {
+  /** The permit's centre lies in a general-plan green network area. Plans do not cover every municipality. */
+  inside: boolean;
+}
 export interface ContextReading {
   /** null when the layer failed to load. */
   nesting: NestingReading | null;
@@ -227,6 +304,11 @@ export interface ContextReading {
   /** null when the layer failed to load. */
   oldStands?: OldStandReading | null;
   seashore?: ShoreReading | null;
+  /** v6 signals: undefined when not fetched, null when the layer failed to load. */
+  people?: PeopleReading | null;
+  recreation?: RecreationReading | null;
+  keyHabitat?: KeyHabitatReading | null;
+  greenNetwork?: GreenNetworkReading | null;
   failed: string[];
   truncated: string[];
   decision: DecisionReading;
@@ -347,7 +429,57 @@ export function readContext(
     loaded: decisionText !== undefined,
     condition: decisionText ? findNestingCondition(decisionText) : null,
   };
-  return { nesting, roads, water, oldStands, seashore, failed: data.failed, truncated: data.truncated, decision };
+
+  // Features that touch a buffer of the permit (km = 0: touch the permit itself).
+  const touching = (feats: ContextFeature[], km: number) => {
+    const zone = km > 0 ? buffer(focus as PermitPoly, km, { units: 'kilometers' }) : (focus as PermitPoly);
+    if (!zone) return [];
+    const zb = turfBbox(zone);
+    return feats.filter((f) => {
+      const b = turfBbox(f);
+      if (b[0] > zb[2] || b[2] < zb[0] || b[1] > zb[3] || b[3] < zb[1]) return false;
+      try {
+        return booleanIntersects(f, zone);
+      } catch {
+        return false;
+      }
+    });
+  };
+  const people: PeopleReading | null | undefined =
+    data.buildings === undefined ? undefined : data.buildings === null ? null : { buildings: data.buildings };
+  const recreationFailed = [SPECS.rmkSites, SPECS.rmkTrails, SPECS.healthTrails, SPECS.planRecreation].some((s) => failed.has(s.name));
+  const recreation: RecreationReading | null | undefined =
+    data.recreation === undefined
+      ? undefined
+      : recreationFailed
+        ? null
+        : {
+            near: [
+              ...new Set(
+                [
+                  ...touching(data.recreation.filter((f) => f.properties?.kind !== 'recreation area in the general plan'), RECREATION_KM),
+                  ...touching(data.recreation.filter((f) => f.properties?.kind === 'recreation area in the general plan'), PLAN_RECREATION_KM),
+                ].map((f) => (f.properties?.nimi ? `${f.properties.kind}: ${f.properties.nimi}` : String(f.properties?.kind))),
+              ),
+            ],
+          };
+  const keyHabitat: KeyHabitatReading | null | undefined =
+    data.keyHabitats === undefined
+      ? undefined
+      : failed.has(SPECS.keyHabitats.name)
+        ? null
+        : { near: touching(data.keyHabitats, KEY_HABITAT_KM).length > 0, overlaps: touching(data.keyHabitats, 0).length > 0 };
+  const greenNetwork: GreenNetworkReading | null | undefined =
+    data.greenNetwork === undefined
+      ? undefined
+      : failed.has(SPECS.greenNetwork.name)
+        ? null
+        : { inside: touching(data.greenNetwork, 0).some((f) => booleanIntersects(f, centroid(focus))) };
+
+  return {
+    nesting, roads, water, oldStands, seashore, people, recreation, keyHabitat, greenNetwork,
+    failed: data.failed, truncated: data.truncated, decision,
+  };
 }
 
 /** Words that mark a sentence about nesting: nesting itself, birds, and the species decisions usually name. */

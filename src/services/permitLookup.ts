@@ -25,6 +25,8 @@ export async function loadPermit(id: string): Promise<PermitFeature | null> {
       properties: {
         id: String(p.teatise_nr ?? safe), status: 'safe', type: String(p.too_kood ?? ''), workCode: p.too_kood || undefined,
         area: p.pindala != null ? `${p.pindala} ha` : 'n/a', applicant: p.kinnistu_nimetus || p.metskond || 'Unknown',
+        // `metskond` (an RMK region) is filled only for state-forest notices.
+        ownership: p.metskond ? 'state' : undefined,
         decision: p.otsus ? String(p.otsus) : undefined,
         reason: typeof p.otsuse_pohjendus === 'string' ? p.otsuse_pohjendus.trim() : undefined,
         volumeM3: p.raiutav_maht != null ? Number(p.raiutav_maht) : undefined,

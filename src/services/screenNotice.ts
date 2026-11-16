@@ -8,7 +8,7 @@ import { fetchContext, readContext, type ContextData } from './contextLayers';
 import { designationConcentration } from './designationConcentration';
 import { fetchPressureNear, type PressureData, type PressureItem } from './pressureLayers';
 import { fetchProtectedZonesAround, withHabitatOverlap } from './spatialEngine';
-import { computeTriage, insideZoneLabels, isMissingNestingCondition } from './triageRank';
+import { computeTriage, insideZoneLabels, isMissingNestingCondition, v6Inputs } from './triageRank';
 
 export interface ScreeningData {
   pressure: PressureData;
@@ -56,7 +56,9 @@ export function screenNotice(
   const inside = insideZoneLabels(focus, data.zones.zones);
   const missingCondition = isMissingNestingCondition(focus, ctx);
   const clearFelling = /LR/.test(String(focus.properties.workCode ?? ''));
+  const { notMeasured: v6NotMeasured, ...v6 } = v6Inputs(focus, ctx);
   const triage = computeTriage({
+    ...v6,
     sensitivity: assessment.sensitivity,
     pressure: assessment.pressure,
     insideZones: inside,
@@ -69,6 +71,7 @@ export function screenNotice(
       ...data.zones.failed.map((l) => `designated areas (${l})`),
       ...(ctx.oldStands === null ? ['old pine and spruce stands'] : []),
       ...(ctx.seashore === null ? ['sea-shore zones'] : []),
+      ...v6NotMeasured,
     ],
   });
   return { items, impact, ctx, conc, assessment, inside, missingCondition, clearFelling, triage };

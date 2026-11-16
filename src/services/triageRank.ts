@@ -78,9 +78,43 @@ export interface TriageInput {
   concentration: DesignationConcentration[];
   oldStands?: OldStandReading | null;
   seashore?: ShoreReading | null;
+  /** v6. Buildings within about 500 m of the permit's centre. */
+  buildingsNear?: number | null;
+  /** v6. RMK recreation sites, hiking and health trails within 1 km, general-plan recreation areas within 300 m. */
+  recreationNear?: string[] | null;
+  /** v6. A key habitat within 200 m that the permit does not overlap. */
+  keyHabitatNear?: boolean | null;
+  /** v6. State forest (RMK): the register names an RMK region for the notice. */
+  stateForest?: boolean;
+  /** v6. The permit's centre lies in a general-plan green network area. */
+  greenNetwork?: boolean | null;
   /** Layers that could not be read. They add no points, and the rank says so instead of reading as "nothing found". */
   notMeasured?: string[];
 }
+
+/**
+ * The v6 inputs from a context reading, with the layers that could not be read. Shared by the map (useFocusAnalysis)
+ * and the servers (screenNotice) so both turn the same reading into the same points.
+ */
+export function v6Inputs(focus: PermitFeature, ctx: ContextReading) {
+  const notMeasured = [
+    ...(ctx.people === null ? ['buildings nearby'] : []),
+    ...(ctx.recreation === null ? ['recreation sites and trails'] : []),
+    ...(ctx.keyHabitat === null ? ['key habitats nearby'] : []),
+    ...(ctx.greenNetwork === null ? ['green network'] : []),
+  ];
+  return {
+    buildingsNear: ctx.people?.buildings ?? null,
+    recreationNear: ctx.recreation?.near ?? null,
+    keyHabitatNear: ctx.keyHabitat ? ctx.keyHabitat.near && !ctx.keyHabitat.overlaps : null,
+    stateForest: focus.properties.ownership === 'state',
+    greenNetwork: ctx.greenNetwork?.inside ?? null,
+    notMeasured,
+  };
+}
+
+/** v6: forest next to homes. Contested notices often sit next to villages or towns (Ikla, Päraküla); 23% of random notices have 10+ buildings within 500 m, 5% have 30+. */
+export const homesPoints = (buildings: number | null | undefined): number => (buildings == null ? 0 : buildings >= 30 ? 3 : buildings >= 10 ? 2 : 0);
 
 export interface TriagePart {
   key: string;
@@ -112,5 +146,11 @@ export function computeTriage(i: TriageInput): Triage {
   add('concentration', 'Protected area already cut', conc, worst ? `${worst.name}: ${pct(worst.share2018)} under notices since 2018, ${pct(worst.share6m)} in the last 6 months, ${worst.n90} notices in 90 days` : '');
   add('oldstands', 'Old pine or spruce', oldStandPoints(i.oldStands), i.oldStands ? `${pct(i.oldStands.conifer100)} of the notice on stands aged 100+${i.oldStands.conifer150 >= 0.3 ? `, ${pct(i.oldStands.conifer150)} aged 150+` : ''}` : '');
   add('seashore', 'Near sea-shore zone', shorePoints(i.seashore), (i.seashore?.zones ?? []).join('; '));
+  // v6 reasons, chosen by comparing contested notices with random ones (docs/scoring.md). First guesses, like the rest.
+  add('homes', 'Forest next to homes', homesPoints(i.buildingsNear), `${i.buildingsNear} buildings within about 500 m`);
+  add('state', 'State forest clear-felling', i.stateForest && i.clearFelling ? 1 : 0, 'RMK clear-felling: courts have weighed conservation and local involvement more heavily in state forest');
+  add('keyhabitat', 'Key habitat nearby', i.keyHabitatNear ? 1 : 0, 'A registered key habitat lies within 200 m');
+  add('recreation', 'Forest used for recreation', i.recreationNear?.length ? 1 : 0, (i.recreationNear ?? []).slice(0, 3).join('; '));
+  add('greennetwork', 'Clear-felling in a green network', i.greenNetwork && i.clearFelling ? 0.5 : 0, 'Inside a green network area of the general plan (plans do not cover every area)');
   return { rank: parts.reduce((s, p) => s + p.points, 0), parts, notMeasured: i.notMeasured ?? [] };
 }

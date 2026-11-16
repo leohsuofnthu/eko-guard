@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { computeTriage, concentrationPoints, extraPoints, type TriageInput } from './triageRank';
+import { computeTriage, concentrationPoints, extraPoints, homesPoints, type TriageInput, v6Inputs } from './triageRank';
 
 const base: TriageInput = { sensitivity: 'none', pressure: 'low', insideZones: [], missingCondition: false, clearFelling: false, concentration: [] };
 
@@ -19,6 +19,35 @@ describe('triage rank', () => {
     // sensitivity 3 + pressure 4 + inside 3 + nesting 3 + clear 1 + concentration (2.5 + 1.5) + old stands (2 + 1) + shore 1.5
     expect(t.rank).toBeCloseTo(3 + 4 + 3 + 3 + 1 + 4 + 3 + 1.5);
     expect(t.parts.map((p) => p.key)).toEqual(['sensitivity', 'pressure', 'inside', 'nesting', 'clear', 'concentration', 'oldstands', 'seashore']);
+  });
+
+  it('v6: gives points for homes nearby, state clear-felling, a key habitat nearby, recreation and a green network', () => {
+    const t = computeTriage({
+      ...base, clearFelling: true, buildingsNear: 35, stateForest: true, keyHabitatNear: true, recreationNear: ['health trail: A'], greenNetwork: true,
+    });
+    // clear 1 + homes 3 + state 1 + key habitat 1 + recreation 1 + green network 0.5
+    expect(t.rank).toBeCloseTo(7.5);
+    expect(t.parts.map((p) => p.key)).toEqual(['clear', 'homes', 'state', 'keyhabitat', 'recreation', 'greennetwork']);
+    expect(t.parts.find((p) => p.key === 'homes')!.why).toBe('35 buildings within about 500 m');
+  });
+
+  it('v6: scales homes nearby, and gives nothing for state forest or green network without clear-felling', () => {
+    expect(homesPoints(9)).toBe(0);
+    expect(homesPoints(10)).toBe(2);
+    expect(homesPoints(30)).toBe(3);
+    expect(homesPoints(null)).toBe(0);
+    expect(computeTriage({ ...base, stateForest: true, greenNetwork: true }).rank).toBe(0);
+  });
+
+  it('v6: reads the context the same way for the map and the servers', () => {
+    const focus = { properties: { ownership: 'state' } } as never;
+    const ctx = {
+      people: { buildings: 12 }, recreation: null, keyHabitat: { near: true, overlaps: true }, greenNetwork: { inside: false },
+    } as never;
+    expect(v6Inputs(focus, ctx)).toEqual({
+      buildingsNear: 12, recreationNear: null, keyHabitatNear: false, stateForest: true, greenNetwork: false,
+      notMeasured: ['recreation sites and trails'],
+    });
   });
 
   it('counts at most three designated areas', () => {

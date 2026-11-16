@@ -79,7 +79,7 @@ scored; a low share means the scoring step fell behind.
 
 1. Change the rule in `src/services/` (one place; map, MCP and stored scores share it).
 2. `npx vitest run`, `cd mcp && npm run smoke`, `cd ingest && npm run calibrate`.
-3. Bump `SCORE_VERSION` in `ingest/src/score.ts` (today `v5`).
+3. Bump `SCORE_VERSION` in `ingest/src/score.ts` (today `v6`).
 4. After merging: rescore the last 30 days by hand against the live database (`node ingest/dist/cli.cjs score --since <30 days ago> --limit 9000`,
    about an hour), then run the workflow once so the list uses the new scores.
 5. Redeploy the MCP: `fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false`.

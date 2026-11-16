@@ -9,7 +9,7 @@ import { applyNoticeTreeWeights, assessImpact, computeAccumulatedImpact } from '
 import { useContextLayers, useContextReading, useDecisionText } from '../services/contextLayers';
 import { usePressureNearby } from '../services/pressureLayers';
 import { fetchProtectedZonesAround, withHabitatOverlap } from '../services/spatialEngine';
-import { computeTriage, insideZoneLabels, isMissingNestingCondition } from '../services/triageRank';
+import { computeTriage, insideZoneLabels, isMissingNestingCondition, v6Inputs } from '../services/triageRank';
 import { useTreeCover } from '../services/treeCover';
 import type { HabitatLayerId, PermitFeature, ProtectedZoneCollection, ProtectedZoneFeature } from '../types';
 
@@ -93,7 +93,9 @@ export function useFocusAnalysis(
   // The same rank the stored scores and the MCP list use, with its parts, so the map can say why a notice ranks high.
   const triage = useMemo(() => {
     if (!focus || !assessment || !designations || !contextReading) return null;
+    const { notMeasured: v6NotMeasured, ...v6 } = v6Inputs(focus, contextReading);
     return computeTriage({
+      ...v6,
       sensitivity: assessment.sensitivity,
       pressure: assessment.pressure,
       insideZones: insideZoneLabels(focus, allZones?.features),
@@ -106,6 +108,7 @@ export function useFocusAnalysis(
         ...(around?.failed ?? []).map((l) => `designated areas (${l})`),
         ...(contextReading.oldStands === null ? ['old pine and spruce stands'] : []),
         ...(contextReading.seashore === null ? ['sea-shore zones'] : []),
+        ...v6NotMeasured,
       ],
     });
   }, [focus, assessment, designations, contextReading, allZones, around]);

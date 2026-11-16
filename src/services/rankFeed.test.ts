@@ -77,7 +77,7 @@ describe('groupByPlace', () => {
 
 describe('rankBand, daysLabel', () => {
   it('draws 13 and up first, 10 and up next, the rest later', () => {
-    expect([14.5, 13, 12.5, 10, 9.5, 0].map(rankBand)).toEqual(['first', 'first', 'next', 'next', 'later', 'later']);
+    expect([14.5, 13, 12.5, 11, 10.5, 0].map(rankBand)).toEqual(['first', 'first', 'next', 'next', 'later', 'later']);
   });
 
   it('writes days as "24 d", "closed" or nothing', () => {

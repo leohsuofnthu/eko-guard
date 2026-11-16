@@ -221,11 +221,14 @@ function normalizePermits(raw: FeatureCollection): PermitCollection {
         workCode: workCode || undefined,
         area: p.pindala != null ? `${p.pindala} ha` : 'n/a',
         applicant,
-        ownership: inferOwnership(
-          [applicant, String(p.metskond ?? ''), String(p.omanik ?? '')]
-            .filter(Boolean)
-            .join(' '),
-        ),
+        // The register fills `metskond` (an RMK region such as "Tartumaa") only for state-forest notices.
+        ownership: p.metskond
+          ? 'state'
+          : inferOwnership(
+              [applicant, String(p.omanik ?? '')]
+                .filter(Boolean)
+                .join(' '),
+            ),
         cadastralNr: p.katastri_nr ? String(p.katastri_nr) : undefined,
         decision: p.otsus ? String(p.otsus) : undefined,
         reason,

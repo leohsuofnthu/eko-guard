@@ -6,7 +6,7 @@ Where the work stands (16 Nov 2026) and what is left. Running the live system: `
 
 - [x] **Live end to end** (16 Nov): Neon database (930,084 notices since 2016-11-09, 582 MB), nightly job on GitHub
       Actions, map with the Look first list and the Areas tab on Vercel, MCP and tree-cover service on Fly.
-- [x] Last 30 days scored from the stored copy (6,578 of 6,579 notices at score version v5).
+- [x] Last 30 days scored from the stored copy (6,578 of 6,579 notices at score version v5; v6 needs a rescore after it ships).
 - [x] Satellite button live on the map (`VITE_TREECOVER_API` set in Vercel).
 
 ## Watch in the first weeks
@@ -43,7 +43,7 @@ Where the work stands (16 Nov 2026) and what is left. Running the live system: `
 
 ## Checking the rank
 
-- [ ] **More known cases, each with a source.** 20 notices from 3 disputes so far, 16 of them one forest (interim
+- [ ] **More known cases, each with a source.** 40 notices from 5 disputes so far, 16 from one forest and 19 unconfirmed Päraküla candidates; leads for 8 more disputes are in the scoring research (interim
       suspension, case 3-22-160). Aim for about 30 from different places.
 - [ ] **Data the rank cannot see.** It ranks the Käo forest notices like random ones: their grounds (eagle and woodpecker
       habitat, green network, general plan) are in no public layer we use. A gap in the data, not in the point values.

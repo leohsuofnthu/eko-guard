@@ -88,7 +88,7 @@ the notice you plan to click and check that the map shows the same rank as Claud
 ## Things to say, every time
 
 - The rank orders a work list. **It is not a risk measure and not a finding that a notice is unlawful.**
-- Calibration is small: 20 known notices from 3 disputes and 48 random notices. Point values are untuned first guesses.
+- Calibration is small: 40 known notices from 5 disputes (19 of them unconfirmed candidates) and 48 random notices. Point values are untuned first guesses.
 - A layer that fails to load is reported as "not measured", never as "none".
 
 ## Wordings that go wrong

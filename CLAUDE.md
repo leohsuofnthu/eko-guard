@@ -5,7 +5,7 @@ React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres 
 ## Rules
 - Update the README files when behaviour changes. Plain words first, details after.
 - The triage rank (`src/services/triageRank.ts`) is a work-list ordering, not a risk measure or legal finding. Never describe it as the chance a notice is illegal.
-- Flag small samples. Calibration so far: 20 known notices from 3 disputes + 48 random notices; point values are untuned first guesses.
+- Flag small samples. Calibration so far: 40 known notices from 5 disputes (19 unconfirmed) + 48 random notices; point values are untuned first guesses. Compare versions at the same random flag rate, and count disputes, not notices.
 - A layer that fails to load must read "not measured", never "none".
 - Map and stored scores share one formula (`triageRank.ts`); change it in one place and keep both in step.
 - Never ask for tokens or secrets in chat; never commit `.env` or `DATABASE_URL`.

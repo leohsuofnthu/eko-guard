@@ -5,7 +5,7 @@ How Cumulus judges a permit: the look-first rank that orders the work list, the 
 the map, in the MCP server and in the nightly job. For a plain-language version see the help page (`/help/`).
 
 **A screening aid, not a legal finding.** The rank orders a work list; it is not a measure of risk. The point values are
-untuned first guesses, checked on 20 contested notices from 3 disputes and 48 random ones.
+untuned first guesses, checked on 40 known notices from 5 disputes (19 of them unconfirmed candidates) and 48 random ones.
 
 ## The permit panel
 
@@ -36,10 +36,40 @@ One number, with its reasons listed, so you can see why a notice came up near th
 | Share of a designated area already under notices: points for the share since 2018, the share in the last 6 months and the count in the last 90 days, added for the most affected area (capped) | up to 7 |
 | Old pine or spruce stands (100+ years; 150+ adds 1) | up to 3 |
 | Sea-shore building-ban or water-protection zone within 500 m | 1.5 |
+| Forest next to homes: 10 to 29 buildings within about 500 m / 30 or more (v6) | 2 / 3 |
+| State forest (RMK) clear-felling (v6) | 1 |
+| Registered key habitat within 200 m that the permit does not overlap (v6) | 1 |
+| Forest used for recreation: RMK site, hiking or health trail within 1 km, or a general-plan recreation area within 300 m (v6) | 1 |
+| Clear-felling inside a general-plan green network (v6) | 0.5 |
 
-The formula lives in `src/services/triageRank.ts` and is shared by the map, the MCP (`assess_permit`, `scan_recent_notices`) and the stored scores; the MCP and the stored scores reach it through one shared screen, `src/services/screenNotice.ts`. Latest check (`npm run calibrate`, 9 Nov 2026, score version v5): 20 known contested notices from 3 disputes against 48 random ones. The three Reiu notices rank 13.5 to 14.5; the Ikla notice ranks 3.5 (old pine and a sea-shore zone, no protected-area overlap, source not yet confirmed). The other 16 are notices suspended by the Tallinn Administrative Court in January 2022 (case 3-22-160, interim order, final outcome not checked): they rank 0 to 8 with a median of about 5.5, the same as the random notices. At rank 10 or more, 3 of 20 known cases are flagged and 4 of 48 random notices (8%); at rank 8 or more, 6 of 20 (30%) against 12 of 48 (25%), which is no better than chance. Random notices: median 5, 90th percentile 9.
+The formula lives in `src/services/triageRank.ts` and is shared by the map, the MCP (`assess_permit`, `scan_recent_notices`) and the stored scores; the MCP and the stored scores reach it through one shared screen, `src/services/screenNotice.ts`. Latest check (`npm run calibrate`, 16 Nov 2026, score version v6, today's data): 40 known contested notices from 5 disputes against the same 48 random ones. Random notices: median 6, 90th percentile 10 (v5: 5 and 9). Because v6 adds points, compare versions at the same share of random notices flagged, and count disputes rather than notices:
+
+| Flag if rank is at least | Random notices flagged | Reiu (3) | Päraküla (19, unconfirmed) | 3-21-2074 (1) | Käo (16) | Ikla (1) | Disputes caught |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| v5: 10 | 8% | 3 | 15 | 1 | 0 | 0 | 3 of 5 |
+| v6: 11 | 8% | 3 | 15 | 1 | 0 | 0 | 3 of 5 |
+| v6: 12 | 4% | 3 | 15 | 1 | 0 | 0 | 3 of 5 |
+
+So v6 keeps the same three disputes at half the false-alarm rate. Ikla rose from 3.5 to 7.5 (homes nearby) but is still below the line; Käo's median moved from 5.5 to 6.5. The map's "next" band moved from 10 to 11 for the same reason (`rankBand` in `src/services/rankFeed.ts`). The Päraküla ranks use today's neighbouring notices and species records, so they are partly hindsight. Earlier check (v5, 9 Nov 2026, 20 known notices): at rank 10 or more, 3 of 20 known cases and 4 of 48 random notices (8%); at 8 or more, 6 of 20 against 12 of 48, no better than chance.
 
 What that says: the rank finds notices crowded inside a protected area (Reiu). It does not see what the Käo forest challenge was about: habitat of the white-tailed eagle and the three-toed woodpecker, the green network and a conflict with the municipal general plan. No public layer we use shows those, so this is a gap in the data, not something to fix by changing point values. Sixteen of the 20 are one forest and were picked by the people who challenged them, so this is a first look, not an error rate.
+
+### How the v6 reasons were chosen
+
+Courts rarely ask whether a notice is unusual; they ask whether the Environmental Board weighed a value that was there: a green network (Supreme Court 3-21-979, Päraküla, 2023), a protected species, a Natura site, nesting birds, neighbours (Nursipalu, 2026). Contested notices fall into two groups: conservation groups contesting state forest, and residents defending forest next to their homes. v5 had almost nothing for the second.
+
+Each candidate signal was measured at every contested notice and at 400 random notices approved 2019–2025:
+
+| Signal | Contested notices | Random notices |
+| --- | --- | --- |
+| 10+ buildings within about 500 m | Ikla 100%, Päraküla 84%, Käo 19% | 23% |
+| 30+ buildings within about 500 m | Ikla 100% | 5% |
+| State forest (RMK) | Reiu, Ikla, Käo 100% | 19% |
+| Key habitat within 200 m | 19–100% | 8% |
+| RMK site, hiking or health trail within 1 km | 3-21-2074 | 6% |
+| Inside a general-plan green network | Käo 62% | 40% |
+
+The general-plan green network covers 40% of random notices and is missing at Päraküla, where the court found the land entirely inside the county plan's green network (that layer is not public), so it gets half a point and only with clear-felling. "State forest" is read from the register: `metskond` names an RMK region only on state-forest notices. Buildings are counted in a 1 km square around the permit's centre with today's register, so a house built after the notice counts. The full write-up, with sources and leads for eight more disputes, is the scoring research page shared with the team.
 
 ### Sensitivity rules (not a score)
 
