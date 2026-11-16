@@ -18,7 +18,7 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/eelis/, '/geoserver/eelis'),
       },
-      // Local tree-cover job server: `python pipeline/server.py` (see README "Tree cover")
+      // Local tree-cover job server: `python pipeline/server.py` (see docs/satellite.md)
       '/api/tree': { target: 'http://127.0.0.1:8000' },
       '/tree-cover': { target: 'http://127.0.0.1:8000' },
       '/api/metsaregister': {

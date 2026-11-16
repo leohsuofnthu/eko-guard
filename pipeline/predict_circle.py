@@ -4,7 +4,7 @@ Usage: python predict_circle.py --id 12345 --lon 27.138 --lat 57.697 --radius-km
 
 Writes OUT/<id>/overlay.png (RGBA, EPSG:4326) and OUT/<id>/meta.json. Picks the newest clear June-August
 scene and classifies every 10 m pixel as
-open / young / mature. Screening estimate only: see README "Tree cover".
+open / young / mature. Screening estimate only: see docs/satellite.md.
 """
 from __future__ import annotations
 

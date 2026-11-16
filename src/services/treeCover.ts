@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * Tree-cover analysis for one permit circle, produced by pipeline/ (see README "Tree cover").
+ * Tree-cover analysis for one permit circle, produced by pipeline/ (see docs/satellite.md).
  * Dev: the Vite proxy forwards /api/tree and /tree-cover to the local job server.
  * Production: set VITE_TREECOVER_API to the deployed job server; without it the feature stays hidden.
  */

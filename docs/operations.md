@@ -1,7 +1,7 @@
 # Operations
 
 How the live system runs, how to tell it is healthy, and what to do when it is not. For how the parts fit together see
-[`architecture.md`](architecture.md); for setting a part up from scratch see the README of that part.
+[`architecture.md`](architecture.md). Setting a part up again from scratch is the last section but one.
 
 ## What runs where
 
@@ -106,6 +106,43 @@ are trying it.
 - **The tree-cover service** runs one job at a time, queues at most 6, allows 6 jobs per visitor an hour and only accepts
   calls from the map's address (`CORS_ORIGIN` in `fly.toml`; change it when the site moves).
 - Nothing personal is stored anywhere: no accounts, no email addresses. Watching an area is kept in the reader's browser.
+
+## Setting it up from scratch
+
+The live system has five parts on four services. The sections above cover running it. This one is for setting a part up again from scratch.
+
+| Part | Host | Set up with |
+| --- | --- | --- |
+| Map and its files | Vercel | Import the repository; `vercel.json` holds the rewrites (Render also works via `render.yaml`) |
+| Database, nightly job, first data | Neon, GitHub Actions | `scripts/deploy.sh` (see `../ingest/README.md`, "Putting it online") |
+| MCP server | Fly.io `cumulus-mcp` | `../mcp/README.md`, "Deploy" |
+| Tree-cover service | Fly.io `cumulus-tree` | Below |
+
+**Front end (Vercel).** The satellite button appears only when `VITE_TREECOVER_API` is set to the tree-cover service's
+address in Vercel (Production and Preview); it is set today. Vite writes it into the build, so change it and redeploy:
+
+```bash
+vercel env add VITE_TREECOVER_API production
+npx vercel --prod
+```
+
+Vercel blocks a deployment whose commit author GitHub cannot match to an account ("Deployment was blocked"). Commit with
+an address linked to your GitHub account, for example `<id>+<login>@users.noreply.github.com`. The nightly job already does.
+
+**Tree-cover service (Fly.io).** A 2 GB machine that stops when idle and keeps results on a 1 GB volume. Fly has no free
+tier, but waives bills under $5 a month; light use stays under it. Fly builds the image remotely, so Docker is not needed
+locally. Run these from the repository root:
+
+```bash
+fly auth login
+fly apps create cumulus-tree --org personal
+fly volumes create treecover_data --app cumulus-tree --size 1 --region arn
+fly deploy --app cumulus-tree --remote-only --ha=false     # --ha=false: one machine, not two
+curl https://cumulus-tree.fly.dev/api/tree/jobs/none         # {"state": "none", ...}
+```
+
+A first request after the machine stops takes a few seconds longer. If an analysis is ever killed for lack of memory,
+raise `memory` in `fly.toml` to 4 GB. Change `CORS_ORIGIN` in `fly.toml` when the site moves.
 
 ## Turning it off
 
