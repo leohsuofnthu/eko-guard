@@ -63,6 +63,8 @@ jobs:
             echo "Nothing changed."
           else
             git commit -m "chore: ranked list and area report $(date -u +%F)"
+            # Someone may have pushed while the run was scoring; put this commit on top instead of failing.
+            git pull --rebase origin "$GITHUB_REF_NAME"
             git push
           fi
       - name: Summary
