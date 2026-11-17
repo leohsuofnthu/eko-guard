@@ -8,11 +8,12 @@ import { fetchPermitDecisionReason } from '../../services/spatialEngine';
 import { CountUp } from '../ui/CountUp';
 import { InfoToggle, SeeMore, Section } from '../ui/Section';
 
-const TIER_STYLE: Record<Tier | 'none', string> = {
-  high: 'bg-[#fdece8] text-[#9c2d17] border-[#f4c7bb]',
-  medium: 'bg-[#fdf3e0] text-[#80540a] border-[#f1d9a4]',
-  low: 'bg-brand-50 text-brand-800 border-brand-200',
-  none: 'bg-fog-100 text-fog-600 border-fog-200',
+/** Tier colour as a small dot: the signal colours mean something, so they stay small and the text stays dark. */
+const TIER_DOT: Record<Tier | 'none', string> = {
+  high: 'bg-ember',
+  medium: 'bg-sun',
+  low: 'bg-sage',
+  none: 'bg-fog-300',
 };
 
 const TIER_LABEL: Record<Tier | 'none', string> = {
@@ -39,12 +40,16 @@ const PRESSURE_LABEL: Record<Tier, string> = {
 
 const step = (i: number) => ({ '--i': i }) as CSSProperties;
 
-function Chip({ label, tier, text, style, note }: { label: string; tier: Tier | 'none'; text?: string; style?: string; note?: ReactNode }) {
+/** One tier in the summary row: label, dot and value, and an optional one-line note. */
+function TierCell({ label, tier, text, note }: { label: string; tier: Tier | 'none'; text?: string; note?: ReactNode }) {
   return (
-    <div className={`flex-1 rounded-xl border px-3 py-2.5 ${style ?? TIER_STYLE[tier]}`}>
-      <p className="eyebrow opacity-70">{label}</p>
-      <p className="mt-0.5 font-display text-title font-medium">{text ?? TIER_LABEL[tier]}</p>
-      {note ? <p className="mt-1 text-caption opacity-80">{note}</p> : null}
+    <div className="min-w-0 flex-1 px-3 py-2.5">
+      <p className="eyebrow text-fog-500">{label}</p>
+      <p className="mt-1 flex items-center gap-1.5 text-body font-semibold text-fog-900">
+        <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${TIER_DOT[tier]}`} />
+        {text ?? TIER_LABEL[tier]}
+      </p>
+      {note ? <p className="mt-0.5 text-caption text-fog-500">{note}</p> : null}
     </div>
   );
 }
@@ -146,15 +151,14 @@ export function ImpactDetail({ permitId, assessment, triage, settings }: Props) 
         </div>
       ) : (
         <div className="rise space-y-3 px-4 py-4" style={step(0)}>
-          <div className="flex gap-2.5">
-            <Chip
-              label="Pressure around"
-              tier={assessment.pressure}
+          <div className="flex divide-x divide-fog-200 rounded-xl border border-fog-200 bg-white">
+            <TierCell
+              label="Pressure"
+              tier={assessment.pressure === 'low' ? 'none' : assessment.pressure}
               text={PRESSURE_LABEL[assessment.pressure]}
-              style={assessment.pressure === 'low' ? TIER_STYLE.none : undefined}
-              note={assessment.pressurePercentile == null ? undefined : <>Busier than {pct(assessment.pressurePercentile)}% of sampled notices</>}
+              note={assessment.pressurePercentile == null ? undefined : <>Busier than {pct(assessment.pressurePercentile)}%</>}
             />
-            <Chip label="Sensitivity" tier={assessment.sensitivity} />
+            <TierCell label="Sensitivity" tier={assessment.sensitivity} />
           </div>
           <p className="rounded-xl bg-fog-100 px-3 py-2.5 text-body font-medium text-fog-800">{assessment.action}</p>
         </div>

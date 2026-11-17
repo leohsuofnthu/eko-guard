@@ -25,7 +25,6 @@ export function FocusPermitController({
     if (!permitId) return;
 
     const feature = permits.features.find((f) => f.properties.id === permitId);
-    if (!feature?.geometry) return;
 
     const layer = L.geoJSON(feature);
     const bounds = layer.getBounds();

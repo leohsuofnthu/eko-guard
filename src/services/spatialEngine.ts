@@ -536,32 +536,37 @@ function zonePartNear(permit: Feature, zone: Feature): Feature | null {
   return part;
 }
 
-function computeOverlapPercent(
-  permit: Feature,
-  fullZone: Feature,
-): number {
+function overlapArea(permit: Feature, zone: Feature): number | null {
+  const hit = intersect({
+    type: 'FeatureCollection',
+    features: [permit as Feature<Polygon | MultiPolygon>, zone as Feature<Polygon | MultiPolygon>],
+  });
+  return hit ? area(hit) : null;
+}
+
+function computeOverlapPercent(permit: Feature, fullZone: Feature): number {
+  const part = zonePartNear(permit, fullZone);
+  if (!part) return 0;
   try {
-    const protectedZone = zonePartNear(permit, fullZone);
-    if (!protectedZone || !booleanIntersects(permit, protectedZone)) return 0;
-
-    const intersection = intersect({
-      type: 'FeatureCollection',
-      features: [
-        permit as Feature<Polygon | MultiPolygon>,
-        protectedZone as Feature<Polygon | MultiPolygon>,
-      ],
-    });
-
-    if (!intersection) return 0;
-
-    const permitArea = area(permit);
-    if (permitArea === 0) return 0;
-
-    return Math.round((area(intersection) / permitArea) * 100);
-  } catch (error) {
-    console.error('Turf intersection error:', error);
+    if (!booleanIntersects(permit, part)) return 0;
+  } catch {
     return 0;
   }
+  const permitArea = area(permit);
+  if (permitArea === 0) return 0;
+  // Clipping can leave a ring the intersection library rejects; then measure against the whole zone (slow but right).
+  let shared: number | null;
+  try {
+    shared = overlapArea(permit, part);
+  } catch {
+    try {
+      shared = overlapArea(permit, fullZone);
+    } catch (error) {
+      console.error('Turf intersection error:', error);
+      return 0;
+    }
+  }
+  return shared == null ? 0 : Math.round((shared / permitArea) * 100);
 }
 
 function findBestConflict(
