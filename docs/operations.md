@@ -14,7 +14,7 @@ How the live system runs, how to tell it is healthy, and what to do when it is n
 
 The Fly app has exactly one machine and no autoscaling, so it cannot multiply under load.
 
-The old tree-cover app `cumulus-tree` is retired. If `fly apps list` still shows it, remove it with `fly apps destroy cumulus-tree` (this also deletes its volume).
+The old tree-cover app `cumulus-tree` and its volume were destroyed on 17 Nov 2026; `cumulus-mcp` is the only Fly app.
 
 ## Secrets
 
