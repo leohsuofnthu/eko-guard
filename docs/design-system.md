@@ -33,12 +33,16 @@ for everything else. Display and title use `font-display` (Fraunces); the rest u
 - **`SeeMore`**: shows the first few lines of a list and a "Show N more" button.
 - **`InfoToggle`**: a quiet underlined line that opens a short explanation in place (disclaimers, method notes).
 
-## The left panel
+## Top bar and list
 
-Three folding groups, each with a one-line summary when closed: **Area and time** (open), **Felling types** and
-**Protected areas** (closed). English names only; the Estonian name is in the hover title. At least one box in a group
-stays ticked. The footer holds the data status, the flagged count, alerts on/off, refresh and help, as icons.
-While a permit is open the filters step aside: the panel shows only "Viewing permit …" and a Back button, because the filters would change nothing visible on that permit.
+**Top bar: what the map loads.** Logo, area and time (segmented on a wide screen, a select on a phone), then icons:
+flagged count, alerts, refresh, help; data status only when something is wrong. No left panel. Area and time step
+aside while a permit is open.
+
+**Right: one list.** No tabs. A switch picks **All risky** or **In protected areas**, each with its count. One Filter
+button (icon, with a count badge) opens county, "7 days or less", "No nesting condition", felling types, and, only in
+"In protected areas", the protected-area kinds. These are the map's filters too: the pins and shapes always show the
+same notices as the list. The area report opens from "Browse by protected area" at the end of the list.
 
 ## The map
 

@@ -58,7 +58,7 @@ gh run list --workflow nightly --limit 3                                        
 cd mcp && npm run smoke -- https://cumulus-mcp.fly.dev/mcp                                  # every line PASS
 ```
 
-`rank-feed.json` carries a `generatedAt` time and a coverage block. The map's Look first tab says how much of the window is
+`rank-feed.json` carries a `generatedAt` time and a coverage block. The map's list says how much of the window is
 scored; a low share means the scoring step fell behind.
 
 ## When something breaks
@@ -69,7 +69,7 @@ scored; a low share means the scoring step fell behind.
 | Nightly run failed at "Score what is new" | A layer timed out for many notices | Failed notices are retried on the next run after an hour. If it repeats, read the log for the layer name |
 | Nightly run takes seconds and does nothing | Secret missing or emptied | `gh secret list` should show `DATABASE_URL`. Set it again |
 | Database errors mentioning quota, SQLSTATE 53000 or HTTP 402 | Neon Free compute hours (100 a month) or storage (1 GB) used up | Compute resets on the 1st. For storage, see the size check below. Upgrading the Neon plan lifts both |
-| Live map has no Look first tab | `rank-feed.json` missing or invalid | Check the health URL; run the workflow by hand |
+| Live map shows "Loading the list…" forever | `rank-feed.json` missing or invalid | Check the health URL; run the workflow by hand |
 | Vercel shows "Deployment was blocked" | A commit author GitHub cannot match | Commit with an address linked to a GitHub account |
 | Claude says the MCP is unreachable | Fly machine starting, or the app is suspended | Wait 10 s and ask again; `fly status --app cumulus-mcp` |
 | `fly` says the trial has ended | No card on the Fly account | Add a card at fly.io/trial, then `fly deploy` again |
@@ -139,4 +139,4 @@ gh secret delete DATABASE_URL
 ```
 
 Then delete the project in the Neon console and, if wanted, the Vercel project. The map keeps working without the
-database (no Look first list, no Areas tab) as long as Vercel serves it.
+database (no ranked list, no area report) as long as Vercel serves it.

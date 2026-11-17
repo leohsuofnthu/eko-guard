@@ -1,6 +1,14 @@
-import { ChevronRight, Info } from 'lucide-react';
+import { ChevronRight, Info, SlidersHorizontal } from 'lucide-react';
 import { useMemo, useState, type CSSProperties } from 'react';
 
+import {
+  ALL_WORK_CODE_FILTERS,
+  OTHER_WORK_CODE,
+  WORK_TYPE_LABELS,
+  type WorkCodeFilterId,
+} from '../../config/fellingTypes';
+import { HABITAT_LAYERS } from '../../config/habitatLayers';
+import type { HabitatLayerId } from '../../types';
 import {
   NO_FILTER,
   daysLabel,
@@ -137,20 +145,54 @@ function GroupCard({
   );
 }
 
+const fellingName = (code: WorkCodeFilterId) =>
+  code === OTHER_WORK_CODE ? 'Other' : (/\((.*)\)/.exec(WORK_TYPE_LABELS[code])?.[1] ?? code);
+
+/** The filters shared with the map: changing one changes both. */
+export interface SharedFilters {
+  insideOnly: boolean;
+  onInsideOnly: (on: boolean) => void;
+  workCodes: WorkCodeFilterId[];
+  onToggleWorkCode: (code: WorkCodeFilterId) => void;
+  zoneKinds: HabitatLayerId[];
+  onToggleZoneKind: (kind: HabitatLayerId) => void;
+  onReset: () => void;
+}
+
 interface LookFirstListProps {
   feed: RankFeed;
   focusedPermitId: string | null;
   onFocus: (permitId: string) => void;
+  shared: SharedFilters;
+  /** Shown at the end of the list when the area report exists. */
+  onShowAreas?: () => void;
 }
 
-/** The ranked list: what to open first, with the reasons as small labels. Filters narrow it; counts show what each would keep. */
-export function LookFirstList({ feed, focusedPermitId, onFocus }: LookFirstListProps) {
-  const [filter, setFilterState] = useState<FeedFilter>(NO_FILTER);
+/**
+ * The one list: what to open first. A switch picks all risky notices or only those inside protected areas; one Filter
+ * button holds the rest. The felling types and protected-area kinds are the map's own filters, so list and map agree.
+ */
+export function LookFirstList({ feed, focusedPermitId, onFocus, shared, onShowAreas }: LookFirstListProps) {
+  const [local, setLocal] = useState<Pick<FeedFilter, 'county' | 'urgent' | 'nestingGap'>>({ county: null, urgent: false, nestingGap: false });
+  const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(PAGE);
-  const setFilter = (patch: Partial<FeedFilter>) => {
-    setFilterState((f) => ({ ...f, ...patch }));
+  const setFilter = (patch: Partial<typeof local>) => {
+    setLocal((f) => ({ ...f, ...patch }));
     setLimit(PAGE);
   };
+
+  const allTypes = shared.workCodes.length === ALL_WORK_CODE_FILTERS.length;
+  const allKinds = shared.zoneKinds.length === HABITAT_LAYERS.length;
+  const filter: FeedFilter = useMemo(
+    () => ({
+      ...NO_FILTER,
+      ...local,
+      insideOnly: shared.insideOnly,
+      workCodes: allTypes ? null : new Set(shared.workCodes),
+      zoneKinds: allKinds ? null : new Set(shared.zoneKinds),
+    }),
+    [local, shared.insideOnly, shared.workCodes, shared.zoneKinds, allTypes, allKinds],
+  );
 
   const counties = useMemo(() => {
     const n = new Map<string, number>();
@@ -158,46 +200,121 @@ export function LookFirstList({ feed, focusedPermitId, onFocus }: LookFirstListP
     return [...n.entries()].sort((a, b) => b[1] - a[1]);
   }, [feed]);
   const groups = useMemo(() => groupByPlace(filterFeed(feed.items, filter)), [feed, filter]);
-  // What a toggle keeps, given the other filters: always with it switched on, so an active toggle shows its own result.
   const count = (patch: Partial<FeedFilter>) => filterFeed(feed.items, { ...filter, ...patch }).length;
 
-  const { notices, scored, open } = feed.coverage;
+  const { notices, scored, open: openCount } = feed.coverage;
   const share = notices ? scored / notices : 1;
   const updated = new Date(feed.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const filtering = filter.county != null || filter.nestingGap || filter.insideArea || filter.urgent;
+  const active =
+    (local.county != null ? 1 : 0) + (local.urgent ? 1 : 0) + (local.nestingGap ? 1 : 0) + (allTypes ? 0 : 1) + (shared.insideOnly && !allKinds ? 1 : 0);
+  const reset = () => {
+    setLocal({ county: null, urgent: false, nestingGap: false });
+    shared.onReset();
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="space-y-2 border-b border-fog-200/80 px-3 py-2.5">
-        <select
-          aria-label="County"
-          value={filter.county ?? ''}
-          onChange={(e) => setFilter({ county: e.target.value || null })}
-          className="w-full rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-small text-fog-800 focus:border-brand-500 focus:outline-none"
-        >
-          <option value="">All counties</option>
-          {counties.map(([name, n]) => (
-            <option key={name} value={name}>
-              {name.replace(' maakond', '')} ({n})
-            </option>
-          ))}
-        </select>
-        {/* One scrolling row on a phone, so the first card stays in view; wraps on a wide screen. */}
-        <div className="custom-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 lg:flex-wrap lg:overflow-visible">
-          <Toggle on={filter.urgent} label="7 days or less" count={count({ urgent: true })} onClick={() => setFilter({ urgent: !filter.urgent })} />
-          <Toggle
-            on={filter.nestingGap}
-            label="No nesting condition"
-            count={count({ nestingGap: true })}
-            onClick={() => setFilter({ nestingGap: !filter.nestingGap })}
-          />
-          <Toggle
-            on={filter.insideArea}
-            label="Inside a designated area"
-            count={count({ insideArea: true })}
-            onClick={() => setFilter({ insideArea: !filter.insideArea })}
-          />
+        <div className="flex gap-1.5">
+          <div role="radiogroup" aria-label="Which notices" className="flex flex-1 rounded-lg bg-fog-100 p-0.5">
+            {([
+              [false, 'All risky', count({ insideOnly: false })],
+              [true, 'In protected areas', count({ insideOnly: true })],
+            ] as const).map(([on, label, n]) => (
+              <button
+                key={label}
+                type="button"
+                role="radio"
+                aria-checked={shared.insideOnly === on}
+                onClick={() => {
+                  shared.onInsideOnly(on);
+                  setLimit(PAGE);
+                }}
+                className={`flex-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-small font-semibold transition-all ${
+                  shared.insideOnly === on ? 'bg-white text-fog-900 shadow-sm' : 'text-fog-500 hover:text-fog-800'
+                }`}
+              >
+                {label} <span className="font-normal tabular-nums text-fog-500">{n}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-label={active ? `Filters, ${active} on` : 'Filters'}
+            title="Filters"
+            className={`relative grid w-9 shrink-0 place-items-center rounded-lg border transition-colors ${
+              open || active ? 'border-brand-700 bg-brand-50 text-brand-800' : 'border-fog-300 text-fog-700 hover:bg-fog-100'
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            {active ? (
+              <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand-700 px-1 text-[10px] font-bold text-white">
+                {active}
+              </span>
+            ) : null}
+          </button>
         </div>
+
+        {open ? (
+          <div className="space-y-3 pt-1">
+            <select
+              aria-label="County"
+              value={local.county ?? ''}
+              onChange={(e) => setFilter({ county: e.target.value || null })}
+              className="w-full rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-small text-fog-800 focus:border-brand-500 focus:outline-none"
+            >
+              <option value="">All counties</option>
+              {counties.map(([name, n]) => (
+                <option key={name} value={name}>
+                  {name.replace(' maakond', '')} ({n})
+                </option>
+              ))}
+            </select>
+            <div className="flex flex-wrap gap-1.5">
+              <Toggle on={local.urgent} label="7 days or less" count={count({ urgent: true })} onClick={() => setFilter({ urgent: !local.urgent })} />
+              <Toggle
+                on={local.nestingGap}
+                label="No nesting condition"
+                count={count({ nestingGap: true })}
+                onClick={() => setFilter({ nestingGap: !local.nestingGap })}
+              />
+            </div>
+            <div>
+              <p className="eyebrow mb-1 text-fog-500">Felling types</p>
+              <div className="flex flex-wrap gap-1.5">
+                {ALL_WORK_CODE_FILTERS.map((code) => {
+                  const on = shared.workCodes.includes(code);
+                  return (
+                    <Chip key={code} on={on} label={fellingName(code)} disabled={on && shared.workCodes.length === 1} onClick={() => shared.onToggleWorkCode(code)} />
+                  );
+                })}
+              </div>
+            </div>
+            {shared.insideOnly ? (
+              <div>
+                <p className="eyebrow mb-1 text-fog-500">Protected area kinds</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {HABITAT_LAYERS.map((l) => {
+                    const on = shared.zoneKinds.includes(l.id);
+                    return (
+                      <Chip key={l.id} on={on} label={l.label} title={l.hint} disabled={on && shared.zoneKinds.length === 1} onClick={() => shared.onToggleZoneKind(l.id)} />
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+            <div className="flex items-center justify-between text-caption text-fog-500">
+              <span>The map shows the same notices.</span>
+              {active ? (
+                <button type="button" onClick={reset} className="font-semibold text-brand-700 hover:text-brand-900">
+                  Reset
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-3">
@@ -206,15 +323,19 @@ export function LookFirstList({ feed, focusedPermitId, onFocus }: LookFirstListP
             <Info className="mt-px h-3.5 w-3.5 shrink-0" />
             <span>
               Only {Math.round(share * 100)}% of the last {feed.windowDays} days is scored ({scored.toLocaleString()} of {notices.toLocaleString()}).
-              <span className="hidden lg:inline"> Notices not scored yet cannot appear here.</span>
             </span>
           </p>
         ) : null}
 
         {groups.length === 0 ? (
-          <p className="px-2 py-8 text-center text-small text-fog-500">
-            {filtering ? 'Nothing matches these filters.' : 'No scored notice is open to challenge.'}
-          </p>
+          <div className="px-2 py-8 text-center text-small text-fog-500">
+            <p>Nothing matches.</p>
+            {active ? (
+              <button type="button" onClick={reset} className="mt-1 font-semibold text-brand-700 hover:text-brand-900">
+                Reset filters
+              </button>
+            ) : null}
+          </div>
         ) : (
           <>
             {groups.slice(0, limit).map((g, i) => (
@@ -232,11 +353,38 @@ export function LookFirstList({ feed, focusedPermitId, onFocus }: LookFirstListP
           </>
         )}
 
-        <p className="px-1 pb-1 pt-2 text-caption leading-snug text-fog-500">
-          Updated {updated}. {feed.items.length < open ? `The top ${feed.items.length} of ${open.toLocaleString()} open notices. ` : ''}
+        {onShowAreas ? (
+          <button
+            type="button"
+            onClick={onShowAreas}
+            className="mt-1 flex w-full items-center justify-between rounded-lg px-1 py-2 text-small font-semibold text-brand-700 hover:text-brand-900"
+          >
+            Browse by protected area <ChevronRight className="h-4 w-4" />
+          </button>
+        ) : null}
+
+        <p className="px-1 pb-1 pt-1 text-caption leading-snug text-fog-500">
+          Updated {updated}. {feed.items.length < openCount ? `The top ${feed.items.length} of ${openCount.toLocaleString()} open notices. ` : ''}
           The order is a work list, not a measure of risk and not a finding that a notice is unlawful.
         </p>
       </div>
     </div>
+  );
+}
+
+function Chip({ on, label, title, disabled, onClick }: { on: boolean; label: string; title?: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={disabled ? 'At least one stays on' : title}
+      aria-pressed={on}
+      className={`rounded-full border px-2 py-1 text-caption font-medium transition-colors disabled:cursor-not-allowed ${
+        on ? 'border-brand-700 bg-brand-700 text-white' : 'border-fog-300 bg-white/70 text-fog-600 hover:bg-fog-100'
+      }`}
+    >
+      {label}
+    </button>
   );
 }

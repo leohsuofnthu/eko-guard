@@ -202,20 +202,19 @@ footer{border-top:1px solid var(--line);padding-top:var(--s4);font-size:14px;col
     <section id="start">
       <h2>Start in a minute</h2>
       <div class="grid2">
-        <div><span class="tag rule">1 · Open the map</span><h3>See today's list</h3><p>Press <b>Open the map</b>. The <b>Look first</b> tab on the right lists permits still open to challenge, best reasons first. Tap one to see why.</p></div>
-        <div><span class="tag rule">2 · Pick your area</span><h3>Narrow it down</h3><p>Choose a county in the left bar, or open the <b>Areas</b> tab and star a nature park or protected area you care about.</p></div>
+        <div><span class="tag rule">1 · Open the map</span><h3>See today's list</h3><p>Press <b>Open the map</b>. The list on the right, <b>What to check</b>, shows permits still open to challenge, best reasons first. Tap one and the map flies to it.</p></div>
+        <div><span class="tag rule">2 · Pick your area</span><h3>Narrow it down</h3><p>Switch the list to <b>In protected areas</b>, or use its <b>Filter</b> button for a county or felling type. To follow one park or reserve, open <b>Browse by protected area</b> at the end of the list and star it.</p></div>
         <div><span class="tag ai">3 · Ask in plain words</span><h3>Connect Claude</h3><p>Add <code>https://cumulus-mcp.fly.dev/mcp</code> as a custom connector, then ask "Which permits in Pärnu county should we look at this week?" Details under <a href="#claude">Ask Claude</a>.</p></div>
       </div>
     </section>
     <div class="part" id="part-use"><span>Part 1 · Use it</span><p>Everything you need to work with the map day to day.</p></div>
     <section id="map">
       <h2>Using the map</h2>
-      <p>The map has three parts: the left bar chooses what you look at, the map shows it, and the right panel tells you what to check. On a phone the left bar sits behind the menu button and the right panel below the map.</p>
+      <p>The screen has three parts: the bar at the top chooses what the map loads, the map shows it, and the list on the right tells you what to check first. On a phone the list sits below the map.</p>
       <div class="grid2">
-        <div><span class="tag rule">Left bar</span><h3>Area, time and filters</h3><p>Pick a county or the whole country and a time window (7, 30 or 90 days, or any date). Fold out <b>Felling types</b> or <b>Protected areas</b> to hide some on the map. These shape the map and the Near habitat list; the ranked Look first list always covers all of Estonia. While a permit is open the filters step aside (they would change nothing on that permit), and the permit is always checked against every protected area.</p></div>
-        <div><span class="tag rule">Right panel</span><h3>Look first</h3><p>Permits still open to challenge, highest look-first rank first, each with its reasons. Rebuilt every morning from the night's scores.</p></div>
-        <div><span class="tag rule">Right panel</span><h3>Areas</h3><p>Every protected or designated area of 10 ha or more: how much of it has been under permits since 2018, the trend, and its newest permits. Star an area to watch it.</p></div>
-        <div><span class="tag rule">Right panel</span><h3>Near habitat</h3><p>Permits that touch a protected habitat, soonest challenge deadline first.</p></div>
+        <div><span class="tag rule">Top bar</span><h3>Area and time</h3><p>Which notices the map loads: the whole country or a county, and a time window (7, 30 or 90 days, or any date). While a permit is open this steps aside.</p></div>
+        <div><span class="tag rule">Right panel</span><h3>What to check</h3><p>One list of permits still open to challenge, highest look-first rank first, each with its reasons, rebuilt every morning. A switch picks <b>All risky</b> or only those <b>In protected areas</b>. The <b>Filter</b> button narrows by county, deadline, missing nesting condition, felling type and (in protected areas) the kind of area. The map shows the same notices. An open permit is always checked against every protected area.</p></div>
+        <div><span class="tag rule">Right panel</span><h3>Browse by protected area</h3><p>A link at the end of the list. Every protected or designated area of 10 ha or more: how much of it has been under permits since 2018, the trend, and its newest permits. Star an area to watch it.</p></div>
       </div>
       <h3>One permit</h3>
       <p>Tap a permit in a list or on the map. The panel shows its look-first rank and reasons, the pressure and sensitivity tiers, a suggested next step, the evidence, the Board's reason for approving it, and what the screen cannot see. The address bar follows the permit, so you can copy the link and send it; <code>/?permit=50000678441</code> opens one directly.</p>
@@ -224,7 +223,7 @@ footer{border-top:1px solid var(--line);padding-top:var(--s4);font-size:14px;col
       <p>The bird nesting layer shows the register's rules for the nesting season, 15 April to 15 July. <b>Red</b> stands are expected to hold many nesting birds: felling then stops unless nesting is ruled out. <b>Yellow</b> stands need a nesting check first. The colours are predicted from stand type and age, not from nests anyone has seen. A notice stays valid for two years, so nearly every permit covers one or more nesting seasons; the Layers menu says which years.</p>
       <p>A blank green network layer does not mean there is none: not every plan is in the public data.</p>
       <h3>Follow an area</h3>
-      <p>In the Areas tab, star an area. When you come back, permits approved since your last visit are marked new. To be told without opening the map, use the area's feed link in a feed reader, or in a service that turns feeds into email. Watching is stored only in your own browser.</p>
+      <p>Open <b>Browse by protected area</b> at the end of the list and star an area. When you come back, permits approved since your last visit are marked new. To be told without opening the map, use the area's feed link in a feed reader, or in a service that turns feeds into email. Watching is stored only in your own browser.</p>
     </section>
     <section id="claude">
       <h2>Ask Claude</h2>
@@ -358,7 +357,7 @@ footer{border-top:1px solid var(--line);padding-top:var(--s4);font-size:14px;col
       <dl class="gloss">
         <dt>Does a high rank mean a permit is illegal?</dt><dd>No. The rank only orders a to-do list. It tells you where to look first, not what you will find.</dd>
         <dt>How fresh is the list?</dt><dd>It is rebuilt every morning from the permits approved up to the night before. The map itself also shows today's permits live.</dd>
-        <dt>Why is a permit I know about missing?</dt><dd>Only approved permits are public. The Look first list shows the top 400 permits still open to challenge, so permits whose window has closed, or that are not yet scored, are not in it. The map shows at most the newest 2,000 permits of a window; pick a smaller area to see more.</dd>
+        <dt>Why is a permit I know about missing?</dt><dd>Only approved permits are public. The list shows the top 400 permits still open to challenge, so permits whose window has closed, or that are not yet scored, are not in it. The map shows at most the newest 2,000 permits of a window; pick a smaller area to see more.</dd>
         <dt>Why does a permit say "not measured"?</dt><dd>One of the public layers did not answer when it was checked. Cumulus says so instead of pretending nothing was there.</dd>
         <dt>Does Cumulus keep anything about me?</dt><dd>No. There are no accounts and no email addresses. Areas you star are remembered only in your own browser.</dd>
       </dl>
@@ -400,7 +399,7 @@ footer{border-top:1px solid var(--line);padding-top:var(--s4);font-size:14px;col
       <ul class="plain">
         <li>About 270 new permits are approved on a typical day. Loading looks back 3 days on purpose, so one missed night fills itself in.</li>
         <li>Scoring takes about a second per permit, because each one is compared with the layers around it.</li>
-        <li>The job is scheduled for 01:41 UTC, but GitHub queues scheduled jobs: it usually finishes by mid-morning Estonian time. The Look first tab says when its list was made.</li>
+        <li>The job is scheduled for 01:41 UTC, but GitHub queues scheduled jobs: it usually finishes by mid-morning Estonian time. The list says when it was made.</li>
         <li>Nothing changes on the map unless the new list differs from yesterday's.</li>
       </ul>
     </section>

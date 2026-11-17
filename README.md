@@ -36,7 +36,7 @@ a verdict. For engineers, the full diagrams are in [`docs/architecture.md`](docs
 | Understand how it works, in plain words | [The help page](https://eko-guard-live.vercel.app/help/), also linked as "How it works" in the map |
 | Ask Claude about permits | Add `https://cumulus-mcp.fly.dev/mcp` as a custom connector (Customize, Connectors) or in Claude Code. See [`mcp/README.md`](mcp/README.md) |
 | Open one permit directly | `/?permit=<number>`, for example `/?permit=50000436647`. Archived and old notices work too |
-| Follow a protected area | The Areas tab: star it, or add its feed to a feed reader |
+| Follow a protected area | "Browse by protected area" at the end of the list: star it, or add its feed to a feed reader |
 
 ## Documentation
 
@@ -61,8 +61,8 @@ Everything below is live as of 16 November 2026. How it runs, and what to do whe
 | --- | --- |
 | Map: live permits, habitat overlap, queue, permit panel, layers, basemaps, deep links, responsive layout | Live |
 | Look-first rank card, old-forest and sea-shore layers | Live. The rank is an untuned first guess, checked on 153 known notices from 28 disputes and 48 random notices |
-| "Look first" list on the map | Live. The nightly job writes `rank-feed.json`: the top 400 scored notices still open to challenge, with reasons. 6,578 of the 6,579 notices of the last 30 days are scored |
-| "Areas" tab and feeds | Live. The nightly job writes `areas.json` and 661 Atom feeds: 646 designated areas of 10 ha or more with notices since 2018. Watching lives in the reader's browser. Nobody has tried the feeds with a feed reader or a feed-to-email service yet |
+| The ranked list on the map ("What to check") | Live. The nightly job writes `rank-feed.json`: the top 400 scored notices still open to challenge, with reasons. 6,578 of the 6,579 notices of the last 30 days are scored |
+| Area report ("Browse by protected area") and feeds | Live. The nightly job writes `areas.json` and 661 Atom feeds: 646 designated areas of 10 ha or more with notices since 2018. Watching lives in the reader's browser. Nobody has tried the feeds with a feed reader or a feed-to-email service yet |
 | Pressure and Sensitivity tiers from records (notices, clearcuts, mining, peat, species) | Live, compared with a baseline of 63 other felling notices (see [`docs/scoring.md`](docs/scoring.md)) |
 | MCP server | Live at `https://cumulus-mcp.fly.dev/mcp`: 9 tools, including the county work lists from the database. No sign-in |
 | National database and nightly job | Live: Neon Postgres in Frankfurt (930,084 notices since 2016-11-09, 582 MB) and a GitHub Actions job every night |

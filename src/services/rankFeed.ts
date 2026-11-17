@@ -1,3 +1,7 @@
+import { OTHER_WORK_CODE, WORK_TYPE_LABELS, type WorkCodeFilterId } from '../config/fellingTypes';
+import type { HabitatLayerId } from '../types';
+import { ZONE_LABEL } from './triageRank';
+
 // The ranked list that `ingest feed` writes: what to look at first, with the reasons. A static file, so the map keeps
 // working without a database. The order is a work list, not a measure of risk and not a finding that a notice is unlawful.
 
@@ -55,20 +59,44 @@ export async function fetchRankFeed(signal?: AbortSignal): Promise<RankFeed | nu
 export interface FeedFilter {
   county: string | null;
   nestingGap: boolean;
-  insideArea: boolean;
+  /** Only notices inside a protected or designated area (of the kinds in `zoneKinds`). */
+  insideOnly: boolean;
   /** Seven days or less left to challenge. */
   urgent: boolean;
+  /** Felling types to keep; null keeps all. */
+  workCodes: ReadonlySet<WorkCodeFilterId> | null;
+  /** Protected-area kinds that count for `insideOnly`; null counts all. */
+  zoneKinds: ReadonlySet<HabitatLayerId> | null;
 }
 
-export const NO_FILTER: FeedFilter = { county: null, nestingGap: false, insideArea: false, urgent: false };
+export const NO_FILTER: FeedFilter = { county: null, nestingGap: false, insideOnly: false, urgent: false, workCodes: null, zoneKinds: null };
+
+const TYPE_TO_CODE: Record<string, WorkCodeFilterId> = Object.fromEntries(
+  Object.entries(WORK_TYPE_LABELS).map(([code, label]) => [/\((.*)\)/.exec(label)?.[1] ?? label, code as WorkCodeFilterId]),
+);
+/** The list stores the felling type by name ("Clear-cutting"); unknown codes ("SR") count as Other. */
+export const workCodeOf = (i: RankFeedItem): WorkCodeFilterId => TYPE_TO_CODE[i.type] ?? OTHER_WORK_CODE;
+
+const LABEL_TO_KIND: Record<string, HabitatLayerId> = Object.fromEntries(
+  Object.entries(ZONE_LABEL).map(([kind, label]) => [label, kind as HabitatLayerId]),
+);
+/** "bird area: Haanja linnuala" → 'birds'. */
+export const zoneKindOf = (label: string): HabitatLayerId | null => LABEL_TO_KIND[label.split(':')[0].trim()] ?? null;
+
+const insideKinds = (i: RankFeedItem, kinds: ReadonlySet<HabitatLayerId> | null) =>
+  kinds == null ? i.inside.length > 0 : i.inside.some((l) => {
+    const k = zoneKindOf(l);
+    return k != null && kinds.has(k);
+  });
 
 export function filterFeed(items: RankFeedItem[], f: FeedFilter): RankFeedItem[] {
   return items.filter(
     (i) =>
       (f.county == null || i.county === f.county) &&
       (!f.nestingGap || i.nestingGap) &&
-      (!f.insideArea || i.inside.length > 0) &&
-      (!f.urgent || (i.daysLeft != null && i.daysLeft > 0 && i.daysLeft <= 7)),
+      (!f.insideOnly || insideKinds(i, f.zoneKinds)) &&
+      (!f.urgent || (i.daysLeft != null && i.daysLeft > 0 && i.daysLeft <= 7)) &&
+      (f.workCodes == null || f.workCodes.has(workCodeOf(i))),
   );
 }
 

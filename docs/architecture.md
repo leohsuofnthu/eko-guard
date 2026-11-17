@@ -219,7 +219,7 @@ sequenceDiagram
   I->>I: write rank-feed.json, areas.json and the feeds
   I->>V: commit to main, Vercel redeploys
   U->>V: opens the map
-  V-->>U: Look first list and Areas tab from the files, live notices from the GeoServer
+  V-->>U: Ranked list and area report from the files, live notices from the GeoServer
 ```
 
 Why the scores are stored: one notice takes 1 to 3 s to score and the country adds about 270 a day, so scoring happens

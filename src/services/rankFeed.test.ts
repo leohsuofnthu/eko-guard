@@ -48,7 +48,7 @@ describe('filterFeed', () => {
   it('filters by county, nesting gap and designated area', () => {
     expect(filterFeed(items, { ...NO_FILTER, county: 'Harju maakond' }).map((i) => i.id)).toEqual(['b', 'c', 'd']);
     expect(filterFeed(items, { ...NO_FILTER, nestingGap: true }).map((i) => i.id)).toEqual(['a']);
-    expect(filterFeed(items, { ...NO_FILTER, insideArea: true }).map((i) => i.id)).toEqual(['b']);
+    expect(filterFeed(items, { ...NO_FILTER, insideOnly: true }).map((i) => i.id)).toEqual(['b']);
   });
 
   it('"urgent" means 1 to 7 days left: not closed, not unknown', () => {

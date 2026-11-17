@@ -7,6 +7,7 @@ import { useFocusAnalysis } from './hooks/useFocusAnalysis';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { MapView, type MapMode } from './components/map/MapContainer';
 import {
+  ALL_WORK_CODE_FILTERS,
   DEFAULT_SELECTED_WORK_CODES,
   type WorkCodeFilterId,
 } from './config/fellingTypes';
@@ -17,7 +18,7 @@ import {
 } from './config/regions';
 import { useRankFeed } from './hooks/useRankFeed';
 import { fetchAreaReport, type AreaReport } from './services/areaReport';
-import { groupByPlace, rankBand } from './services/rankFeed';
+import { NO_FILTER, filterFeed, groupByPlace, rankBand } from './services/rankFeed';
 import { useSpatialAudit } from './hooks/useSpatialAudit';
 import {
   loadWatchSettings,
@@ -51,6 +52,8 @@ export default function App() {
   const [query, setQuery] = useState<AuditQuery>(DEFAULT_AUDIT_QUERY);
   const [watch, setWatchState] = useState<WatchSettings>(() => loadWatchSettings());
   const [activeLayers, setActiveLayers] = useState<HabitatLayerId[]>(DEFAULT_LAYERS);
+  // "In protected areas" in the list: the map then shows only notices inside the chosen kinds of area.
+  const [insideOnly, setInsideOnly] = useState(false);
   const [selectedWorkCodes, setSelectedWorkCodes] = useState<WorkCodeFilterId[]>(
     () => [...DEFAULT_SELECTED_WORK_CODES],
   );
@@ -99,19 +102,28 @@ export default function App() {
     return () => controller.abort();
   }, []);
   // The places to pin on the national overview: the best-ranked ones, at most 30, without the ordinary tail.
-  const rankPins = useMemo(
-    () => (rankFeed ? groupByPlace(rankFeed.items).filter((g) => rankBand(g.best.rank) !== 'later').slice(0, 30) : []),
-    [rankFeed],
-  );
+  // The pins follow the list's switch and filters, so the map and the list always show the same places.
+  const rankPins = useMemo(() => {
+    if (!rankFeed) return [];
+    const items = filterFeed(rankFeed.items, {
+      ...NO_FILTER,
+      insideOnly,
+      workCodes: selectedWorkCodes.length === ALL_WORK_CODE_FILTERS.length ? null : new Set(selectedWorkCodes),
+      zoneKinds: activeLayers.length === HABITAT_LAYER_IDS.length ? null : new Set(activeLayers),
+    });
+    return groupByPlace(items).filter((g) => rankBand(g.best.rank) !== 'later').slice(0, 30);
+  }, [rankFeed, insideOnly, selectedWorkCodes, activeLayers]);
 
   // The checkboxes show the new choice at once; the map and lists follow the deferred copy a moment later.
   const deferredLayers = useDeferredValue(activeLayers);
   const deferredWorkCodes = useDeferredValue(selectedWorkCodes);
 
+  // The area kinds only narrow anything in "In protected areas"; for "All risky" every kind counts.
+  const effectiveLayers = insideOnly ? deferredLayers : DEFAULT_LAYERS;
   const habitatFiltered = useMemo(() => {
     if (!protectedZones || !permits) return null;
-    return applyHabitatLayerFilter(protectedZones, permits, deferredLayers);
-  }, [protectedZones, permits, deferredLayers]);
+    return applyHabitatLayerFilter(protectedZones, permits, effectiveLayers);
+  }, [protectedZones, permits, effectiveLayers]);
 
   const selectedWorkCodeSet = useMemo(
     () => new Set(deferredWorkCodes),
@@ -120,8 +132,11 @@ export default function App() {
 
   const filtered = useMemo(() => {
     if (!habitatFiltered) return null;
-    return applyWorkCodeFilter(habitatFiltered, selectedWorkCodeSet);
-  }, [habitatFiltered, selectedWorkCodeSet]);
+    const byType = applyWorkCodeFilter(habitatFiltered, selectedWorkCodeSet);
+    if (!insideOnly) return byType;
+    const features = byType.permits.features.filter((f) => f.properties.status === 'conflict');
+    return { ...byType, permits: { type: 'FeatureCollection' as const, features } };
+  }, [habitatFiltered, selectedWorkCodeSet, insideOnly]);
 
   const riskIndex = useMemo(
     () => (filtered ? buildPermitRiskIndex(filtered.permits) : null),
@@ -271,10 +286,6 @@ export default function App() {
     <DashboardLayout
       sources={sources}
       conflictCount={criticalAlerts.length}
-      activeLayers={activeLayers}
-      onToggleLayer={handleToggleLayer}
-      selectedWorkCodes={selectedWorkCodes}
-      onToggleWorkCode={handleToggleWorkCode}
       regionId={query.regionId}
       dateWindowId={query.dateWindowId}
       permitCoverage={permitCoverage}
@@ -312,7 +323,7 @@ export default function App() {
             permits={mapPermits}
             basePermits={basePermits}
             baseZones={protectedZones}
-            activeLayers={deferredLayers}
+            activeLayers={effectiveLayers}
             clusters={clusters}
             pins={rankPins}
             riskById={riskIndex?.byId ?? EMPTY_RISK}
@@ -343,12 +354,22 @@ export default function App() {
           />
         ) : (
           <AlertPanel
-            alerts={filtered?.alerts ?? []}
-            loading={loading}
             focusedPermitId={focusPermitId}
             onFocusAlert={handleFocusAlert}
             feed={rankFeed}
             areas={areaReport}
+            shared={{
+              insideOnly,
+              onInsideOnly: setInsideOnly,
+              workCodes: selectedWorkCodes,
+              onToggleWorkCode: handleToggleWorkCode,
+              zoneKinds: activeLayers,
+              onToggleZoneKind: handleToggleLayer,
+              onReset: () => {
+                setSelectedWorkCodes([...DEFAULT_SELECTED_WORK_CODES]);
+                setActiveLayers(DEFAULT_LAYERS);
+              },
+            }}
           />
         )}
       </div>

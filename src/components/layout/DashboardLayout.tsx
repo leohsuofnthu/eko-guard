@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { Sidebar, type SidebarProps } from './Sidebar';
+import { TopBar, type TopBarProps } from './TopBar';
 
-/** Left sidebar plus the main area (map and right-hand panel). */
-export function DashboardLayout({ children, ...sidebar }: SidebarProps & { children: ReactNode }) {
+/** The top bar, then the main area (map and the list or permit panel). */
+export function DashboardLayout({ children, ...bar }: TopBarProps & { children: ReactNode }) {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-fog-50 font-sans text-fog-800 lg:flex-row">
-      <Sidebar {...sidebar} />
+    <div className="flex h-dvh flex-col overflow-hidden bg-fog-50 font-sans text-fog-800">
+      <TopBar {...bar} />
       <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
     </div>
   );
