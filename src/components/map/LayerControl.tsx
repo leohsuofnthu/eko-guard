@@ -18,10 +18,29 @@ interface Props {
   onOverlayChange: (key: OverlayKey, on: boolean) => void;
   /** The satellite check has been run for the selected permit. */
   satelliteReady: boolean;
+  /** Whether the selected permit is valid during 15 Apr–15 Jul, when the nesting rules apply; null when the dates are unknown. */
+  nestingSeason?: { applies: boolean | null; years?: number[]; from?: string; until?: string; assumed?: boolean } | null;
+}
+
+function seasonLine(s: NonNullable<Props['nestingSeason']>): { text: string; strong: boolean } {
+  const span =
+    s.from && s.until
+      ? ` (valid ${s.from} – ${s.until})`
+      : s.from && s.assumed
+        ? ` (approved ${s.from}; notices last two years; the end date is not published)`
+        : '';
+  if (s.applies === true) {
+    const y = s.years ?? [];
+    const list = y.length > 1 ? `${y.slice(0, -1).join(', ')} and ${y[y.length - 1]}` : String(y[0] ?? '');
+    const what = y.length > 1 ? `the nesting seasons of ${list}` : y.length ? `the ${list} nesting season` : 'a nesting season';
+    return { text: `This permit${span} covers ${what}, so these rules apply to felling then.`, strong: true };
+  }
+  if (s.applies === false) return { text: `This permit${span} ends before any nesting season, so these rules do not limit it.`, strong: false };
+  return { text: 'This permit\'s dates are not known, so it is unclear whether the rules apply.', strong: false };
 }
 
 /** Imagery choice and checkable layers: a small "Layers" pill in the top-right corner that drops a frosted card down. */
-export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChange, satelliteReady }: Props) {
+export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChange, satelliteReady, nestingSeason }: Props) {
   // Folded by default on every screen so the map stays clear; one tap opens it.
   const [open, setOpen] = useState(false);
   const activeCount = overlays
@@ -111,6 +130,15 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
                                   <span>{l.text}</span>
                                 </p>
                               ))}
+                              {o.key === 'nesting' && nestingSeason ? (
+                                <p
+                                  className={`mt-0.5 rounded px-1.5 py-1 ${
+                                    seasonLine(nestingSeason).strong ? 'bg-rose-50 text-rose-800' : 'bg-fog-100 text-fog-600'
+                                  }`}
+                                >
+                                  {seasonLine(nestingSeason).text}
+                                </p>
+                              ) : null}
                             </div>
                           ) : null}
                         </li>

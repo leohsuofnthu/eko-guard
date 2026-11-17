@@ -12,6 +12,7 @@ import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import type { HeatCluster } from '../../services/heatClusters';
 import type { RankGroup } from '../../services/rankFeed';
 import type { PermitCollection, ProtectedZoneCollection } from '../../types';
+import { nestingSeasonFor } from '../../services/accumulatedImpact';
 import {
   REGION_PRESETS,
   regionMaxBounds,
@@ -322,6 +323,7 @@ export function MapView({
         overlays={focusedFeature && !isOverview ? analysis.layers : null}
         onOverlayChange={analysis.setLayer}
         satelliteReady={analysis.tree.state.status === 'ready'}
+        nestingSeason={analysis.focus ? nestingSeasonFor(analysis.focus.properties) : null}
       />
     </div>
   );

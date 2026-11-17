@@ -342,6 +342,22 @@ export function crossesNestingPeak(startMs: number | undefined, endMs: number | 
   return false;
 }
 
+/** Notices in the register run two years (728–730 days); archived ones carry no end date, so count two years from approval. */
+const NOTICE_VALID_MS = 730 * 24 * 3600 * 1000;
+
+/** Which nesting seasons (15 Apr–15 Jul) a notice covers, for the Layers menu. `assumed` when the end date was not published. */
+export function nestingSeasonFor(p: { approvedAtMs?: number; validUntilMs?: number; approvedAt?: string; validUntil?: string }) {
+  const assumed = p.validUntilMs == null && p.approvedAtMs != null;
+  const untilMs = p.validUntilMs ?? (p.approvedAtMs != null ? p.approvedAtMs + NOTICE_VALID_MS : undefined);
+  const years: number[] = [];
+  if (p.approvedAtMs != null && untilMs != null) {
+    for (let y = new Date(p.approvedAtMs).getUTCFullYear(); y <= new Date(untilMs).getUTCFullYear(); y++) {
+      if (crossesNestingPeak(Math.max(p.approvedAtMs, Date.UTC(y, 0, 1)), Math.min(untilMs, Date.UTC(y, 11, 31)))) years.push(y);
+    }
+  }
+  return { applies: crossesNestingPeak(p.approvedAtMs, untilMs), years, from: p.approvedAt, until: assumed ? undefined : p.validUntil, assumed };
+}
+
 /** Turns the numbers into tiers, plain-language facts, blind spots and a suggested next step. */
 export function assessImpact(
   focus: PermitFeature,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_IMPACT_SETTINGS, NESTING_RED_MIN_SHARE, NESTING_SLIVER_SHARE } from '../config/accumulatedImpact';
 import type { PermitFeature } from '../types';
-import { assessImpact, computeAccumulatedImpact } from './accumulatedImpact';
+import { assessImpact, computeAccumulatedImpact, nestingSeasonFor } from './accumulatedImpact';
 import type { ContextReading, NestingCondition, NestingReading } from './contextLayers';
 
 const focus = {
@@ -80,5 +80,31 @@ describe('nesting-peace rule', () => {
   it('shows a specific nesting condition from the decision text', () => {
     const a = assess(ctx({ redShare: 0.5 }, { kind: 'specific', text: 'Raiet ei tohi teha pesitsusajal.' }));
     expect(a.facts.some((f) => /Decision text sets a nesting condition/i.test(f.text))).toBe(true);
+  });
+});
+
+describe('nestingSeasonFor', () => {
+  const ms = (d: string) => new Date(d).getTime();
+  it('lists each nesting season a two-year notice covers', () => {
+    const r = nestingSeasonFor({ approvedAtMs: ms('2026-06-17'), validUntilMs: ms('2028-06-16') });
+    expect(r.applies).toBe(true);
+    expect(r.years).toEqual([2026, 2027, 2028]);
+    expect(r.assumed).toBe(false);
+  });
+  it('skips a season that is over before approval', () => {
+    expect(nestingSeasonFor({ approvedAtMs: ms('2026-08-01'), validUntilMs: ms('2028-03-01') }).years).toEqual([2027]);
+  });
+  it('says no for a notice that misses every season', () => {
+    const r = nestingSeasonFor({ approvedAtMs: ms('2026-08-01'), validUntilMs: ms('2027-03-01') });
+    expect(r.applies).toBe(false);
+    expect(r.years).toEqual([]);
+  });
+  it('assumes two years when the end date is missing', () => {
+    const r = nestingSeasonFor({ approvedAtMs: ms('2020-11-03') });
+    expect(r.assumed).toBe(true);
+    expect(r.years).toEqual([2021, 2022]);
+  });
+  it('is unknown without dates', () => {
+    expect(nestingSeasonFor({}).applies).toBeNull();
   });
 });

@@ -17,7 +17,7 @@ React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres 
 - Coordinates are lon,lat. Use `propertyName` to limit payload.
 
 ## Commands
-- App: `npm ci`, `npx vitest run` (74 tests), `npx tsc --noEmit`, `npm run build`
+- App: `npm ci`, `npx vitest run` (79 tests), `npx tsc --noEmit`, `npm run build`
 - MCP: `npm ci` in the repo root first (the MCP bundles `src/`), then in `mcp/`: `npm ci`, `npm run build`, `npm start` (port 8787), `npm run smoke`
 - Ingest: root `npm ci`, then in `ingest/`: `npm ci`, `npm run build`, then `node dist/cli.cjs migrate | regions | backfill --from 2025-01 | nightly | score | top | digest | feed | areas | status | copy`; also `npm run calibrate`, `compare`, `itest`, `localdb` (local Postgres on :54330, data in ~/.cumulus-pg)
 - Docs: `README.md` (short entry and documentation map), `public/help/index.html` (users; diagram sources in `docs/help-diagrams.md`), `docs/architecture.md`, `docs/scoring.md`, `docs/satellite.md`, `docs/data-sources.md`, `docs/operations.md`, `mcp/README.md`, `ingest/README.md`; keep them short and in step with the code. A change to the rank or the model also changes the help page
