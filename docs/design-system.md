@@ -38,7 +38,7 @@ for everything else. Display and title use `font-display` (Fraunces); the rest u
 Three folding groups, each with a one-line summary when closed: **Area and time** (open), **Felling types** and
 **Protected areas** (closed). English names only; the Estonian name is in the hover title. At least one box in a group
 stays ticked. The footer holds the data status, the flagged count, alerts on/off, refresh and help, as icons.
-While a permit is open the panel shows "Viewing permit …" with a way back, and area and time are locked.
+While a permit is open the filters step aside: the panel shows only "Viewing permit …" and a Back button, because the filters would change nothing visible on that permit.
 
 ## The map
 

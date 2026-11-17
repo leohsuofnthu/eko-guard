@@ -269,31 +269,38 @@ export function Sidebar({
             <h1 className="font-display text-title font-medium text-brand-900">Cumulus</h1>
             <p className="truncate eyebrow text-brand-700">Impact atlas</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-expanded={menuOpen}
-            aria-label="Area and filters"
-            className="ml-auto rounded-lg border border-fog-300 p-1.5 text-fog-600 transition-colors hover:bg-fog-100 lg:hidden"
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-          </button>
+          {locked ? null : (
+            <button
+              type="button"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-expanded={menuOpen}
+              aria-label="Area and filters"
+              className="ml-auto rounded-lg border border-fog-300 p-1.5 text-fog-600 transition-colors hover:bg-fog-100 lg:hidden"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         <div className={`${menuOpen ? 'block max-h-[55vh]' : 'hidden'} custom-scrollbar min-h-0 flex-1 overflow-y-auto lg:block lg:max-h-none`}>
+          {/* With a permit open the filters would change nothing you can see, so they step aside entirely. */}
           {locked ? (
-            <div className="border-b border-fog-200/70 px-3.5 py-3">
+            <div className="px-3.5 py-3">
               <p className="eyebrow text-fog-500">Viewing</p>
               <p className="mt-0.5 font-display text-heading font-medium text-fog-900">Permit {focusPermitId}</p>
+              <p className="mt-2 text-small text-fog-600">
+                Its details are in the panel on the right. The filters are for browsing all notices.
+              </p>
               <button
                 type="button"
                 onClick={onBack}
-                className="mt-1.5 inline-flex items-center gap-1 text-small font-semibold text-brand-700 hover:text-brand-900"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-brand-700 bg-brand-700 px-3 py-1.5 text-small font-semibold text-white transition-colors hover:bg-brand-600"
               >
-                <ArrowLeft className="h-3.5 w-3.5" /> All notices
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to all notices
               </button>
             </div>
-          ) : null}
+          ) : (
+          <>
 
           {/* What is loaded. Locked while a permit is open, so changing it can never close the permit by surprise. */}
           <Section
@@ -302,7 +309,7 @@ export function Sidebar({
             summary={`${region.label} · ${window_?.label.replace('Last ', '') ?? ''}${loaded != null ? ` · ${loaded.toLocaleString()} notices` : ''}`}
             defaultOpen
           >
-            <fieldset disabled={locked} className={`space-y-2 ${locked ? 'opacity-50' : ''}`}>
+            <div className="space-y-2">
               <RegionPicker regionId={regionId} onRegionChange={onRegionChange} />
               <div className="grid grid-cols-4 gap-1">
                 {DATE_WINDOWS.map((d) => {
@@ -313,7 +320,7 @@ export function Sidebar({
                       type="button"
                       onClick={() => onDateWindowChange(d.id)}
                       aria-pressed={active}
-                      className={`whitespace-nowrap rounded-md border px-0.5 py-1.5 text-small font-medium transition-colors disabled:cursor-not-allowed ${
+                      className={`whitespace-nowrap rounded-md border px-0.5 py-1.5 text-small font-medium transition-colors ${
                         active ? 'border-brand-700 bg-brand-700 text-white' : 'border-fog-300 bg-white/70 text-fog-600 hover:bg-fog-100'
                       }`}
                     >
@@ -322,10 +329,8 @@ export function Sidebar({
                   );
                 })}
               </div>
-            </fieldset>
-            {locked ? (
-              <p className="mt-2 text-caption text-fog-500">Go back to all notices to change these.</p>
-            ) : isCut(permitCoverage) ? (
+            </div>
+            {isCut(permitCoverage) ? (
               <p role="status" className="mt-2 text-caption text-fog-600">
                 The map holds the newest {permitCoverage.shown.toLocaleString()}
                 {permitCoverage.total != null ? ` of ${permitCoverage.total.toLocaleString()}` : ''} notices. Choose a
@@ -381,9 +386,11 @@ export function Sidebar({
               })}
             </ul>
             <p className="mt-2 text-caption text-fog-500">
-              Unticked areas are hidden and do not count in the overview. An open permit is always checked against all.
+              Unticked areas are hidden and do not count as conflicts.
             </p>
           </Section>
+          </>
+          )}
         </div>
 
         <div className={`${menuOpen ? 'flex' : 'hidden'} items-center gap-1 border-t border-fog-200 px-3 py-2 text-caption text-fog-500 lg:flex`}>
