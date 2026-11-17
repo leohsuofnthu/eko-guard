@@ -50,13 +50,12 @@ export const LABELS_ATTRIBUTION = 'Labels © Esri';
 
 /** Layers drawn over the imagery for the selected permit. */
 export type OverlayKey =
-  | 'trees' | 'open_notice' | 'open_free' | 'outlines' | 'dots' | 'nesting' | 'roads' | 'water' | 'oldstands' | 'seashore' | 'greennetwork' | 'trails' | 'homes';
+  | 'dots' | 'nesting' | 'roads' | 'water' | 'oldstands' | 'seashore' | 'greennetwork' | 'trails' | 'homes';
 
-/** The Layers menu is grouped, so three kinds of layer do not read as one long list. */
-export type OverlayGroup = 'satellite' | 'nearby' | 'context';
+/** The Layers menu is grouped, so the kinds of layer do not read as one long list. */
+export type OverlayGroup = 'nearby' | 'context';
 
 export const OVERLAY_GROUPS: { id: OverlayGroup; label: string; hint?: string }[] = [
-  { id: 'satellite', label: 'Satellite check' },
   { id: 'nearby', label: 'Nearby activity' },
   { id: 'context', label: 'Context', hint: 'Public registers, within 2–5 km' },
 ];
@@ -71,13 +70,8 @@ export const OVERLAYS: {
   desc?: string;
   /** Colour key shown under the label when one layer draws more than one colour. */
   legend?: { color: string; text: string }[];
-  needsSatellite: boolean;
 }[] = [
-  { key: 'trees', group: 'satellite', label: 'Still forest', color: '#46eb64', hint: 'Forest that still has trees on the image date', desc: 'Trees on the latest satellite image', needsSatellite: true },
-  { key: 'open_notice', group: 'satellite', label: 'Cleared, with a notice', color: '#ff8c00', hint: 'Open land within a forest notice since 2018: most likely cut', desc: 'No trees, inside a felling notice since 2018: most likely that felling', needsSatellite: true },
-  { key: 'open_free', group: 'satellite', label: 'Cleared, no notice', color: '#ff1e3c', hint: 'Older cuts, meadows, bog edges, or model errors', desc: 'No trees and no notice since 2018: an older cut, meadow, bog or model error. Worth a look', needsSatellite: true },
-  { key: 'outlines', group: 'satellite', label: 'Notice outlines', color: '#fff000', hint: 'Valid and archived Metsaregister notices', desc: 'Every felling notice since 2018, valid or archived', needsSatellite: true },
-  { key: 'dots', group: 'nearby', label: 'Notices, mining, peat, species', color: '#b45309', hint: 'Nearby notices, clearcuts, mining, peat and species records', needsSatellite: false },
+  { key: 'dots', group: 'nearby', label: 'Notices, mining, peat, species', color: '#b45309', hint: 'Nearby notices, clearcuts, mining, peat and species records' },
   {
     key: 'nesting',
     group: 'context',
@@ -89,25 +83,20 @@ export const OVERLAYS: {
       { color: '#e11d48', text: 'Red: many birds expected; no felling then unless nesting is ruled out' },
       { color: '#facc15', text: 'Yellow: some expected; a nesting check is needed first' },
     ],
-    needsSatellite: false,
   },
-  { key: 'roads', group: 'context', label: 'Roads and tracks', color: '#cbd5e1', hint: 'Land Board ETAK roads. New forest roads are not in public data', needsSatellite: false },
-  { key: 'water', group: 'context', label: 'Shore and water zones', color: '#38bdf8', hint: 'Shore restriction and water protection zones', needsSatellite: false },
-  { key: 'oldstands', group: 'context', label: 'Old pine and spruce (100+ yr)', color: '#b45309', hint: 'Metsaregister stands of pine or spruce aged 100 years or more, within 2 km. A January 2025 snapshot: stands cut since then are not shown', needsSatellite: false },
-  { key: 'seashore', group: 'context', label: 'Sea-shore zones', color: '#0284c7', hint: 'Sea-shore building ban, restriction and water-protection zones (Keskkonnaamet). Drawn when they reach into the radius', needsSatellite: false },
-  { key: 'greennetwork', group: 'context', label: 'Green network (general plans)', color: '#a3e635', hint: 'Green network areas and corridors from municipal general plans. Not every plan is in the public data, and county-plan networks are not public, so a blank map does not mean no green network', needsSatellite: false },
-  { key: 'trails', group: 'context', label: 'Trails and recreation', color: '#c026d3', hint: 'RMK recreation sites, RMK hiking trails, health trails, and recreation areas in general plans', needsSatellite: false },
-  { key: 'homes', group: 'context', label: 'Buildings counted for the rank', color: '#f59e0b', hint: 'Buildings in the Land Board register inside the 1 km square around the permit that the rank counts (10 or more add points). Today\'s register, so a house built after the notice also shows', needsSatellite: false },
+  { key: 'roads', group: 'context', label: 'Roads and tracks', color: '#cbd5e1', hint: 'Land Board ETAK roads. New forest roads are not in public data' },
+  { key: 'water', group: 'context', label: 'Shore and water zones', color: '#38bdf8', hint: 'Shore restriction and water protection zones' },
+  { key: 'oldstands', group: 'context', label: 'Old pine and spruce (100+ yr)', color: '#b45309', hint: 'Metsaregister stands of pine or spruce aged 100 years or more, within 2 km. A January 2025 snapshot: stands cut since then are not shown' },
+  { key: 'seashore', group: 'context', label: 'Sea-shore zones', color: '#0284c7', hint: 'Sea-shore building ban, restriction and water-protection zones (Keskkonnaamet). Drawn when they reach into the radius' },
+  { key: 'greennetwork', group: 'context', label: 'Green network (general plans)', color: '#a3e635', hint: 'Green network areas and corridors from municipal general plans. Not every plan is in the public data, and county-plan networks are not public, so a blank map does not mean no green network' },
+  { key: 'trails', group: 'context', label: 'Trails and recreation', color: '#c026d3', hint: 'RMK recreation sites, RMK hiking trails, health trails, and recreation areas in general plans' },
+  { key: 'homes', group: 'context', label: 'Buildings counted for the rank', color: '#f59e0b', hint: 'Buildings in the Land Board register inside the 1 km square around the permit that the rank counts (10 or more add points). Today\'s register, so a house built after the notice also shows' },
 ];
 
 export type OverlayToggles = Record<OverlayKey, boolean>;
 export const DEFAULT_OVERLAYS: OverlayToggles = {
-  trees: true,
-  open_notice: true,
-  open_free: true,
-  outlines: true,
   dots: true,
-  // Context layers start off: they sit on top of the imagery and the satellite colours.
+  // Context layers start off: they sit on top of the imagery.
   nesting: false,
   roads: false,
   water: false,

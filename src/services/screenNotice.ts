@@ -52,7 +52,7 @@ export function screenNotice(
   const conc = designationConcentration(focus, zoneFc, items, boxKm, asOf);
   // A notice loaded on its own has not been checked against protected areas yet; the sensitivity rule needs that.
   const checked = withHabitatOverlap(focus, data.zones.zones);
-  const assessment = assessImpact(checked, impact, settings, data.pressure, null, false, ctx, conc);
+  const assessment = assessImpact(checked, impact, settings, data.pressure, ctx, conc);
   const inside = insideZoneLabels(focus, data.zones.zones);
   const missingCondition = isMissingNestingCondition(focus, ctx);
   const clearFelling = /LR/.test(String(focus.properties.workCode ?? ''));

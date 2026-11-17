@@ -1,4 +1,4 @@
-# Fly.io config for the Cumulus MCP server (separate app from the tree-cover job server in fly.toml).
+# Fly.io config for the Cumulus MCP server (the only Fly app; the map is on Vercel).
 # Deploy from the repo root:  fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false
 # Idle machines stop themselves; the first request after a stop takes a few seconds longer.
 app = "cumulus-mcp"

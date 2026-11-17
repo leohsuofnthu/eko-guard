@@ -5,9 +5,9 @@ Where the work stands (16 Nov 2026) and what is left. Running the live system: `
 ## Done
 
 - [x] **Live end to end** (16 Nov): Neon database (930,084 notices since 2016-11-09, 582 MB), nightly job on GitHub
-      Actions, map with the Look first list and the Areas tab on Vercel, MCP and tree-cover service on Fly.
+      Actions, map with the Look first list and the Areas tab on Vercel, MCP on Fly.
 - [x] Last 30 days scored from the stored copy (6,578 of 6,579 notices at score version v5; v6 needs a rescore after it ships).
-- [x] Satellite button live on the map (`VITE_TREECOVER_API` set in Vercel).
+- [x] Satellite tree-cover check removed (Nov 2026): the model, its Fly app `cumulus-tree` and the satellite-aware tiers are gone; pressure is records only.
 
 ## Watch in the first weeks
 
@@ -38,7 +38,6 @@ Where the work stands (16 Nov 2026) and what is left. Running the live system: `
       changed or annulled later is missed.
 - [ ] Let the map call `screenNotice` directly instead of the same steps in `useFocusAnalysis`, so the three entry points
       cannot drift apart.
-- [ ] Satellite tree cover in the MCP (today it is notice records only).
 - [ ] Estonian interface text.
 
 ## Checking the rank
@@ -50,4 +49,4 @@ Where the work stands (16 Nov 2026) and what is left. Running the live system: `
 - [ ] The 10 ha floor for designated areas and every other point value are untuned first guesses.
 - [ ] The dispute window is estimated as 30 days from approval (Code of Administrative Court Procedure § 46). When it starts
       for someone who was not notified was left open in the court order we read.
-- [ ] Satellite model checked in one region only; the baselines are 63 circles.
+- [ ] The baseline is 63 circles and fixed: write a records-only baseline sampler (the old one needed the removed satellite code), then rebuild with more circles.

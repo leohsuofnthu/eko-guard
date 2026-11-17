@@ -34,8 +34,7 @@ public/rank-feed.json
 public/areas.json
 public/feeds/
 
-# Tree-cover job output and Python caches
-public/tree-cover/
+# Python caches
 __pycache__/
 *.pyc
 .neon

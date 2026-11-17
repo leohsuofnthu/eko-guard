@@ -1,8 +1,8 @@
 # Cumulus
 
-**What gathers around every forest felling permit in Estonia: nearby cutting, mining, peat, protected species and what the satellite sees now.**
+**What gathers around every forest felling permit in Estonia: nearby cutting, mining, peat and protected species.**
 
-Cumulus is a screening aid for people who watch forest felling notices (for example staff of an environmental NGO). Pick a notice and it shows what else surrounds it, how that compares with other notices, what could be harmed, and, on request, how much of the forest around it is already open land on a recent satellite image. It is built to answer "where should we look first?", not "is this legal?".
+Cumulus is a screening aid for people who watch forest felling notices (for example staff of an environmental NGO). Pick a notice and it shows what else surrounds it, how that compares with other notices, and what could be harmed. It is built to answer "where should we look first?", not "is this legal?".
 
 *Formerly EKO-Guard. The live demo and GitHub addresses below still carry the old name until they are moved.*
 [Live demo](https://eko-guard-live.vercel.app) · [GitHub](https://github.com/leohsuofnthu/eko-guard)
@@ -24,9 +24,8 @@ flowchart LR
   class d you
 ```
 
-Two parts use AI: **Claude** answers questions in plain words, looking everything up in Cumulus rather than inventing
-numbers, and a **satellite model** shows whether the forest around a permit is still standing (right about 8 times in
-10). The order of the list is **not** AI: it is written rules, each shown with its reason, and it is a to-do order, not
+One part uses AI: **Claude** answers questions in plain words, looking everything up in Cumulus rather than inventing
+numbers. The order of the list is **not** AI: it is written rules, each shown with its reason, and it is a to-do order, not
 a verdict. For engineers, the full diagrams are in [`docs/architecture.md`](docs/architecture.md).
 
 ## Use it
@@ -43,10 +42,9 @@ a verdict. For engineers, the full diagrams are in [`docs/architecture.md`](docs
 
 | Read this | For |
 | --- | --- |
-| [Help page](public/help/index.html) | Users: using the map, what the rank means, the satellite check, asking Claude, a glossary |
+| [Help page](public/help/index.html) | Users: using the map, what the rank means, asking Claude, a glossary |
 | [`docs/architecture.md`](docs/architecture.md) | How the parts fit together: C4 diagrams, the main flow, the nightly flow, design choices |
 | [`docs/scoring.md`](docs/scoring.md) | The look-first rank and its calibration, sensitivity, concentration, pressure, baselines |
-| [`docs/satellite.md`](docs/satellite.md) | The tree-cover model: training, accuracy, limits, running it, its API |
 | [`docs/data-sources.md`](docs/data-sources.md) | Every outside source and its terms |
 | [`docs/operations.md`](docs/operations.md) | Running the live system: what runs where, health checks, failures, secrets, cost, setting up from scratch, turning it off |
 | [`mcp/README.md`](mcp/README.md) | The MCP server: connecting, tools, settings, deploying |
@@ -65,10 +63,9 @@ Everything below is live as of 16 November 2026. How it runs, and what to do whe
 | "Look first" list on the map | Live. The nightly job writes `rank-feed.json`: the top 400 scored notices still open to challenge, with reasons. 6,578 of the 6,579 notices of the last 30 days are scored |
 | "Areas" tab and feeds | Live. The nightly job writes `areas.json` and 661 Atom feeds: 646 designated areas of 10 ha or more with notices since 2018. Watching lives in the reader's browser. Nobody has tried the feeds with a feed reader or a feed-to-email service yet |
 | Pressure and Sensitivity tiers from records (notices, clearcuts, mining, peat, species) | Live, compared with a baseline of 63 other felling notices (see [`docs/scoring.md`](docs/scoring.md)) |
-| Satellite check (on request) | Live (`cumulus-tree.fly.dev`). Satellite-aware tiers work for scenes from summer **2026**, the year the baselines were measured; other years fall back to records only. Seen end to end on one Haanja permit; not validated |
 | MCP server | Live at `https://cumulus-mcp.fly.dev/mcp`: 9 tools, including the county work lists from the database. No sign-in |
 | National database and nightly job | Live: Neon Postgres in Frankfurt (930,084 notices since 2016-11-09, 582 MB) and a GitHub Actions job every night |
-| Validation | Satellite model: 20 hand-inspected patches in one region. Rank: 20 contested notices, of which 16 are one forest. Tiers: none against contested notices |
+| Validation | Rank: 20 contested notices, of which 16 are one forest. Tiers: none against contested notices |
 
 ## The three parts
 
@@ -78,8 +75,7 @@ Everything below is live as of 16 November 2026. How it runs, and what to do whe
 | **MCP server** (`mcp/`) | Lets Claude search and rank permits, with a link that opens each one on the map | Anyone with Claude |
 | **National pipeline** (`ingest/`) | Keeps every permit since November 2016 in Postgres and scores the new ones each night | Runs by itself on GitHub Actions |
 
-A Python service (`pipeline/`) runs the satellite check. All of them score with one shared library, so a permit gets the
-same rank everywhere.
+All three score with one shared library, so a permit gets the same rank everywhere.
 
 ## Repository layout
 
@@ -88,20 +84,16 @@ Diagrams and design choices are in [`docs/architecture.md`](docs/architecture.md
 ```
 src/                      React + TypeScript + Tailwind v4 + Leaflet, static build
   App.tsx                 state, region and window, the selected permit
-  hooks/useFocusAnalysis  everything about the selected permit (records, satellite, assessment), shared by map and panel
+  hooks/useFocusAnalysis  everything about the selected permit (records, assessment), shared by map and panel
   services/               screenNotice (one notice screen, used by MCP and ingest), permitLookup, accumulatedImpact (scoring),
-                          triageRank (look-first rank), contextLayers, pressureLayers (WFS),
-                          treeCover (job client), triage (queue),
+                          triageRank (look-first rank), contextLayers, pressureLayers (WFS), triage (queue),
                           spatialEngine, riskScorecard, heatClusters
   components/alerts       the queue and the permit panel
-  components/map          map, layers menu, clipped satellite layers
+  components/map          map, layers menu
   components/brand        mark and animated intro
   config/                 weights and tiers, baselines, basemaps, regions, habitat layers
 mcp/                      MCP server (bundles src/services; needs the root npm ci)
 ingest/                   national pipeline: Postgres copy, scoring, calibration
-pipeline/                 Python: treecover.py (library), predict_circle.py (one circle), server.py (job API),
-                          train.py, baseline.py, Dockerfile, model/
-scripts/                  buildWeightedBaseline.ts
 ```
 
 `/api/*` is proxied to the Estonian GeoServer because it sends no CORS headers (`vite.config.ts` in development, `vercel.json` and `render.yaml` in production).
@@ -122,13 +114,12 @@ The MCP and the pipeline have their own checks: `npm run smoke` in `mcp/` and `n
 
 ## Known limitations and next steps
 
-- More baseline circles (63 today), and a rebuild each summer.
-- Validate: compare the tiers with notices your team actually challenged, and check the satellite against a few hundred hand-labelled cuts across years and regions.
-- Young-forest class (retrain or drop), notice weighting for regrowth.
-- The queue ranks by deadline and habitat overlap only; bird records, pressure and the satellite refine a permit once it is opened.
+- No tool rebuilds the baseline today (the old one needed the removed satellite code); a records-only sampler would allow more circles (63 today).
+- Validate: compare the tiers with notices your team actually challenged.
+- The queue ranks by deadline and habitat overlap only; bird records and pressure refine a permit once it is opened.
 - Notice layers are capped per request (the panel says when a load is partial); a dense 5 km box can hit the archive cap.
 - Distances use bounding boxes, not polygon edges, and a notice counts whole even if only its edge is inside the radius.
-- Not built in Docker locally; the Fly builds are the only ones that have run.
+- Not built in Docker locally; the Fly build is the only one that has run.
 - The MCP has no sign-in: anyone with its address can use it (60 requests a minute per address).
 - GitHub starts the nightly job hours after its 01:41 UTC schedule (about 08:30 UTC in November 2026).
 - Tune the look-first rank on a library of about 30 contested notices with sources (153 notices from 28 disputes so far; `ingest/cases/contested.json`).

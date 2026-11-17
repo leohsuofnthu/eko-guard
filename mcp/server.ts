@@ -210,7 +210,7 @@ const BLIND_SPOTS = [
   'Actual nest positions are not public. The nesting-peace matrix is a modelled colour per stand, today\'s snapshot, not the state at approval.',
   'Whether RMK or the owner consulted local people is not in any dataset.',
   'Whether a notice was stopped, annulled or challenged in court after approval is not in the notice layers.',
-  'Notice approval is not felling: a notice may be partly cut, uncut or re-filed. Satellite tree-cover is not part of this MCP build.',
+  'Notice approval is not felling: a notice may be partly cut, uncut or re-filed; nothing here checks what has actually been cut.',
   'Concentration of approvals inside a designated area only works where the area fits the loaded window; large areas are reported as too large, not as zero.',
   'Percentiles compare against a 63-notice sample, a rough yardstick. The "Dense approvals" thresholds come from one case (Reiu) and are not validated.',
   'The scores are screening aids for prioritising a human look. They are not legal findings and not proof of harm or of lawfulness.',
@@ -254,12 +254,12 @@ function buildServer() {
     return text({
       permit: { id: focus.properties.id, type: focus.properties.type, area: focus.properties.area, approved: focus.properties.approvedAt, valid_until: focus.properties.validUntil, centre: { lat: +lat.toFixed(5), lon: +lon.toFixed(5) }, map: osm(lat, lon), open_in_platform: platform(String(focus.properties.id)) },
       settings: { radius_km, window_years },
-      pressure_tier: a.pressure, pressure_percentile: a.pressurePercentile, pressure_score: Math.round(r.impact.score), basis: a.pressureBasis,
+      pressure_tier: a.pressure, pressure_percentile: a.pressurePercentile, pressure_score: Math.round(r.impact.score),
       sensitivity: a.sensitivity, sensitivity_reasons: a.sensitivityReasons,
       look_first_rank: rankOut(r.triage),
       facts: a.facts.map((f) => f.text), gaps: a.gaps, suggested_action: a.action, days_left_to_dispute: a.daysLeftToDispute,
       load_problems: { failed: r.pressure.failed, truncated: r.pressure.truncated, not_measured: r.triage.notMeasured },
-      note: 'Satellite tree-cover check is not included in this MCP build (notice-record basis only). Not legal advice.', licence: LICENCE,
+      note: 'Based on notice records and public registers only. Not legal advice.', licence: LICENCE,
     });
   });
 

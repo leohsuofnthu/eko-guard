@@ -125,25 +125,6 @@ export type Tier = 'high' | 'medium' | 'low';
 /** Pressure is rated against Estonian forest: High = busier than this share of sampled stands. */
 export const PRESSURE_HIGH_PERCENTILE = 90;
 export const PRESSURE_MEDIUM_PERCENTILE = 60;
-/**
- * With a satellite reading, pressure is the average of two percentiles: what has been approved nearby (notices etc.)
- * and how much forest is open now. Equal weights: neither source is validated against the other.
- */
-export const SATELLITE_WEIGHT = 0.5;
-/** Sensitivity goes up one level when the circle has less mature forest than all but this share of sampled circles. */
-export const LOW_MATURE_FOREST_PERCENTILE = 10;
-/**
- * Notices for final / regeneration felling that look old but still show trees on the satellite image lose weight:
- * the trees may have regrown or the cut never happened. Thinning notices (HR, RR) are not adjusted, they never
- * clear the ground. Notices newer than FRESH_NOTICE_MONTHS before the image keep full weight: they are about to be
- * cut, or were cut too recently for the image to show it.
- */
-export const FINAL_FELLING_CODES = ['LR', 'AR', 'VR', 'TR'];
-export const FRESH_NOTICE_MONTHS = 18;
-/** Weight of an old final-felling notice whose polygon shows no open land at all. */
-export const MIN_TREE_WEIGHT = 0.3;
-/** Open share of the polygon at which the notice counts in full again. */
-export const OPEN_FOR_FULL_WEIGHT = 0.5;
 /** Fallback fixed cut-offs, used only when no national baseline is available. */
 export const FALLBACK_HIGH_SCORE = 50;
 export const FALLBACK_MEDIUM_SCORE = 25;

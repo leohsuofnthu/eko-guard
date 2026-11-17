@@ -5,9 +5,7 @@ import { CONTEXT_FACT_META, PRESSURE_SOURCES, type ImpactSettings, type Tier } f
 import type { Assessment } from '../../services/accumulatedImpact';
 import type { Triage } from '../../services/triageRank';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
-import type { TreeCoverState } from '../../services/treeCover';
 import { CountUp } from '../ui/CountUp';
-import { TreeCoverPanel } from './TreeCoverPanel';
 
 const TIER_STYLE: Record<Tier | 'none', string> = {
   high: 'bg-[#fdece8] text-[#9c2d17] border-[#f4c7bb]',
@@ -152,14 +150,10 @@ interface Props {
   assessment: Assessment | null;
   triage?: Triage | null;
   settings: ImpactSettings;
-  treeCover: {
-    state: TreeCoverState;
-    analyze: () => void;
-  };
 }
 
-/** Body of the permit side panel: verdict first, then the satellite check, evidence, and the fine print. */
-export function ImpactDetail({ permitId, assessment, triage, settings, treeCover }: Props) {
+/** Body of the permit side panel: verdict first, then the rank, evidence, and the fine print. */
+export function ImpactDetail({ permitId, assessment, triage, settings }: Props) {
   const pct = (n: number | null | undefined) => (n == null ? null : <CountUp value={n} />);
   return (
     <div className="text-fog-800">
@@ -177,12 +171,7 @@ export function ImpactDetail({ permitId, assessment, triage, settings, treeCover
               text={PRESSURE_LABEL[assessment.pressure]}
               style={assessment.pressure === 'low' ? TIER_STYLE.none : undefined}
               note={
-                assessment.pressurePercentile == null ? undefined : assessment.pressureBasis === 'notices+satellite' ? (
-                  <>
-                    Busier than {pct(assessment.pressurePercentile)}% of sampled felling notices (nearby activity {pct(assessment.noticePercentile)}%,
-                    satellite {pct(assessment.satellite?.openPercentile)}%)
-                  </>
-                ) : (
+                assessment.pressurePercentile == null ? undefined : (
                   <>Busier than {pct(assessment.pressurePercentile)}% of sampled felling notices, from records only</>
                 )
               }
@@ -198,12 +187,6 @@ export function ImpactDetail({ permitId, assessment, triage, settings, treeCover
           <TriageCard triage={triage} />
         </div>
       ) : null}
-
-      <div className="rise" style={step(1)}>
-        <Section title="Satellite check">
-          <TreeCoverPanel state={treeCover.state} onAnalyze={treeCover.analyze} radiusKm={settings.radiusKm} />
-        </Section>
-      </div>
 
       {assessment ? (
         <div className="rise" style={step(2)}>

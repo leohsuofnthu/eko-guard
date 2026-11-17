@@ -1,5 +1,0 @@
-numpy==2.0.2          # developed and tested on these exact versions: the Fly image once took
-scipy==1.13.1         # rasterio 1.5 / GDAL 3.12 / numpy 2.5 and its reprojected layer masks came out solid
-rasterio==1.4.3
-scikit-learn==1.6.1   # the shipped model was pickled with this version
-joblib>=1.3

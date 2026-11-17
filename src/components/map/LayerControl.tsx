@@ -16,8 +16,6 @@ interface Props {
   /** Only shown while a permit is selected. */
   overlays: OverlayToggles | null;
   onOverlayChange: (key: OverlayKey, on: boolean) => void;
-  /** The satellite check has been run for the selected permit. */
-  satelliteReady: boolean;
   /** Whether the selected permit is valid during 15 Apr–15 Jul, when the nesting rules apply; null when the dates are unknown. */
   nestingSeason?: { applies: boolean | null; years?: number[]; from?: string; until?: string; assumed?: boolean } | null;
 }
@@ -40,11 +38,11 @@ function seasonLine(s: NonNullable<Props['nestingSeason']>): { text: string; str
 }
 
 /** Imagery choice and checkable layers: a small "Layers" pill in the top-right corner that drops a frosted card down. */
-export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChange, satelliteReady, nestingSeason }: Props) {
+export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChange, nestingSeason }: Props) {
   // Folded by default on every screen so the map stays clear; one tap opens it.
   const [open, setOpen] = useState(false);
   const activeCount = overlays
-    ? OVERLAYS.filter((o) => overlays[o.key] && !(o.needsSatellite && !satelliteReady)).length
+    ? OVERLAYS.filter((o) => overlays[o.key]).length
     : 0;
 
   return (
@@ -96,19 +94,15 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
                   {group.hint ? <p className="mb-1 text-[10px] leading-snug text-fog-400">{group.hint}</p> : null}
                   <ul className="mt-1 space-y-0.5">
                     {items.map((o) => {
-                      const disabled = o.needsSatellite && !satelliteReady;
-                      const on = overlays[o.key] && !disabled;
+                      const on = overlays[o.key];
                       return (
                         <li key={o.key} title={o.hint}>
                           <label
-                            className={`flex items-center gap-2 rounded-md px-1 py-1 transition-colors ${
-                              disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer hover:bg-fog-100'
-                            }`}
+                            className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 transition-colors hover:bg-fog-100"
                           >
                             <input
                               type="checkbox"
                               checked={on}
-                              disabled={disabled}
                               onChange={(e) => onOverlayChange(o.key, e.target.checked)}
                               className="peer sr-only"
                             />
@@ -122,7 +116,7 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
                             <span className="leading-tight text-fog-700">{o.label}</span>
                           </label>
                           {o.desc || o.legend ? (
-                            <div className={`mb-1 ml-7 mr-1 space-y-0.5 text-[10px] leading-snug text-fog-500 ${disabled ? 'opacity-40' : ''}`}>
+                            <div className="mb-1 ml-7 mr-1 space-y-0.5 text-[10px] leading-snug text-fog-500">
                               {o.desc ? <p>{o.desc}</p> : null}
                               {o.legend?.map((l) => (
                                 <p key={l.color} className="flex gap-1.5">
@@ -145,11 +139,6 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
                       );
                     })}
                   </ul>
-                  {group.id === 'satellite' && !satelliteReady ? (
-                    <p className="mt-1.5 rounded-md bg-brand-50 px-2 py-1.5 text-[10px] leading-snug text-brand-800">
-                      Run “Analyze tree cover” in the panel to switch these on.
-                    </p>
-                  ) : null}
                 </div>
               );
             })

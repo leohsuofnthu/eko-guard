@@ -1,6 +1,6 @@
 # Cumulus Impact Atlas
 
-React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres ingest/scoring pipeline (`ingest/`), Python tree-cover service (Fly app `cumulus-tree`). Data: Metsaregister public WFS (`https://gsavalik.envir.ee/geoserver`) and EELIS zone layers.
+React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres ingest/scoring pipeline (`ingest/`). Data: Metsaregister public WFS (`https://gsavalik.envir.ee/geoserver`) and EELIS zone layers.
 
 ## Rules
 - Update the README files when behaviour changes. Plain words first, details after.
@@ -20,14 +20,13 @@ React + Vite + Leaflet + TypeScript map (`src/`), MCP server (`mcp/`), Postgres 
 - App: `npm ci`, `npx vitest run` (79 tests), `npx tsc --noEmit`, `npm run build`
 - MCP: `npm ci` in the repo root first (the MCP bundles `src/`), then in `mcp/`: `npm ci`, `npm run build`, `npm start` (port 8787), `npm run smoke`
 - Ingest: root `npm ci`, then in `ingest/`: `npm ci`, `npm run build`, then `node dist/cli.cjs migrate | regions | backfill --from 2025-01 | nightly | score | top | digest | feed | areas | status | copy`; also `npm run calibrate`, `compare`, `itest`, `localdb` (local Postgres on :54330, data in ~/.cumulus-pg)
-- Docs: `README.md` (short entry and documentation map), `public/help/index.html` (users; diagram sources in `docs/help-diagrams.md`), `docs/architecture.md`, `docs/scoring.md`, `docs/satellite.md`, `docs/data-sources.md`, `docs/operations.md`, `mcp/README.md`, `ingest/README.md`; keep them short and in step with the code. A change to the rank or the model also changes the help page
+- Docs: `README.md` (short entry and documentation map), `public/help/index.html` (users; diagram sources in `docs/help-diagrams.md`), `docs/architecture.md`, `docs/scoring.md`, `docs/data-sources.md`, `docs/operations.md`, `mcp/README.md`, `ingest/README.md`; keep them short and in step with the code. A change to the rank or the model also changes the help page
 
 ## Deploy (all live; runbook in `docs/operations.md`)
 - Map: Vercel deploys every push to `main` (https://eko-guard-live.vercel.app); check `/?permit=50000436647`
 - Nightly: `.github/workflows/nightly.yml` on GitHub Actions, secret `DATABASE_URL`, commits `rank-feed.json`, `areas.json` and `feeds/` to `main`. Starts hours after 01:41 UTC
 - Database: Neon Postgres, Frankfurt. The connection string lives in `~/.cumulus-db-url` (600), the GitHub secret and the Fly secret; never print it
-- MCP: Fly app `cumulus-mcp` (https://cumulus-mcp.fly.dev/mcp): `fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false`, then `cd mcp && npm run smoke -- https://cumulus-mcp.fly.dev/mcp`
-- Tree cover: Fly app `cumulus-tree`: `fly deploy --app cumulus-tree --remote-only --ha=false` from the repo root (never from `~`: Fly uploads the working directory)
+- MCP: Fly app `cumulus-mcp` (https://cumulus-mcp.fly.dev/mcp): `fly deploy -c fly.mcp.toml --app cumulus-mcp --remote-only --ha=false` from the repo root (never from `~`: Fly uploads the working directory), then `cd mcp && npm run smoke -- https://cumulus-mcp.fly.dev/mcp`
 - Changing a scoring rule: bump `SCORE_VERSION` in `ingest/src/score.ts`, rescore the last 30 days, redeploy the MCP
 
 ## Known limits

@@ -121,12 +121,6 @@ body {
   }
 }
 
-@keyframes cumulus-fade {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes cumulus-shimmer {
   from {
     background-position: 200% 0;
@@ -177,10 +171,6 @@ body {
 
 .panel-in {
   animation: cumulus-slide-in 0.4s var(--ease-out-expo) both;
-}
-
-.layer-fade {
-  animation: cumulus-fade 0.8s ease-out both;
 }
 
 .shimmer-bar {

@@ -19,14 +19,12 @@ flowchart TB
   cumulus["<b>Cumulus</b><br/><i>[Software system]</i><br/>Screens Estonian felling notices:<br/>what surrounds each one,<br/>and which to look at first"]:::system
   geo["<b>Estonian public GeoServer</b><br/><i>[External system]</i><br/>Metsaregister notices and stands,<br/>EELIS designated areas and species,<br/>ETAK roads (public WFS)"]:::ext
   osm["<b>OpenStreetMap Nominatim</b><br/><i>[External system]</i><br/>Place names to coordinates"]:::ext
-  s2["<b>Sentinel-2 imagery</b><br/><i>[External system]</i><br/>Recent scenes via earth-search STAC"]:::ext
 
   analyst -- "Opens a notice on the map" --> cumulus
   asker -- "Asks in plain words" --> claude
   claude -- "Calls tools<br/>[MCP over HTTP]" --> cumulus
   cumulus -- "Reads layers<br/>[WFS, CQL]" --> geo
   cumulus -- "Looks up places" --> osm
-  cumulus -- "Fetches scenes, on request" --> s2
 
   classDef person fill:#08427b,stroke:#052e56,color:#fff
   classDef system fill:#1168bd,stroke:#0b4884,color:#fff
@@ -48,11 +46,9 @@ flowchart TB
     ingest["<b>National pipeline</b><br/><i>[Container: Node CLI, run nightly by GitHub Actions]</i><br/>Loads new notices, scores them, writes the list,<br/>the area report and the feeds"]:::container
     core["<b>Scoring core</b><br/><i>[Library: TypeScript, src/services]</i><br/>One notice screen and the look-first rank.<br/>Bundled into the three above"]:::core
     db[("<b>National copy</b><br/><i>[Container: Neon Postgres]</i><br/>Notices since 2016, stands, regions, stored scores")]:::container
-    tree["<b>Tree-cover service</b><br/><i>[Container: Python on Fly.io]</i><br/>Open land around a notice<br/>on a recent image, on request"]:::container
   end
 
   geo["<b>Estonian public GeoServer</b><br/><i>[External system]</i><br/>Metsaregister, EELIS, ETAK (WFS)"]:::ext
-  s2["<b>Sentinel-2 imagery</b><br/><i>[External system]</i><br/>STAC"]:::ext
 
   analyst -- "Uses<br/>[HTTPS]" --> map
   claude -- "Calls tools<br/>[MCP over HTTP]" --> mcp
@@ -62,8 +58,6 @@ flowchart TB
   core -- "Reads layers<br/>[WFS]" --> geo
   ingest -- "Writes notices and scores<br/>[SQL]" --> db
   mcp -- "County work lists<br/>[SQL, optional]" --> db
-  map -- "Starts a check<br/>[HTTPS]" --> tree
-  tree -- "Fetches scenes" --> s2
   ingest -- "Commits the files<br/>[git, nightly]" --> feed
   map -- "Reads the files<br/>[HTTPS, static]" --> feed
 
@@ -97,13 +91,11 @@ flowchart TB
   end
 
   subgraph fly["Fly.io, Stockholm [deployment node]"]
-    treeapi["<b>Tree-cover service</b><br/><i>[Docker, cumulus-tree, one 2 GB machine]</i><br/>Stops when idle"]:::container
     flymcp["<b>MCP server</b><br/><i>[Docker, cumulus-mcp, one 1 GB machine]</i><br/>Stops when idle"]:::container
   end
 
   laptop["<b>Operator's computer</b><br/><i>[optional]</i><br/>Rescoring after a rule change, deploys"]:::ext
   geo["<b>Public GeoServer</b><br/><i>[External system]</i>"]:::ext
-  s2["<b>Sentinel-2 STAC</b><br/><i>[External system]</i>"]:::ext
 
   nightly -- "Notices and scores<br/>[SQL]" --> mpg
   nightly -- "Commits to main;<br/>Vercel redeploys" --> jsonf
@@ -112,8 +104,6 @@ flowchart TB
   flymcp -- "Reads layers<br/>[WFS]" --> geo
   site -- "Reads the files" --> jsonf
   site -- "Live notices<br/>[WFS proxy]" --> geo
-  site -- "Starts a check<br/>[HTTPS]" --> treeapi
-  treeapi -- "Fetches scenes" --> s2
   laptop -. "SQL, when needed" .-> mpg
 
   classDef container fill:#1168bd,stroke:#0b4884,color:#fff
@@ -125,9 +115,9 @@ flowchart TB
 ```
 
 One secret, the database connection string, is held by GitHub (for the nightly job) and Fly (for the MCP); the map needs
-none. Each Fly app has one machine and no autoscaling. Expected cost is $0 a month: Vercel Hobby, Neon Free, GitHub's
-2,000 free minutes for a private repository, and Fly waives bills under $5. If both Fly machines ran all month they would
-cost about $20. The full history grows by about 55 MB a year, plus about 2.4 KB for each scored notice. Details, limits
+none. The Fly app has one machine and no autoscaling. Expected cost is $0 a month: Vercel Hobby, Neon Free, GitHub's
+2,000 free minutes for a private repository, and Fly waives bills under $5. If the Fly machine ran all month it would
+cost about $7. The full history grows by about 55 MB a year, plus about 2.4 KB for each scored notice. Details, limits
 and what to do when something breaks: [`operations.md`](operations.md).
 
 ## 3. Components: inside the scoring core
@@ -173,7 +163,7 @@ Who calls what:
 
 | Entry point | Loads data with | Scores with |
 | --- | --- | --- |
-| Map (`src/hooks/useFocusAnalysis.ts`) | React hooks, step by step, so the card fills in as layers arrive | The same step functions one by one (it can also re-weight with tree cover) |
+| Map (`src/hooks/useFocusAnalysis.ts`) | React hooks, step by step, so the card fills in as layers arrive | The same step functions one by one |
 | MCP `assess_permit`, `scan_recent_notices` | `loadPermit` + `fetchScreeningData` | `screenNotice` |
 | Ingest `score` | `loadPermit` + `fetchScreeningData`; neighbouring notices come from Postgres | `screenNotice` |
 

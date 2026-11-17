@@ -24,7 +24,7 @@ function ctx(nesting: Partial<NestingReading> | null, condition: NestingConditio
 
 function assess(context: ContextReading | null) {
   const impact = computeAccumulatedImpact(focus, [], DEFAULT_IMPACT_SETTINGS);
-  return assessImpact(focus, impact, DEFAULT_IMPACT_SETTINGS, { failed: [], truncated: [] }, null, false, context, null);
+  return assessImpact(focus, impact, DEFAULT_IMPACT_SETTINGS, { failed: [], truncated: [] }, context, null);
 }
 const mentionsRed = (a: ReturnType<typeof assess>) => a.sensitivityReasons.some((r) => /red nesting/i.test(r));
 

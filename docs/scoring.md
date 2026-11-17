@@ -1,7 +1,7 @@
 # Scoring
 
 How Cumulus judges a permit: the look-first rank that orders the work list, the two tiers on the permit panel
-(pressure and sensitivity), and the baselines they are compared with. The same code (`src/services/`) scores a permit on
+(pressure and sensitivity), and the baseline they are compared with. The same code (`src/services/`) scores a permit on
 the map, in the MCP server and in the nightly job. For a plain-language version see the help page (`/help/`).
 
 **A screening aid, not a legal finding.** The rank orders a work list; it is not a measure of risk. The point values are
@@ -15,7 +15,6 @@ untuned first guesses, checked on 153 known notices from 28 disputes (many uncon
 | **Pressure around** (Typical / Above typical / Highest) | How much cutting and extraction surrounds the permit compared with other felling notices |
 | **Sensitivity** (High / Medium / None on record) | What could be harmed: habitat overlap and protected species nearby |
 | **Suggested next step** | For example "Read the notice and the Board's reason, then check the site" |
-| **Satellite check** | Share of the surrounding forest that has no trees on the image date, with the image date |
 | **Evidence** | Raw facts with counts and nearest distance; hover a line for its source and limits |
 | **Why the Board approved it** | The reason published with the notice, loaded when opened |
 | **What this screen cannot see** | Known blind spots, always shown |
@@ -84,7 +83,6 @@ The general-plan green network covers 40% of random notices and is missing at P�
 - **High** if the permit overlaps a protected habitat layer, **or** a protected bird record lies within 200 m (a typical eagle-zone distance, an approximation). The overlap is checked for every notice, including one opened from a link or by the MCP and the stored scores, which load it on its own (`withHabitatOverlap`).
 - **Medium** if a protected bird is recorded within 1 km, or five or more protected species within the radius.
 - **None on record** otherwise. This is *not* "safe": exact sites of the most protected species (categories I–II) are hidden from public data.
-- With a satellite result and a baseline, one level up when little mature forest is left in the circle (below the 10th percentile of sampled circles).
 - **Nesting-peace stands** (Metsaregister matrix, colour from site type and stand age, not from observed nests): red on a tenth or more of the permit raises *None* to *Medium*, never to *High*, because about 1 in 4 notices has it. Red inside a protected area adds nothing (the habitat overlap already counts it). Yellow is shown as a fact only. Stands inventoried after the notice was approved are ignored. The Board's decision text is searched for a nesting condition and the line says what it sets, or that it sets none. See `spikes/controversial-cases.md`.
 
 ### Notice concentration in designated areas
@@ -120,30 +118,10 @@ The score is placed against a **baseline** and turned into a tier: **Highest** i
 - **The baseline** is `NATIONAL_BASELINE`: 63 valid felling notices drawn at random (at least 3 km apart), each scored with the same code and leaving itself out. It replaces an earlier baseline of 167 random forest stands. Measured, the two are close (median score 48 against 49 at 3 km and 10 years), so the worry that notices would all look busy against random forest was small in practice; the notice baseline is still the right comparison group.
 - The radius (0.5–5 km) and look-back (1–15 years) recalculate instantly; a larger radius may fetch more data first. Notice data starts in 2018, so a 10- or 15-year look-back sees at most about eight years of notices. Clearcuts end in 2016.
 
-### Satellite-aware tiers
+## Baseline (fixed for now)
 
-- **Pressure** becomes the average of two percentiles: records (above) and the share of forest that is open now. Without a satellite result it stays records-only and the panel says so.
-- **Old final-felling notices** (LR, AR, VR, TR; older than 18 months at the image date) count for 30–100 % depending on how much of their polygon is open on the image: still under trees means regrown or never cut. Fresh notices and thinning notices (HR, RR) are not adjusted, because a fresh notice is about to be cut. On Haanja, final-felling notices from 2018–2023 are about 40 % open now and thinning notices 5–10 %, so the signal is real, but only about half of old notices can be told apart because the model cannot see young regrowth.
-- **Pending area**: valid final-felling notices whose land still has trees, with the part approved after the image date (cannot be cut yet) and a potential total (open now + pending). On the Haanja test circle this was about 2 % of the forest, so potential pressure was only a couple of points above the present one.
-- A scene is only ranked against a baseline of **its own imagery year** (`imageryYear`, 2026 today; other years fall back to records only), because the same ground reads several points differently from one year's imagery to the next (see below).
-
-## Baselines (rebuild every summer)
-
-The population is **random valid felling notices**, because that is what a permit is compared with. A run takes one to two hours for 100+ circles (`EKO_FAST` mode is set automatically: fewer candidate scenes and no layer images).
-
-```bash
-python pipeline/baseline.py --n 140 --workers 5 --work /tmp/base --out baseline_observed.json   # --aggregate-only summarises a run stopped early
-npx tsx scripts/buildWeightedBaseline.ts /tmp/base weighted_baseline.json
-```
-
-Add `imageryYear` to each, then paste into `src/config/nationalBaseline.ts`:
-
-| From | Into | Used for |
-| --- | --- | --- |
-| `baseline_observed.json` → `open`, `matureOfCircle` | `OBSERVED_BASELINE` | Ranking the satellite open share and mature forest left |
-| `weighted_baseline.json` → `unweightedOnTheSameStands` | `NATIONAL_BASELINE` | Records-only tier (notices against notices) |
-| `weighted_baseline.json` → `deciles` | `WEIGHTED_BASELINE` | Tier when notices are re-weighted by what the satellite sees |
-
-Rebuild when the model, the weights, the layers or the imagery year change (every summer for the satellite ones).
-
-**In use now** (63 circles, `imageryYear` 2026): the share of forest that is open at 3 km has a median of about 13 % and a 90th percentile of about 19 %; mature forest is about 37 % of the circle at the median (10th percentile about 25 %); valid final-felling notices still under trees are about 2 % of the forest at the median. With 63 circles the 90th percentile rests on about six points, so more circles would make the tier boundaries steadier. A first attempt used per-scene calibration and was thrown away; its most extreme circles read 80 % open.
+`NATIONAL_BASELINE` in `src/config/nationalBaseline.ts` holds the pressure score at every tenth percentile for 63
+random valid felling notices (built 2026-11-05), for each radius (1, 3, 5 km) and look-back (1, 3, 5, 10, 15 years).
+It is fixed until a new sampler exists: the tool that built it ran through the removed satellite code. A records-only
+sampler is on the TODO list. Rebuild when the weights or the layers change. With 63 circles the 90th percentile rests on
+about six points, so more circles would make the tier boundaries steadier.

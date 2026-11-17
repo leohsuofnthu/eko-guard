@@ -5,19 +5,14 @@ import { useMemo } from 'react';
 import { Circle, CircleMarker, GeoJSON, Pane, Rectangle, Tooltip } from 'react-leaflet';
 
 import { PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
-import type { OverlayKey } from '../../config/basemaps';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import { distanceToBoxKm } from '../../services/accumulatedImpact';
 import { BUILDINGS_HALF_KM, type ContextFeature } from '../../services/contextLayers';
-import { resultImageUrl } from '../../services/treeCover';
-import { ClippedImageOverlay } from './ClippedImageOverlay';
 
 const MAX_DOTS_PER_SOURCE = 120;
 const DOT_STYLE: Record<string, PathOptions> = Object.fromEntries(
   PRESSURE_SOURCES.map((s) => [s.id, { color: '#fff', weight: 1, fillColor: s.color, fillOpacity: 0.85 }]),
 );
-/** Stacking order of the satellite layers: trees at the bottom, notice outlines on top. */
-const SATELLITE_LAYERS: Extract<OverlayKey, 'trees' | 'open_notice' | 'open_free' | 'outlines'>[] = ['trees', 'open_notice', 'open_free', 'outlines'];
 
 const toCollection = (features: ContextFeature[]): FeatureCollection<Geometry> => ({ type: 'FeatureCollection', features });
 
@@ -65,10 +60,9 @@ interface Props {
   settings: ImpactSettings;
 }
 
-/** Radius ring, satellite layers and nearby-activity dots for the selected permit. The details live in the side panel. */
+/** Radius ring, context layers and nearby-activity dots for the selected permit. The details live in the side panel. */
 export function FocusImpactLayer({ analysis, settings }: Props) {
-  const { lon, lat, assessment, tree, layers } = analysis;
-  const meta = tree.state.status === 'ready' ? tree.state.meta : null;
+  const { lon, lat, assessment, layers } = analysis;
   const focusId = analysis.focus?.properties.id ?? '';
   const contextData = analysis.context.status === 'ready' ? analysis.context.data : null;
 
@@ -118,40 +112,8 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
 
   return (
     <>
-      {meta
-        ? meta.layers
-          ? SATELLITE_LAYERS.map((key, i) =>
-              layers[key] && meta.layers?.[key] ? (
-                <ClippedImageOverlay
-                  key={key}
-                  url={resultImageUrl(meta, meta.layers[key]!)}
-                  bounds={meta.bounds}
-                  zIndex={10 + i}
-                  className="layer-fade"
-                  lat={lat}
-                  lon={lon}
-                  radiusKm={settings.radiusKm}
-                />
-              ) : null,
-            )
-          : layers.trees
-            ? // older result: one combined image, shown with the "Still forest" toggle
-              [
-                <ClippedImageOverlay
-                  key="legacy"
-                  url={resultImageUrl(meta, 'overlay.png')}
-                  bounds={meta.bounds}
-                  zIndex={10}
-                  opacity={0.9}
-                  lat={lat}
-                  lon={lon}
-                  radiusKm={settings.radiusKm}
-                />,
-              ]
-            : null
-        : null}
       {context ? (
-        // Above the satellite images, below the dots. Only trails take the pointer, to show their names.
+        // Above the imagery, below the dots. Only trails take the pointer, to show their names.
         <Pane name="context-layers" style={{ zIndex: 450 }}>
           {layers.greennetwork && context.greennetwork.features.length ? (
             <GeoJSON key={`greennetwork|${focusId}|${settings.radiusKm}`} data={context.greennetwork} style={greenNetworkStyle} interactive={false} />

@@ -15,7 +15,7 @@ export function introAlreadySeen(): boolean {
   }
 }
 
-const POINTS = ['Nearby cutting', 'Mining and peat', 'Protected species', 'What the satellite sees now'];
+const POINTS = ['Nearby cutting', 'Mining and peat', 'Protected species', 'Nesting birds and green networks'];
 
 /**
  * Full-screen welcome: slow clouds drifting over a spruce sky, the wordmark, one line of purpose and one button.

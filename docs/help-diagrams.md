@@ -9,9 +9,7 @@ and replace the matching `<svg>` in the help page.
 ```mermaid
 flowchart LR
   geo["Permit server<br/>Estonian GeoServer<br/>permits, stands,<br/>protected areas"]:::data
-  s2["Sentinel-2<br/>satellite images"]:::data
   job["Nightly job<br/>GitHub Actions<br/>loads and scores<br/>new permits"]:::rule
-  tree["Tree-cover model<br/>Fly.io<br/>machine learning"]:::ai
   db[("Postgres<br/>Neon, Frankfurt<br/>930,000 permits<br/>and their scores")]:::store
   files["Daily files<br/>look-first list,<br/>area report, feeds"]:::store
   mcp["MCP server<br/>Fly.io<br/>9 tools"]:::job
@@ -22,10 +20,8 @@ flowchart LR
   geo --> job
   job --> db
   job --> files
-  s2 --> tree
   geo -- "live permits" --> map
   files --> map
-  tree -- "on request" --> map
   files --> feed
   db --> mcp
   mcp --> claude
@@ -51,37 +47,6 @@ flowchart LR
   classDef data fill:#eef2f0,stroke:#c6d1cc,color:#222c28
   classDef job fill:#ddeee6,stroke:#175f4d,color:#10473a
   classDef rule fill:#175f4d,stroke:#10473a,color:#ffffff
-```
-
-## tree
-
-```mermaid
-flowchart LR
-  subgraph TRAIN["Trained once"]
-    direction TB
-    img["Sentinel-2 images<br/>Haanja, 2020 to 2023"]:::data
-    ht["Land Board height map<br/>below 2 m = open<br/>2 to 6 m = young<br/>above 6 m = mature"]:::data
-    fit["Gradient-boosted trees<br/>300 rounds, 2 MB"]:::ai
-    test["Test on areas and years<br/>it never saw"]:::rule
-    img --> fit
-    ht -- "answers" --> fit
-    fit --> test
-  end
-  subgraph USE["On request, 1 to 3 minutes"]
-    direction TB
-    btn["Analyze tree cover"]:::people
-    pick["Newest clear<br/>June to August image"]:::job
-    cls["Each 10 m square:<br/>trees or open"]:::ai
-    mask["Keep land that was<br/>forest in 2020 to 2023"]:::job
-    out["Map overlay and<br/>share of open land"]:::people
-    btn --> pick --> cls --> mask --> out
-  end
-  test -- "model file" --> cls
-  classDef data fill:#eef2f0,stroke:#c6d1cc,color:#222c28
-  classDef job fill:#ddeee6,stroke:#175f4d,color:#10473a
-  classDef rule fill:#175f4d,stroke:#10473a,color:#ffffff
-  classDef ai fill:#f6e6dd,stroke:#a4471f,color:#5c260f
-  classDef people fill:#ffffff,stroke:#56655f,color:#161d1a
 ```
 
 ## claude
