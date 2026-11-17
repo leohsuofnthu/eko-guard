@@ -67,14 +67,30 @@ export const OVERLAYS: {
   label: string;
   color: string;
   hint: string;
+  /** One short line shown under the label, for layers whose colours need explaining (tooltips do not work on phones). */
+  desc?: string;
+  /** Colour key shown under the label when one layer draws more than one colour. */
+  legend?: { color: string; text: string }[];
   needsSatellite: boolean;
 }[] = [
-  { key: 'trees', group: 'satellite', label: 'Trees now', color: '#46eb64', hint: 'Forest that still has trees on the image date', needsSatellite: true },
-  { key: 'open_notice', group: 'satellite', label: 'No trees, inside a notice', color: '#ff8c00', hint: 'Open land within a forest notice since 2018: most likely cut', needsSatellite: true },
-  { key: 'open_free', group: 'satellite', label: 'No trees, no notice', color: '#ff1e3c', hint: 'Older cuts, meadows, bog edges, or model errors', needsSatellite: true },
-  { key: 'outlines', group: 'satellite', label: 'Notice outlines (2018 on)', color: '#fff000', hint: 'Valid and archived Metsaregister notices', needsSatellite: true },
+  { key: 'trees', group: 'satellite', label: 'Still forest', color: '#46eb64', hint: 'Forest that still has trees on the image date', desc: 'Trees on the latest satellite image', needsSatellite: true },
+  { key: 'open_notice', group: 'satellite', label: 'Cleared, with a notice', color: '#ff8c00', hint: 'Open land within a forest notice since 2018: most likely cut', desc: 'No trees, inside a felling notice since 2018: most likely that felling', needsSatellite: true },
+  { key: 'open_free', group: 'satellite', label: 'Cleared, no notice', color: '#ff1e3c', hint: 'Older cuts, meadows, bog edges, or model errors', desc: 'No trees and no notice since 2018: an older cut, meadow, bog or model error. Worth a look', needsSatellite: true },
+  { key: 'outlines', group: 'satellite', label: 'Notice outlines', color: '#fff000', hint: 'Valid and archived Metsaregister notices', desc: 'Every felling notice since 2018, valid or archived', needsSatellite: true },
   { key: 'dots', group: 'nearby', label: 'Notices, mining, peat, species', color: '#b45309', hint: 'Nearby notices, clearcuts, mining, peat and species records', needsSatellite: false },
-  { key: 'nesting', group: 'context', label: 'Nesting peace (red, yellow)', color: '#e11d48', hint: 'Metsaregister nesting-peace matrix, within 2 km. Colour comes from site type and stand age, not from observed nests', needsSatellite: false },
+  {
+    key: 'nesting',
+    group: 'context',
+    label: 'Bird nesting season',
+    color: '#e11d48',
+    hint: 'Metsaregister nesting-peace matrix, within 2 km. Colour comes from site type and stand age, not from observed nests',
+    desc: 'Rules for 15 Apr–15 Jul. Predicted from stand type and age, not from seen nests',
+    legend: [
+      { color: '#e11d48', text: 'Red: many birds expected; no felling then unless nesting is ruled out' },
+      { color: '#facc15', text: 'Yellow: some expected; a nesting check is needed first' },
+    ],
+    needsSatellite: false,
+  },
   { key: 'roads', group: 'context', label: 'Roads and tracks', color: '#cbd5e1', hint: 'Land Board ETAK roads. New forest roads are not in public data', needsSatellite: false },
   { key: 'water', group: 'context', label: 'Shore and water zones', color: '#38bdf8', hint: 'Shore restriction and water protection zones', needsSatellite: false },
   { key: 'oldstands', group: 'context', label: 'Old pine and spruce (100+ yr)', color: '#b45309', hint: 'Metsaregister stands of pine or spruce aged 100 years or more, within 2 km. A January 2025 snapshot: stands cut since then are not shown', needsSatellite: false },

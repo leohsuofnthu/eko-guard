@@ -46,7 +46,7 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
       </button>
 
       {open ? (
-        <div className="max-h-[min(70vh,480px)] w-[232px] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-white/60 bg-white/90 shadow-float backdrop-blur-md">
+        <div className="max-h-[min(70vh,480px)] w-[256px] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-white/60 bg-white/90 shadow-float backdrop-blur-md">
           <div className="px-3 py-2.5">
             <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-fog-500">Imagery</p>
             <div role="radiogroup" aria-label="Map imagery" className="flex rounded-lg bg-fog-100 p-0.5 font-semibold">
@@ -102,6 +102,17 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
                             </span>
                             <span className="leading-tight text-fog-700">{o.label}</span>
                           </label>
+                          {o.desc || o.legend ? (
+                            <div className={`mb-1 ml-7 mr-1 space-y-0.5 text-[10px] leading-snug text-fog-500 ${disabled ? 'opacity-40' : ''}`}>
+                              {o.desc ? <p>{o.desc}</p> : null}
+                              {o.legend?.map((l) => (
+                                <p key={l.color} className="flex gap-1.5">
+                                  <span aria-hidden className="mt-[3px] h-2 w-2 shrink-0 rounded-sm" style={{ background: l.color }} />
+                                  <span>{l.text}</span>
+                                </p>
+                              ))}
+                            </div>
+                          ) : null}
                         </li>
                       );
                     })}

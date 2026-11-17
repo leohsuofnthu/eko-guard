@@ -222,7 +222,10 @@ footer{border-top:1px solid var(--line);padding-top:var(--s4);font-size:14px;col
       <h3>One permit</h3>
       <p>Tap a permit in a list or on the map. The panel shows its look-first rank and reasons, the pressure and sensitivity tiers, a suggested next step, the evidence, the Board's reason for approving it, and what the screen cannot see. The address bar follows the permit, so you can copy the link and send it; <code>/?permit=50000678441</code> opens one directly.</p>
       <h3>Map layers</h3>
-      <p>The Layers menu at the top right switches what is drawn around the selected permit: the satellite check, nearby activity, and context from public registers. Context includes nesting-peace stands, roads, shore zones, old pine and spruce, the <b>green network</b> from municipal general plans, <b>trails and recreation</b> (RMK sites, hiking and health trails, plan recreation areas), and the <b>buildings the rank counts</b> in the 1 km square around the permit. Context layers start switched off. A blank green network layer does not mean there is none: not every plan is in the public data.</p>
+      <p>The Layers menu at the top right switches what is drawn around the selected permit: the satellite check, nearby activity, and context from public registers. Context includes nesting-peace stands, roads, shore zones, old pine and spruce, the <b>green network</b> from municipal general plans, <b>trails and recreation</b> (RMK sites, hiking and health trails, plan recreation areas), and the <b>buildings the rank counts</b> in the 1 km square around the permit. Context layers start switched off.</p>
+      <p>The satellite check colours the forest around the permit: <b>green</b> still has trees; <b>orange</b> has no trees and lies inside a felling notice since 2018, so it is most likely that felling; <b>red</b> has no trees and no notice since 2018, which can be an older cut, a meadow, a bog edge or a model error, so it is worth a look but not proof of anything. Yellow lines are the notice outlines.</p>
+      <p>The bird nesting layer shows the register's rules for the nesting season, 15 April to 15 July. <b>Red</b> stands are expected to hold many nesting birds: felling then stops unless nesting is ruled out. <b>Yellow</b> stands need a nesting check first. The colours are predicted from stand type and age, not from nests anyone has seen.</p>
+      <p>A blank green network layer does not mean there is none: not every plan is in the public data.</p>
       <h3>Follow an area</h3>
       <p>In the Areas tab, star an area. When you come back, permits approved since your last visit are marked new. To be told without opening the map, use the area's feed link in a feed reader, or in a service that turns feeds into email. Watching is stored only in your own browser.</p>
     </section>
@@ -463,7 +466,7 @@ footer{border-top:1px solid var(--line);padding-top:var(--s4);font-size:14px;col
         <dt>Clear-felling</dt><dd>Final felling that removes most trees at once (LR in the register).</dd>
         <dt>Designated area</dt><dd>A protected area, conservation zone, Natura 2000 site, bird area or compensation area.</dd>
         <dt>Compensation area</dt><dd>Forest set aside to make up for habitat lost elsewhere, such as the Reiu areas for capercaillie.</dd>
-        <dt>Nesting peace</dt><dd>The register's rating of how sensitive a stand is for nesting birds; red is the highest.</dd>
+        <dt>Nesting peace</dt><dd>The register's rating of how sensitive a stand is for nesting birds from 15 April to 15 July, predicted from stand type and age; red is the highest.</dd>
         <dt>MCP</dt><dd>Model Context Protocol: the standard way to give Claude tools. The Cumulus MCP server is those tools.</dd>
         <dt>Sentinel-2</dt><dd>A pair of European satellites that photograph Estonia every few days at 10 m detail. The images are free.</dd>
       </dl>

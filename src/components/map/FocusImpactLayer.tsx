@@ -135,7 +135,7 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
               ) : null,
             )
           : layers.trees
-            ? // older result: one combined image, shown with the "Trees now" toggle
+            ? // older result: one combined image, shown with the "Still forest" toggle
               [
                 <ClippedImageOverlay
                   key="legacy"
