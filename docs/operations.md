@@ -44,8 +44,8 @@ address, because Vercel blocks deployments by authors it cannot match to a GitHu
 - **How long.** The first full run took 16.5 minutes (556 notices to score). A normal night has about 270 new notices.
   The job times out after 60 minutes.
 - **Failure mail.** GitHub emails the account that last changed the schedule when a scheduled run fails.
-- **Without the secret** the job checks for `DATABASE_URL`, logs "skipping" and succeeds in a few seconds. A run that
-  takes under a minute did nothing.
+- **Without the secret** the job stops at "Check secret" with an error and fails, so GitHub sends the failure mail.
+  (It used to skip quietly and show green; that hid the missing secret from 10 to 16 Nov 2026.)
 
 ## Health checks
 
