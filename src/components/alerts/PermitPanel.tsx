@@ -96,6 +96,9 @@ export function PermitPanel({ analysis, settings, onSettingsChange, onBack }: Pr
           triage={triage}
           settings={settings}
           layers={{ on: analysis.layers, set: analysis.setLayer }}
+          around={analysis.around}
+          spotlight={analysis.spotlight}
+          onSpotlight={analysis.setSpotlight}
         />
       </div>
       </div>

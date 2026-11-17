@@ -4,6 +4,7 @@ import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CONTEXT_FACT_META, PRESSURE_SOURCES, type ImpactSettings, type Tier } from '../../config/accumulatedImpact';
 import { OVERLAYS, REASON_LAYER, type OverlayKey, type OverlayToggles } from '../../config/basemaps';
 import type { Assessment } from '../../services/accumulatedImpact';
+import type { AroundRow } from '../../services/aroundPermit';
 import type { Triage } from '../../services/triageRank';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
 import { CountUp } from '../ui/CountUp';
@@ -161,13 +162,16 @@ interface Props {
   triage?: Triage | null;
   settings: ImpactSettings;
   layers?: MapLayers;
+  around?: { rows: AroundRow[]; summary: string } | null;
+  spotlight?: AroundRow | null;
+  onSpotlight?: (row: AroundRow | null) => void;
 }
 
 /**
  * Body of the permit side panel. The verdict and suggested step are always shown; everything else sits in folding
  * sections (rank and evidence open, the rest closed), and long lists show their first lines with "Show N more".
  */
-export function ImpactDetail({ permitId, assessment, triage, settings, layers }: Props) {
+export function ImpactDetail({ permitId, assessment, triage, settings, layers, around, spotlight, onSpotlight }: Props) {
   const pct = (n: number | null | undefined) => (n == null ? null : <CountUp value={n} />);
   const evidence = assessment
     ? [
@@ -193,38 +197,78 @@ export function ImpactDetail({ permitId, assessment, triage, settings, layers }:
             />
             <TierCell label="Sensitivity" tier={assessment.sensitivity} />
           </div>
-          <p className="rounded-xl bg-fog-100 px-3 py-2.5 text-body font-medium text-fog-800">{assessment.action}</p>
+          <div className="rounded-xl bg-fog-100 px-3 py-2.5">
+            {around ? <p className="text-body font-medium text-fog-900">{around.summary}</p> : null}
+            <p className={`${around ? 'mt-1 text-small text-fog-600' : 'text-body font-medium text-fog-800'}`}>{assessment.action}</p>
+          </div>
         </div>
       )}
 
-      {triage ? (
+      {assessment ? (
         <div className="rise" style={step(1)}>
-          <RankSection triage={triage} layers={layers} />
+          <Section
+            id="around"
+            title={`Around this permit · ${settings.radiusKm} km`}
+            summary={around?.rows.slice(0, 2).map((r) => `${r.value} ${r.label.split(' · ')[0]}`).join(' · ')}
+            defaultOpen
+          >
+            {around && around.rows.length ? (
+              <ul className="space-y-0.5">
+                {around.rows.map((r) => {
+                  const on = spotlight?.key === r.key;
+                  const can = r.layer != null && onSpotlight != null;
+                  return (
+                    <li key={r.key}>
+                      <button
+                        type="button"
+                        disabled={!can}
+                        onClick={() => onSpotlight?.(on ? null : r)}
+                        aria-pressed={on}
+                        title={can ? (on ? 'Showing only this on the map: tap to show everything' : 'Show only this on the map') : undefined}
+                        className={`flex w-full items-baseline gap-2 rounded-lg px-1.5 py-1 text-left transition-colors ${
+                          on ? 'bg-fog-100 ring-1 ring-fog-300' : can ? 'hover:bg-fog-100/70' : 'cursor-default'
+                        }`}
+                      >
+                        <span aria-hidden className="h-2.5 w-2.5 shrink-0 translate-y-[-1px] rounded-full" style={{ background: r.color }} />
+                        <span className="w-14 shrink-0 text-right font-display text-heading font-medium tabular-nums text-fog-900">{r.value}</span>
+                        <span className="min-w-0 text-small text-fog-700">{r.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-small text-fog-600">Nothing on record within {settings.radiusKm} km.</p>
+            )}
+            {spotlight ? (
+              <button type="button" onClick={() => onSpotlight?.(null)} className="mt-2 text-small font-semibold text-brand-700 hover:text-brand-900">
+                Show everything on the map
+              </button>
+            ) : around?.rows.some((r) => r.layer) ? (
+              <p className="mt-2 text-caption text-fog-500">Tap a line to see only that on the map.</p>
+            ) : null}
+            <details className="group mt-2">
+              <summary className="cursor-pointer list-none text-caption font-semibold text-fog-500 hover:text-fog-700">
+                <span className="group-open:hidden">Details ▾</span>
+                <span className="hidden group-open:inline">Details ▴</span>
+              </summary>
+              <ul className="mt-2 space-y-2 text-small text-fog-700">
+                {evidence.map((e) => (
+                  <li key={e.text} className="flex gap-2" title={e.title}>
+                    <Dot color={e.color} />
+                    {e.text}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-caption text-fog-400">Hover a line for where the data comes from.</p>
+            </details>
+          </Section>
         </div>
       ) : null}
 
-      {assessment ? (
+      {triage ? (
         <div className="rise" style={step(2)}>
-          <Section
-            id="evidence"
-            title={`Evidence within ${settings.radiusKm} km`}
-            badge={evidence.length}
-            summary={evidence[0]?.text}
-            defaultOpen
-          >
-            <SeeMore
-              items={evidence}
-              limit={4}
-              className="space-y-2 text-small text-fog-700"
-              render={(e) => (
-                <li key={e.text} className="flex gap-2" title={e.title}>
-                  <Dot color={e.color} />
-                  {e.text}
-                </li>
-              )}
-            />
-            <p className="mt-2.5 text-caption text-fog-400">Hover a line for where the data comes from. Dots on the map match these colours.</p>
-          </Section>
+          <RankSection triage={triage} layers={layers} />
         </div>
       ) : null}
 

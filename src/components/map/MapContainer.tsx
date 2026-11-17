@@ -293,6 +293,31 @@ export function MapView({
         </button>
       </div>
 
+      {!isOverview && focusedFeature && analysis.around?.rows.some((r) => r.layer) ? (
+        // What the coloured dots and shapes are, in the same words and colours as "Around this permit". Tap = spotlight.
+        <div className="absolute bottom-6 left-2 z-[450] max-w-[60%] rounded-lg border border-fog-200 bg-white/95 p-1 shadow-card backdrop-blur-sm">
+          {analysis.around.rows
+            .filter((r) => r.layer)
+            .map((r) => {
+              const on = analysis.spotlight?.key === r.key;
+              const faded = analysis.spotlight != null && !on;
+              return (
+                <button
+                  key={r.key}
+                  type="button"
+                  onClick={() => analysis.setSpotlight(on ? null : r)}
+                  aria-pressed={on}
+                  className={`flex w-full items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-caption transition-opacity hover:bg-fog-100 ${faded ? 'opacity-40' : ''}`}
+                >
+                  <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: r.color }} />
+                  <span className="font-semibold tabular-nums text-fog-900">{r.value}</span>
+                  <span className="truncate text-fog-600">{r.label.split(' · ')[0]}</span>
+                </button>
+              );
+            })}
+        </div>
+      ) : null}
+
       {isOverview && activeCluster && (
         <ClusterPermitPanel
           cluster={activeCluster}

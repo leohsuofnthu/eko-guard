@@ -61,7 +61,15 @@ interface Props {
 
 /** Radius ring, context layers and nearby-activity dots for the selected permit. The details live in the side panel. */
 export function FocusImpactLayer({ analysis, settings }: Props) {
-  const { lon, lat, assessment, layers } = analysis;
+  const { lon, lat, assessment, spotlight } = analysis;
+  // A tapped "Around this permit" line shows only that evidence; otherwise the layer toggles decide.
+  const layers = useMemo(
+    () =>
+      spotlight
+        ? (Object.fromEntries(Object.keys(analysis.layers).map((k) => [k, k === spotlight.layer])) as typeof analysis.layers)
+        : analysis.layers,
+    [spotlight, analysis.layers],
+  );
   const focusId = analysis.focus?.properties.id ?? '';
   const contextData = analysis.context.status === 'ready' ? analysis.context.data : null;
 
@@ -85,12 +93,14 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
   // Heaviest items per source, so hundreds of notices cannot hide mining, peat or species.
   const dots = useMemo(() => {
     const perSource = new Map<string, number>();
+    const only = spotlight?.sources ? new Set<string>(spotlight.sources) : null;
     return (assessment?.impact.inRange ?? []).filter((r) => {
+      if (only && !only.has(r.item.source)) return false;
       const n = perSource.get(r.item.source) ?? 0;
       perSource.set(r.item.source, n + 1);
       return n < MAX_DOTS_PER_SOURCE;
     });
-  }, [assessment]);
+  }, [assessment, spotlight]);
 
   // Built once per permit: fresh pathOptions on every render made react-leaflet restyle every dot on each click.
   const dotMarkers = useMemo(

@@ -56,6 +56,12 @@ green network, trails, buildings. (Roads were removed: they add no points.)
 
 ## The permit panel
 
-Always visible: permit title, deadline, radius and look-back, the two tier cards and the suggested next step.
-Below that, in folding sections: **Look-first rank** (open, top 3 reasons), **Evidence** (open, first 4 lines),
-**Why the Board approved it** (closed, loads on open), **What this screen cannot see** (closed).
+Always visible: permit title, deadline, radius and look-back, the Pressure/Sensitivity row, and a grey box with one
+plain sentence about what surrounds the permit (`aroundSummary`) and the suggested next step.
+Below that, in folding sections: **Around this permit** (open): short rows, number first, in map colours
+(`aroundRows` in `services/aroundPermit.ts`); tapping a row shows only that evidence on the map, and the full sentences
+sit under Details. Then **Look-first rank** (open, top 3 reasons, colour dots that toggle layers), **Why the Board
+approved it** (closed, loads on open), **What this screen cannot see** (closed).
+
+The map legend (bottom left, permit view) is the same rows, so the panel and the map always use the same words and
+colours.

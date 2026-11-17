@@ -108,3 +108,27 @@ describe('nestingSeasonFor', () => {
     expect(nestingSeasonFor({}).applies).toBeNull();
   });
 });
+
+describe('aroundRows and aroundSummary', () => {
+  const item = (source: string, areaHa = 1) =>
+    ({ item: { source, label: '', lon: 0, lat: 0, box: [0, 0, 0, 0], areaHa, year: 2024 }, km: 1, points: 1, dx: 0, dy: 0 }) as never;
+  it('puts the evidence in a fixed order, number first, and words a summary from it', async () => {
+    const { aroundRows, aroundSummary, noticeShare } = await import('./aroundPermit');
+    const inRange = [...Array(10)].map(() => item('permit', 100)).concat([item('clearcut'), item('species')]);
+    const rows = aroundRows({
+      inRange,
+      radiusKm: 3,
+      context: { nesting: { redShare: 1, yellowShare: 0, protectedShare: 0, staleShare: 0 }, oldStands: { conifer100: 0.05, conifer150: 0, capped: false } } as never,
+      insideZones: ['peatland: Lemmätsi madalsoo'],
+      missingNestingCondition: true,
+    });
+    expect(rows.map((r) => r.key)).toEqual(['permit', 'clearcut', 'inside', 'nesting', 'species']);
+    expect(rows[0].value).toBe('10');
+    expect(rows[0].label).toContain('35%');
+    expect(rows[3].label).toContain('no nesting condition');
+    const share = noticeShare(inRange, 3);
+    expect(aroundSummary(rows, 'high', share)).toBe(
+      'Busy area: about a third of the forest around it is under felling notices. The permit lies inside Lemmätsi madalsoo, in red nesting stands.',
+    );
+  });
+});

@@ -6,6 +6,7 @@ import { DEFAULT_OVERLAYS, layersForRank, type OverlayKey, type OverlayToggles }
 import { designationConcentration } from '../services/designationConcentration';
 import { assessImpact, computeAccumulatedImpact } from '../services/accumulatedImpact';
 import { useContextLayers, useContextReading, useDecisionText } from '../services/contextLayers';
+import { aroundRows, aroundSummary, noticeShare, type AroundRow } from '../services/aroundPermit';
 import { usePressureNearby } from '../services/pressureLayers';
 import { fetchProtectedZonesAround, withHabitatOverlap } from '../services/spatialEngine';
 import { computeTriage, insideZoneLabels, isMissingNestingCondition, v6Inputs } from '../services/triageRank';
@@ -110,7 +111,25 @@ export function useFocusAnalysis(
     setLayers(layersForRank(triage.parts));
   }, [triage, focusId]);
 
-  return { focus, lon, lat, pressure, context, layers, setLayer, assessment, triage };
+  // "Around this permit": short rows in map colours and one plain sentence; shared by the panel and the map legend.
+  const aroundCard = useMemo(() => {
+    if (!focus || !assessment || !contextReading) return null;
+    const rows = aroundRows({
+      inRange: assessment.impact.inRange,
+      radiusKm: settings.radiusKm,
+      context: contextReading,
+      insideZones: insideZoneLabels(focus, allZones?.features),
+      missingNestingCondition: isMissingNestingCondition(focus, contextReading),
+    });
+    return { rows, summary: aroundSummary(rows, assessment.pressure, noticeShare(assessment.impact.inRange, settings.radiusKm)) };
+  }, [focus, assessment, contextReading, allZones, settings.radiusKm]);
+
+  // A tapped row: the map then shows only that evidence. Cleared when another permit opens.
+  const [spotlight, setSpotlightState] = useState<{ id: string; row: AroundRow } | null>(null);
+  const setSpotlight = useCallback((row: AroundRow | null) => setSpotlightState(row && focusId ? { id: focusId, row } : null), [focusId]);
+  const activeSpotlight = spotlight?.id === focusId ? spotlight.row : null;
+
+  return { focus, lon, lat, pressure, context, layers, setLayer, assessment, triage, around: aroundCard, spotlight: activeSpotlight, setSpotlight };
 }
 
 export type FocusAnalysis = ReturnType<typeof useFocusAnalysis>;
