@@ -50,7 +50,7 @@ export const LABELS_ATTRIBUTION = 'Labels © Esri';
 
 /** Layers drawn over the imagery for the selected permit. */
 export type OverlayKey =
-  | 'dots' | 'nesting' | 'roads' | 'water' | 'oldstands' | 'seashore' | 'greennetwork' | 'trails' | 'homes';
+  | 'dots' | 'nesting' | 'water' | 'oldstands' | 'greennetwork' | 'trails' | 'homes';
 
 /** The Layers menu is grouped, so the kinds of layer do not read as one long list. */
 export type OverlayGroup = 'nearby' | 'context';
@@ -84,10 +84,8 @@ export const OVERLAYS: {
       { color: '#facc15', text: 'Yellow: some expected; a nesting check is needed first' },
     ],
   },
-  { key: 'roads', group: 'context', label: 'Roads and tracks', color: '#cbd5e1', hint: 'Land Board ETAK roads. New forest roads are not in public data' },
-  { key: 'water', group: 'context', label: 'Shore and water zones', color: '#38bdf8', hint: 'Shore restriction and water protection zones' },
+  { key: 'water', group: 'context', label: 'Water and shore', color: '#38bdf8', hint: 'Lake and river shore zones, and the sea-shore building ban and restriction zones (Keskkonnaamet)' },
   { key: 'oldstands', group: 'context', label: 'Old pine and spruce (100+ yr)', color: '#b45309', hint: 'Metsaregister stands of pine or spruce aged 100 years or more, within 2 km. A January 2025 snapshot: stands cut since then are not shown' },
-  { key: 'seashore', group: 'context', label: 'Sea-shore zones', color: '#0284c7', hint: 'Sea-shore building ban, restriction and water-protection zones (Keskkonnaamet). Drawn when they reach into the radius' },
   { key: 'greennetwork', group: 'context', label: 'Green network (general plans)', color: '#a3e635', hint: 'Green network areas and corridors from municipal general plans. Not every plan is in the public data, and county-plan networks are not public, so a blank map does not mean no green network' },
   { key: 'trails', group: 'context', label: 'Trails and recreation', color: '#c026d3', hint: 'RMK recreation sites, RMK hiking trails, health trails, and recreation areas in general plans' },
   { key: 'homes', group: 'context', label: 'Buildings counted for the rank', color: '#f59e0b', hint: 'Buildings in the Land Board register inside the 1 km square around the permit that the rank counts (10 or more add points). Today\'s register, so a house built after the notice also shows' },
@@ -96,12 +94,10 @@ export const OVERLAYS: {
 export type OverlayToggles = Record<OverlayKey, boolean>;
 export const DEFAULT_OVERLAYS: OverlayToggles = {
   dots: true,
-  // Context layers start off: they sit on top of the imagery.
+  // Context layers start off; opening a permit turns on the ones behind its rank (see layersForRank).
   nesting: false,
-  roads: false,
   water: false,
   oldstands: false,
-  seashore: false,
   greennetwork: false,
   trails: false,
   homes: false,
@@ -124,4 +120,26 @@ export function saveBasemap(id: BasemapId): void {
   } catch {
     /* the choice just will not be remembered */
   }
+}
+
+/** Which map layer shows the evidence behind a rank reason (triageRank part key). Reasons not listed have no layer of
+ * their own; the protected-area outlines behind "Inside designated areas" are always drawn in detail view. */
+export const REASON_LAYER: Partial<Record<string, OverlayKey>> = {
+  pressure: 'dots',
+  nesting: 'nesting',
+  oldstands: 'oldstands',
+  seashore: 'water',
+  homes: 'homes',
+  recreation: 'trails',
+  greennetwork: 'greennetwork',
+};
+
+/** The layers to show for a permit: nearby activity, plus every layer behind a reason that adds points. */
+export function layersForRank(parts: { key: string; points: number }[]): OverlayToggles {
+  const on: OverlayToggles = { ...DEFAULT_OVERLAYS, dots: true };
+  for (const p of parts) {
+    const layer = REASON_LAYER[p.key];
+    if (layer && p.points > 0) on[layer] = true;
+  }
+  return on;
 }

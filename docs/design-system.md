@@ -49,6 +49,10 @@ same notices as the list. The area report opens from "Browse by protected area" 
 At most two controls over the map: switch view (Show notices / Overview) and reset. No zoom buttons on phones (pinch).
 Loading is a small pill at the top, never a modal. Selecting a permit flies one map to it (overview included) and marks
 it with a pulsing yellow ring; going back flies out to the overview. The selected permit is never hidden by a filter.
+Opening a permit turns on the layers behind its rank reasons (`REASON_LAYER`, `layersForRank` in
+`config/basemaps.ts`), once per permit. In the rank card a reason with a layer has that layer's colour dot; tapping it
+shows or hides the layer. The Layers menu is an override: nearby activity, nesting, water and shore, old pine and spruce,
+green network, trails, buildings. (Roads were removed: they add no points.)
 
 ## The permit panel
 

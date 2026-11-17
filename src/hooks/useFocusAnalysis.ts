@@ -1,8 +1,8 @@
 import { centroid } from '@turf/turf';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { fetchRadiusFor, type ImpactSettings } from '../config/accumulatedImpact';
-import { DEFAULT_OVERLAYS, type OverlayKey, type OverlayToggles } from '../config/basemaps';
+import { DEFAULT_OVERLAYS, layersForRank, type OverlayKey, type OverlayToggles } from '../config/basemaps';
 import { designationConcentration } from '../services/designationConcentration';
 import { assessImpact, computeAccumulatedImpact } from '../services/accumulatedImpact';
 import { useContextLayers, useContextReading, useDecisionText } from '../services/contextLayers';
@@ -100,6 +100,15 @@ export function useFocusAnalysis(
       ],
     });
   }, [focus, assessment, designations, contextReading, allZones, around]);
+
+  // Show the evidence without a trip to the Layers menu: when a permit's rank is first known, turn on the layers behind
+  // its reasons. Once per permit, so the user's own toggles stay while it is open.
+  const autoFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!triage || !focusId || autoFor.current === focusId) return;
+    autoFor.current = focusId;
+    setLayers(layersForRank(triage.parts));
+  }, [triage, focusId]);
 
   return { focus, lon, lat, pressure, context, layers, setLayer, assessment, triage };
 }

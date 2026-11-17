@@ -95,6 +95,7 @@ export function PermitPanel({ analysis, settings, onSettingsChange, onBack }: Pr
           assessment={assessment}
           triage={triage}
           settings={settings}
+          layers={{ on: analysis.layers, set: analysis.setLayer }}
         />
       </div>
       </div>

@@ -80,3 +80,20 @@ describe('triage rank', () => {
     expect(extraPoints(undefined, undefined)).toBe(0);
   });
 });
+
+describe('layersForRank', () => {
+  it('turns on nearby activity and the layer behind each reason that adds points', async () => {
+    const { layersForRank } = await import('../config/basemaps');
+    const on = layersForRank([
+      { key: 'nesting', points: 3 },
+      { key: 'oldstands', points: 0 },
+      { key: 'seashore', points: 1.5 },
+      { key: 'sensitivity', points: 6 },
+    ]);
+    expect(on.dots).toBe(true);
+    expect(on.nesting).toBe(true);
+    expect(on.water).toBe(true);
+    expect(on.oldstands).toBe(false);
+    expect(on.trails).toBe(false);
+  });
+});

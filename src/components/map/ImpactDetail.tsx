@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { CONTEXT_FACT_META, PRESSURE_SOURCES, type ImpactSettings, type Tier } from '../../config/accumulatedImpact';
+import { OVERLAYS, REASON_LAYER, type OverlayKey, type OverlayToggles } from '../../config/basemaps';
 import type { Assessment } from '../../services/accumulatedImpact';
 import type { Triage } from '../../services/triageRank';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
@@ -78,7 +79,15 @@ function DecisionReason({ permitId }: { permitId: string }) {
 const Dot = ({ color }: { color: string }) => <span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color }} />;
 
 /** The look-first rank and what it is made of: the same rank the MCP's rank_notices list uses. */
-function RankSection({ triage }: { triage: Triage }) {
+const LAYER_COLOR: Record<string, string> = Object.fromEntries(OVERLAYS.map((o) => [o.key, o.color]));
+
+/** The map layers shown for the panel, so each rank reason can switch its own layer. */
+export interface MapLayers {
+  on: OverlayToggles;
+  set: (key: OverlayKey, on: boolean) => void;
+}
+
+function RankSection({ triage, layers }: { triage: Triage; layers?: MapLayers }) {
   const top = triage.parts.slice(0, 2).map((p) => p.label).join(' · ');
   return (
     <Section
@@ -99,9 +108,29 @@ function RankSection({ triage }: { triage: Triage }) {
           render={(p) => (
             <li key={p.key} className="flex gap-2">
               <span className="w-9 shrink-0 text-right font-semibold tabular-nums text-fog-900">+{p.points.toFixed(1)}</span>
-              <span>
+              <span className="min-w-0 flex-1">
                 <span className="font-semibold text-fog-800">{p.label}.</span> {p.why}
               </span>
+              {(() => {
+                // A reason with a layer of its own: its colour dot, and a tap shows or hides it on the map.
+                const key = REASON_LAYER[p.key];
+                if (!key || !layers) return null;
+                const on = layers.on[key];
+                return (
+                  <button
+                    type="button"
+                    onClick={() => layers.set(key, !on)}
+                    aria-pressed={on}
+                    title={on ? 'Shown on the map: tap to hide' : 'Tap to show on the map'}
+                    className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full hover:bg-fog-100"
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full border-2"
+                      style={{ borderColor: LAYER_COLOR[key], background: on ? LAYER_COLOR[key] : 'transparent' }}
+                    />
+                  </button>
+                );
+              })()}
             </li>
           )}
         />
@@ -112,6 +141,9 @@ function RankSection({ triage }: { triage: Triage }) {
         <p className="mt-2.5 rounded-lg bg-[#fdf3e0] px-2.5 py-1.5 text-caption text-[#80540a]">
           Not measured (could not be read): {triage.notMeasured.join(', ')}. The rank may be too low.
         </p>
+      ) : null}
+      {layers && triage.parts.some((p) => REASON_LAYER[p.key]) ? (
+        <p className="mt-2 text-caption text-fog-500">Filled dots are drawn on the map in that colour. Tap a dot to show or hide it.</p>
       ) : null}
       <InfoToggle label="What the rank is, and is not">
         A way to order a work list. It is not a measure of risk and not a finding that a permit is unlawful. Point values
@@ -128,13 +160,14 @@ interface Props {
   assessment: Assessment | null;
   triage?: Triage | null;
   settings: ImpactSettings;
+  layers?: MapLayers;
 }
 
 /**
  * Body of the permit side panel. The verdict and suggested step are always shown; everything else sits in folding
  * sections (rank and evidence open, the rest closed), and long lists show their first lines with "Show N more".
  */
-export function ImpactDetail({ permitId, assessment, triage, settings }: Props) {
+export function ImpactDetail({ permitId, assessment, triage, settings, layers }: Props) {
   const pct = (n: number | null | undefined) => (n == null ? null : <CountUp value={n} />);
   const evidence = assessment
     ? [
@@ -166,7 +199,7 @@ export function ImpactDetail({ permitId, assessment, triage, settings }: Props) 
 
       {triage ? (
         <div className="rise" style={step(1)}>
-          <RankSection triage={triage} />
+          <RankSection triage={triage} layers={layers} />
         </div>
       ) : null}
 
