@@ -101,20 +101,20 @@ function AreaCard({
           <span className="flex items-start gap-1.5">
             <ChevronRight className={`mt-0.5 h-3.5 w-3.5 shrink-0 text-fog-400 transition-transform duration-300 ${open ? 'rotate-90' : ''}`} />
             <span className="min-w-0 flex-1">
-              <span className="block font-display text-[14px] font-medium leading-tight text-fog-900">{a.name}</span>
-              <span className="mt-0.5 block text-[11px] text-fog-500">
+              <span className="block font-display text-body font-medium leading-tight text-fog-900">{a.name}</span>
+              <span className="mt-0.5 block text-caption text-fog-500">
                 {a.kind} · {a.ha.toLocaleString()} ha{a.county ? ` · ${a.county.replace(' maakond', '')}` : ''}
               </span>
             </span>
             {fresh > 0 ? (
-              <span className="shrink-0 rounded-full bg-ember px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-white" title="Notices approved since you last opened this area">
+              <span className="shrink-0 rounded-full bg-ember px-1.5 py-0.5 text-caption font-semibold tabular-nums text-white" title="Notices approved since you last opened this area">
                 {fresh} new
               </span>
             ) : null}
           </span>
           <span className="mt-2 flex items-end gap-3 pl-5">
             <span className="min-w-0 flex-1">
-              <span className="flex items-baseline justify-between text-[11px] text-fog-600">
+              <span className="flex items-baseline justify-between text-caption text-fog-600">
                 <span>
                   <span className="font-semibold tabular-nums text-fog-900">{pct}%</span> under notices since {firstYear}
                 </span>
@@ -122,7 +122,7 @@ function AreaCard({
               <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-fog-100">
                 <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.max(2, pct)}%` }} />
               </span>
-              <span className="mt-1.5 flex flex-wrap items-center gap-1 text-[10.5px] text-fog-600">
+              <span className="mt-1.5 flex flex-wrap items-center gap-1 text-caption text-fog-600">
                 <span className="tabular-nums">{a.ha12m} ha in 12 months</span>
                 {trend ? <span className={`rounded-full px-1.5 py-0.5 font-medium ${trend.tone}`}>{trend.label}</span> : null}
                 {a.n90 > 0 ? <span className="rounded-full bg-fog-100 px-1.5 py-0.5 font-medium tabular-nums text-fog-700">{a.n90} in 90 days</span> : null}
@@ -154,7 +154,7 @@ function AreaCard({
                     <button
                       type="button"
                       onClick={() => onFocus(n.id)}
-                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] transition-colors ${
+                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-caption transition-colors ${
                         n.id === focusedId ? 'bg-brand-50 text-brand-800' : 'text-fog-700 hover:bg-fog-100'
                       }`}
                     >
@@ -163,7 +163,7 @@ function AreaCard({
                       </span>
                       <span
                         title="Days left to challenge. An estimate: 30 days from approval, check the real date in the decision."
-                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums ${
+                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-caption font-semibold tabular-nums ${
                           d <= 0 ? 'bg-fog-100 text-fog-500' : d <= 7 ? 'bg-[#fdece8] text-[#9c2d17]' : 'bg-[#fdf3e0] text-[#80540a]'
                         }`}
                       >
@@ -175,14 +175,14 @@ function AreaCard({
               })}
             </ul>
           ) : (
-            <p className="px-1 text-[11px] text-fog-500">No notice approved here in the last 60 days.</p>
+            <p className="px-1 text-caption text-fog-500">No notice approved here in the last 60 days.</p>
           )}
-          {a.also?.length ? <p className="mt-1.5 px-1 text-[10.5px] leading-snug text-fog-500">Same outline: {a.also.join('; ')}.</p> : null}
+          {a.also?.length ? <p className="mt-1.5 px-1 text-caption leading-snug text-fog-500">Same outline: {a.also.join('; ')}.</p> : null}
           <a
             href={areaFeedPath(a.id)}
             target="_blank"
             rel="noreferrer"
-            className="mt-1.5 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-[11px] font-medium text-brand-700 hover:bg-brand-50"
+            className="mt-1.5 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-caption font-medium text-brand-700 hover:bg-brand-50"
             title="An Atom feed of new notices in this area. Add it to a feed reader, or to a feed-to-email service to get them by email."
           >
             <Rss className="h-3 w-3" />
@@ -263,7 +263,7 @@ export function AreasList({ report, focusedPermitId, onFocus }: AreasListProps) 
           }}
           placeholder="Find an area by name"
           aria-label="Find an area by name"
-          className="w-full rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-[12px] text-fog-800 placeholder:text-fog-400 focus:border-brand-500 focus:outline-none"
+          className="w-full rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-small text-fog-800 placeholder:text-fog-400 focus:border-brand-500 focus:outline-none"
         />
         <div className="flex gap-1.5">
           <select
@@ -273,7 +273,7 @@ export function AreasList({ report, focusedPermitId, onFocus }: AreasListProps) 
               setLayerId(e.target.value || null);
               setLimit(PAGE);
             }}
-            className="min-w-0 flex-1 rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-[12px] text-fog-800 focus:border-brand-500 focus:outline-none"
+            className="min-w-0 flex-1 rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-small text-fog-800 focus:border-brand-500 focus:outline-none"
           >
             <option value="">All kinds</option>
             {kinds.map(([id, kind]) => (
@@ -286,7 +286,7 @@ export function AreasList({ report, focusedPermitId, onFocus }: AreasListProps) 
             aria-label="Order"
             value={sort}
             onChange={(e) => setSort(e.target.value as AreaSort)}
-            className="min-w-0 flex-1 rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-[12px] text-fog-800 focus:border-brand-500 focus:outline-none"
+            className="min-w-0 flex-1 rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-small text-fog-800 focus:border-brand-500 focus:outline-none"
           >
             <option value="active">Busiest now</option>
             <option value="share">Most covered</option>
@@ -298,28 +298,28 @@ export function AreasList({ report, focusedPermitId, onFocus }: AreasListProps) 
       <div className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-3">
         {mine.length ? (
           <>
-            <p className="px-1 text-[11px] font-semibold text-fog-700">Watching</p>
+            <p className="px-1 text-caption font-semibold text-fog-700">Watching</p>
             {mine.map(card)}
-            <p className="px-1 pt-1 text-[11px] font-semibold text-fog-700">All areas</p>
+            <p className="px-1 pt-1 text-caption font-semibold text-fog-700">All areas</p>
           </>
         ) : (
-          <p className="rounded-lg bg-brand-50 px-2.5 py-2 text-[11px] leading-snug text-brand-800">
+          <p className="rounded-lg bg-brand-50 px-2.5 py-2 text-caption leading-snug text-brand-800">
             Star an area to watch it: when you come back, its new notices are marked. Open an area to follow it by feed.
           </p>
         )}
 
-        {shown.length === 0 ? <p className="px-2 py-8 text-center text-xs text-fog-500">No area matches.</p> : rest.slice(0, limit).map(card)}
+        {shown.length === 0 ? <p className="px-2 py-8 text-center text-small text-fog-500">No area matches.</p> : rest.slice(0, limit).map(card)}
         {rest.length > limit ? (
           <button
             type="button"
             onClick={() => setLimit((l) => l + PAGE)}
-            className="w-full rounded-lg border border-fog-300 bg-white/70 py-1.5 text-[11.5px] font-medium text-fog-700 transition-colors hover:bg-fog-100"
+            className="w-full rounded-lg border border-fog-300 bg-white/70 py-1.5 text-small font-medium text-fog-700 transition-colors hover:bg-fog-100"
           >
             Show {Math.min(PAGE, rest.length - limit)} more areas
           </button>
         ) : null}
 
-        <p className="px-1 pb-1 pt-2 text-[10.5px] leading-snug text-fog-500">
+        <p className="px-1 pb-1 pt-2 text-caption leading-snug text-fog-500">
           Updated {updated}. {report.areas.length} of {report.measured} designated areas of 10 ha or more have notices since {report.firstYear}. A notice counts when
           its centre lies inside the area and counts whole, so the shares are upper-end figures. A notice shows intent, not proof of felling.
         </p>

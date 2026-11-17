@@ -1,5 +1,5 @@
-import { area, booleanIntersects, intersect } from '@turf/turf';
-import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geojson';
+import { area, bboxClip, booleanIntersects, intersect } from '@turf/turf';
+import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon, Position } from 'geojson';
 
 import {
   DATE_WINDOWS,
@@ -458,8 +458,24 @@ export async function fetchPermitDecisionReason(
   }
 }
 
-/** Ensure demo permits have approvedAtMs for date filtering. */
-function featureBBox(feature: Feature): [number, number, number, number] | null {
+type BBox = [number, number, number, number];
+/**
+ * Bounding boxes are cached per geometry: the overlap check compares every permit with every zone, and recomputing a
+ * zone's box (thousands of vertices) for each pair cost about 7 of the 8 seconds a time-window switch used to freeze for.
+ */
+const bboxCache = new WeakMap<object, BBox | null>();
+
+function featureBBox(feature: Feature): BBox | null {
+  const g = feature.geometry;
+  if (!g) return null;
+  const hit = bboxCache.get(g);
+  if (hit !== undefined) return hit;
+  const box = computeBBox(feature);
+  bboxCache.set(g, box);
+  return box;
+}
+
+function computeBBox(feature: Feature): BBox | null {
   const g = feature.geometry;
   if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) return null;
   let minX = Infinity;
@@ -489,12 +505,44 @@ function bboxesOverlap(
   return !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
 }
 
+/**
+ * The part of a zone that lies inside the permit's bounding box (slightly padded). Zones can have tens of thousands of
+ * vertices; testing a permit against the whole outline cost about 10 s for one region, against the clipped piece a few
+ * ms. Null when nothing of the zone is in the box. Results are cached per permit and zone.
+ */
+const clipCache = new WeakMap<object, WeakMap<object, Feature | null>>();
+function zonePartNear(permit: Feature, zone: Feature): Feature | null {
+  const pg = permit.geometry;
+  const zg = zone.geometry;
+  if (!pg || !zg) return zone;
+  let byZone = clipCache.get(pg);
+  if (!byZone) clipCache.set(pg, (byZone = new WeakMap()));
+  const hit = byZone.get(zg);
+  if (hit !== undefined) return hit;
+  const box = featureBBox(permit);
+  let part: Feature | null = zone;
+  if (box) {
+    const pad = 1e-6;
+    try {
+      const clipped = bboxClip(zone as Feature<Polygon | MultiPolygon>, [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad]);
+      const g = clipped.geometry as Polygon | MultiPolygon;
+      const rings: Position[][] = g.type === 'Polygon' ? g.coordinates : g.coordinates.flat();
+      part = rings.some((r) => r.length >= 4) ? clipped : null;
+    } catch {
+      part = zone;
+    }
+  }
+  byZone.set(zg, part);
+  return part;
+}
+
 function computeOverlapPercent(
   permit: Feature,
-  protectedZone: Feature,
+  fullZone: Feature,
 ): number {
   try {
-    if (!booleanIntersects(permit, protectedZone)) return 0;
+    const protectedZone = zonePartNear(permit, fullZone);
+    if (!protectedZone || !booleanIntersects(permit, protectedZone)) return 0;
 
     const intersection = intersect({
       type: 'FeatureCollection',
@@ -534,7 +582,8 @@ function findBestConflict(
       if (habBox && !bboxesOverlap(permitBox, habBox)) continue;
     }
     try {
-      if (!booleanIntersects(permit, habitat)) continue;
+      const part = zonePartNear(permit, habitat);
+      if (!part || !booleanIntersects(permit, part)) continue;
     } catch {
       continue;
     }

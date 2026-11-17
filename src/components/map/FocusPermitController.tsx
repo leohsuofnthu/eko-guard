@@ -40,10 +40,11 @@ export function FocusPermitController({
       ]);
     }
 
+    // One smooth flight from wherever the map is (the overview included) to the permit and its circle.
     map.flyToBounds(bounds, {
-      padding: [48, 48],
+      padding: [32, 32],
       maxZoom: 17,
-      duration: 0.5,
+      duration: 0.9,
     });
   }, [permitId, focusToken, permits, radiusKm, map]);
 

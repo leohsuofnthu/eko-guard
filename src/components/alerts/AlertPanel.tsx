@@ -60,18 +60,18 @@ export function AlertPanel({
       <NordicForest className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-2/5 w-full lg:block" />
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         <div className="border-b border-fog-200/80 bg-gradient-to-b from-brand-50/70 to-white px-4 py-3.5">
-          <h3 className="flex items-center gap-2 font-display text-[21px] font-medium leading-tight tracking-tight">
+          <h3 className="flex items-center gap-2 font-display text-title font-medium leading-tight">
             <Shield className="h-4 w-4 text-brand-600" />
             <span className="text-fog-900">What to check</span>
-            {!loading && queue > 0 ? (
-              <span className="rounded-full bg-fog-100 px-2 py-0.5 font-sans text-[11px] font-semibold tabular-nums text-fog-600">{queue}</span>
+            {!loading && queue > 0 && !showFirst && !showAreas ? (
+              <span className="rounded-full bg-fog-100 px-2 py-0.5 font-sans text-caption font-semibold tabular-nums text-fog-600">{queue}</span>
             ) : null}
           </h3>
-          <p className="mt-0.5 text-[11.5px] text-fog-500">
+          <p className="mt-0.5 text-small text-fog-500">
             {showFirst
-              ? 'Open to challenge, ranked. Pick one to see why and what surrounds it.'
+              ? 'All of Estonia, open to challenge, best first. The map filters do not change this list.'
               : showAreas
-              ? 'Designated areas: how much is under notices, and what is new. Star one to watch it.'
+              ? 'Designated areas across Estonia: how much is under notices, and what is new.'
               : loading
               ? 'Permits on protected habitat, soonest deadline first.'
               : queue === 0
@@ -89,7 +89,7 @@ export function AlertPanel({
                 role="tab"
                 aria-selected={active === id}
                 onClick={() => setTab(id)}
-                className={`border-b-2 px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
+                className={`border-b-2 px-2.5 py-1.5 text-small font-medium transition-colors ${
                   active === id ? 'border-brand-700 text-brand-800' : 'border-transparent text-fog-500 hover:text-fog-800'
                 }`}
               >
@@ -108,10 +108,10 @@ export function AlertPanel({
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-fog-500">
               <Loader2 className="h-6 w-6 animate-spin text-brand-600" />
-              <p className="text-xs">Running audit…</p>
+              <p className="text-small">Running audit…</p>
             </div>
           ) : groups.length === 0 ? (
-            <p className="px-2 py-8 text-center text-xs text-fog-500">No alerts in view</p>
+            <p className="px-2 py-8 text-center text-small text-fog-500">No alerts in view</p>
           ) : (
             groups.map((g) => (
               <details key={g.bucket} open={OPEN_BY_DEFAULT.includes(g.bucket)} className="group mb-3">
@@ -119,10 +119,10 @@ export function AlertPanel({
                   <ChevronRight className="h-3.5 w-3.5 shrink-0 text-fog-400 transition-transform duration-300 group-open:rotate-90" />
                   <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[g.bucket]}`} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[12.5px] font-semibold text-fog-800">{g.title}</span>
-                    <span className="block truncate text-[10.5px] text-fog-500">{g.hint}</span>
+                    <span className="block text-body font-semibold text-fog-800">{g.title}</span>
+                    <span className="block truncate text-caption text-fog-500">{g.hint}</span>
                   </span>
-                  <span className="rounded-full bg-fog-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-fog-600">{g.alerts.length}</span>
+                  <span className="rounded-full bg-fog-100 px-2 py-0.5 text-caption font-semibold tabular-nums text-fog-600">{g.alerts.length}</span>
                 </summary>
                 <div className="mt-1.5 space-y-2">
                   {g.alerts.map((alert) => (

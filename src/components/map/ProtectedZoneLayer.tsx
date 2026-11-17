@@ -1,6 +1,7 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { GeoJSON } from 'react-leaflet';
-import type { Layer, PathOptions } from 'leaflet';
+import type L from 'leaflet';
+import type { Layer, Path, PathOptions } from 'leaflet';
 
 import { HABITAT_LAYER_BY_ID } from '../../config/habitatLayers';
 import type { HabitatLayerId, ProtectedZoneCollection } from '../../types';
@@ -28,39 +29,67 @@ function styleForLayer(
 }
 
 interface ProtectedZoneLayerProps {
+  /** Every loaded zone; the shapes are made once per load. */
   data: ProtectedZoneCollection;
+  /** Zone types switched on; the others are taken off the map without rebuilding anything. */
+  activeLayers: readonly HabitatLayerId[];
   /** Fade habitats so a focused permit reads clearly */
   dimmed?: boolean;
 }
 
-export function ProtectedZoneLayer({
-  data,
-  dimmed = false,
-}: ProtectedZoneLayerProps) {
-  const dataKey = useMemo(
-    () =>
-      data.features.length === 0
-        ? 'habitats-empty'
-        : data.features.map((f) => `${String(f.id ?? f.properties.name)}:${f.properties.layerId}`).join('|'),
-    [data],
-  );
-  // Stable between renders: react-leaflet restyles every feature whenever `style` is a new function.
+let loadCounter = 0;
+
+/** Protected-area outlines. Toggling a type or selecting a permit adds, removes or restyles shapes in place. */
+export function ProtectedZoneLayer({ data, activeLayers, dimmed = false }: ProtectedZoneLayerProps) {
+  const groupRef = useRef<L.GeoJSON | null>(null);
+  const layers = useRef<{ layer: Path; layerId: HabitatLayerId }[]>([]);
+  const dimRef = useRef(dimmed);
+  dimRef.current = dimmed;
+
+  const dataKey = useMemo(() => {
+    loadCounter += 1;
+    return `habitats-${loadCounter}`;
+  }, [data]);
+
+  useEffect(() => {
+    layers.current = [];
+  }, [dataKey]);
+
+  // Stable for one load: react-leaflet restyles every feature whenever `style` is a new function.
   const style = useCallback(
-    (feature?: { properties?: { layerId?: string } }) => styleForLayer(feature?.properties?.layerId as HabitatLayerId | undefined, dimmed),
-    [dimmed],
+    (feature?: { properties?: { layerId?: string } }) =>
+      styleForLayer(feature?.properties?.layerId as HabitatLayerId | undefined, dimRef.current),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dataKey],
   );
+
+  useEffect(() => {
+    const group = groupRef.current;
+    if (!group) return;
+    const on = new Set(activeLayers);
+    for (const { layer, layerId } of layers.current) {
+      if (!on.has(layerId)) {
+        if (group.hasLayer(layer)) group.removeLayer(layer);
+        continue;
+      }
+      if (!group.hasLayer(layer)) group.addLayer(layer);
+      layer.setStyle(styleForLayer(layerId, dimmed));
+    }
+  }, [activeLayers, dimmed, dataKey]);
 
   return (
     <GeoJSON
-      key={`${dataKey}|dim:${dimmed ? 1 : 0}`}
+      key={dataKey}
+      ref={groupRef}
       data={data}
       style={style as never}
       onEachFeature={(feature, layer: Layer) => {
+        layers.current.push({ layer: layer as Path, layerId: feature.properties.layerId as HabitatLayerId });
         layer.bindTooltip(
-          `<div class="font-sans text-sm">
+          `<div class="font-sans text-body">
             <strong class="text-emerald-700">${feature.properties.name}</strong><br>
-            <span class="text-xs text-gray-500">${feature.properties.category}</span><br>
-            <span class="text-xs text-gray-500">${feature.properties.source}</span>
+            <span class="text-small text-gray-500">${feature.properties.category}</span><br>
+            <span class="text-small text-gray-500">${feature.properties.source}</span>
           </div>`,
           { sticky: true, className: 'rounded border-0 bg-white p-2 shadow-lg' },
         );

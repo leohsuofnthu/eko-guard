@@ -45,6 +45,7 @@ a verdict. For engineers, the full diagrams are in [`docs/architecture.md`](docs
 | [Help page](public/help/index.html) | Users: using the map, what the rank means, asking Claude, a glossary |
 | [`docs/architecture.md`](docs/architecture.md) | How the parts fit together: C4 diagrams, the main flow, the nightly flow, design choices |
 | [`docs/scoring.md`](docs/scoring.md) | The look-first rank and its calibration, sensitivity, concentration, pressure, baselines |
+| [`docs/design-system.md`](docs/design-system.md) | Type scale, colours and the shared UI building blocks |
 | [`docs/data-sources.md`](docs/data-sources.md) | Every outside source and its terms |
 | [`docs/operations.md`](docs/operations.md) | Running the live system: what runs where, health checks, failures, secrets, cost, setting up from scratch, turning it off |
 | [`mcp/README.md`](mcp/README.md) | The MCP server: connecting, tools, settings, deploying |

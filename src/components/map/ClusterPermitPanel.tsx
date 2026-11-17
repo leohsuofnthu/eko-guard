@@ -28,13 +28,13 @@ export function ClusterPermitPanel({
     <div className="absolute right-3 top-10 z-[500] flex max-h-[min(60vh,420px)] w-[min(100%-1.5rem,280px)] flex-col overflow-hidden rounded-lg border border-fog-200 bg-white shadow-xl">
       <div className="flex items-start justify-between gap-2 border-b border-fog-100 bg-fog-50 px-3 py-2">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-fog-500">
+          <p className="eyebrow text-fog-500">
             Pressure zone
           </p>
-          <p className="text-xs font-bold text-fog-900">
+          <p className="text-small font-bold text-fog-900">
             {cluster.count} permit{cluster.count === 1 ? '' : 's'}
           </p>
-          <p className="text-[11px] text-fog-600">
+          <p className="text-caption text-fog-600">
             Avg {cluster.avgHarm} · max {cluster.maxHarm}
             {cluster.conflictCount > 0
               ? ` · ${cluster.conflictCount} conflict`
@@ -63,10 +63,10 @@ export function ClusterPermitPanel({
                 className="mb-1 w-full rounded-md border border-fog-100 px-2.5 py-2 text-left transition-colors hover:border-brand-300 hover:bg-brand-50"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-fog-900">{p.id}</span>
+                  <span className="text-small font-bold text-fog-900">{p.id}</span>
                   {risk && (
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-full px-2 py-0.5 text-caption font-bold ${
                         risk.score >= 70
                           ? 'bg-red-100 text-red-800'
                           : risk.score >= 45
@@ -78,12 +78,12 @@ export function ClusterPermitPanel({
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-[11px] text-fog-600">
+                <p className="mt-0.5 text-caption text-fog-600">
                   {p.type}
                   {p.area ? ` · ${p.area}` : ''}
                   {p.status === 'conflict' ? ' · conflict' : ''}
                 </p>
-                <p className="mt-1 text-[10px] font-semibold text-brand-700">
+                <p className="mt-1 text-caption font-semibold text-brand-700">
                   Open detail map →
                 </p>
               </button>

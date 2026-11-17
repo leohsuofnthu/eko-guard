@@ -1,11 +1,12 @@
-import { ChevronRight, Loader2 } from 'lucide-react';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { CONTEXT_FACT_META, PRESSURE_SOURCES, type ImpactSettings, type Tier } from '../../config/accumulatedImpact';
 import type { Assessment } from '../../services/accumulatedImpact';
 import type { Triage } from '../../services/triageRank';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
 import { CountUp } from '../ui/CountUp';
+import { InfoToggle, SeeMore, Section } from '../ui/Section';
 
 const TIER_STYLE: Record<Tier | 'none', string> = {
   high: 'bg-[#fdece8] text-[#9c2d17] border-[#f4c7bb]',
@@ -38,108 +39,80 @@ const PRESSURE_LABEL: Record<Tier, string> = {
 
 const step = (i: number) => ({ '--i': i }) as CSSProperties;
 
-function Chip({
-  label,
-  tier,
-  text,
-  style,
-  note,
-}: {
-  label: string;
-  tier: Tier | 'none';
-  text?: string;
-  style?: string;
-  note?: ReactNode;
-}) {
+function Chip({ label, tier, text, style, note }: { label: string; tier: Tier | 'none'; text?: string; style?: string; note?: ReactNode }) {
   return (
     <div className={`flex-1 rounded-xl border px-3 py-2.5 ${style ?? TIER_STYLE[tier]}`}>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] opacity-70">{label}</p>
-      <p className="mt-0.5 font-display text-[22px] font-medium leading-tight tracking-tight">{text ?? TIER_LABEL[tier]}</p>
-      {note ? <p className="mt-1.5 text-[10.5px] leading-snug opacity-80">{note}</p> : null}
+      <p className="eyebrow opacity-70">{label}</p>
+      <p className="mt-0.5 font-display text-title font-medium">{text ?? TIER_LABEL[tier]}</p>
+      {note ? <p className="mt-1 text-caption opacity-80">{note}</p> : null}
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="border-t border-fog-200/70 px-4 py-3.5">
-      <h4 className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fog-500">{title}</h4>
-      {children}
-    </section>
-  );
-}
-
-/** A collapsed section that still reads as clickable: arrow, bold title, and what is inside. */
-function Disclosure({ title, hint, onOpen, children }: { title: string; hint: string; onOpen?: () => void; children: ReactNode }) {
-  return (
-    <details
-      className="group border-t border-fog-200/70"
-      onToggle={(e) => {
-        if ((e.currentTarget as HTMLDetailsElement).open) onOpen?.();
-      }}
-    >
-      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3.5 transition-colors hover:bg-fog-100/70">
-        <ChevronRight className="h-4 w-4 shrink-0 text-fog-400 transition-transform duration-300 group-open:rotate-90" />
-        <span className="min-w-0">
-          <span className="block text-[12.5px] font-semibold text-fog-800">{title}</span>
-          <span className="block text-[10.5px] text-fog-500">{hint}</span>
-        </span>
-      </summary>
-      <div className="px-4 pb-4 pl-[42px]">{children}</div>
-    </details>
-  );
-}
-
 function DecisionReason({ permitId }: { permitId: string }) {
-  const [state, setState] = useState<'idle' | 'loading' | { text: string | null }>('idle');
+  const [state, setState] = useState<'loading' | { text: string | null }>('loading');
+  const started = useRef(false);
   return (
-    <Disclosure
+    <Section
+      id="decision"
       title="Why the Board approved it"
-      hint="The reason published with this notice"
+      summary="The reason published with this notice"
       onOpen={() => {
-        if (state === 'idle') {
-          setState('loading');
-          void fetchPermitDecisionReason(permitId).then((text) => setState({ text: text ?? null }));
-        }
+        if (started.current) return;
+        started.current = true;
+        void fetchPermitDecisionReason(permitId).then((text) => setState({ text: text ?? null }));
       }}
     >
-      <p className="max-h-48 overflow-y-auto whitespace-pre-wrap text-[11.5px] leading-relaxed text-fog-600">
-        {state === 'idle' || state === 'loading' ? 'Loading…' : (state.text ?? 'No reason published for this notice.')}
+      <p className="max-h-48 overflow-y-auto whitespace-pre-wrap text-small text-fog-600">
+        {state === 'loading' ? 'Loading…' : (state.text ?? 'No reason published for this notice.')}
       </p>
-    </Disclosure>
+    </Section>
   );
 }
+
+const Dot = ({ color }: { color: string }) => <span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color }} />;
 
 /** The look-first rank and what it is made of: the same rank the MCP's rank_notices list uses. */
-function TriageCard({ triage }: { triage: Triage }) {
+function RankSection({ triage }: { triage: Triage }) {
+  const top = triage.parts.slice(0, 2).map((p) => p.label).join(' · ');
   return (
-    <Section title="Look-first rank">
+    <Section
+      id="rank"
+      title="Look-first rank"
+      summary={`${triage.rank.toFixed(1)} points${top ? ` · ${top}` : ''}`}
+      defaultOpen
+    >
       <div className="flex items-baseline gap-2">
-        <span className="font-display text-[26px] font-medium leading-none tracking-tight text-fog-900">{triage.rank.toFixed(1)}</span>
-        <span className="text-[11px] text-fog-500">points. Higher means look at it sooner.</span>
+        <span className="font-display text-display font-medium text-fog-900">{triage.rank.toFixed(1)}</span>
+        <span className="text-caption text-fog-500">points. Higher means look at it sooner.</span>
       </div>
       {triage.parts.length ? (
-        <ul className="mt-2.5 space-y-1.5 text-[11.5px] leading-snug text-fog-700">
-          {triage.parts.map((p) => (
+        <SeeMore
+          items={triage.parts}
+          limit={3}
+          className="mt-2.5 space-y-1.5 text-small text-fog-700"
+          render={(p) => (
             <li key={p.key} className="flex gap-2">
-              <span className="w-9 shrink-0 text-right font-medium tabular-nums text-fog-900">+{p.points.toFixed(1)}</span>
+              <span className="w-9 shrink-0 text-right font-semibold tabular-nums text-fog-900">+{p.points.toFixed(1)}</span>
               <span>
-                <span className="font-medium text-fog-800">{p.label}.</span> {p.why}
+                <span className="font-semibold text-fog-800">{p.label}.</span> {p.why}
               </span>
             </li>
-          ))}
-        </ul>
+          )}
+        />
       ) : (
-        <p className="mt-2 text-[11.5px] text-fog-600">Nothing here adds points.</p>
+        <p className="mt-2 text-small text-fog-600">Nothing here adds points.</p>
       )}
       {triage.notMeasured.length ? (
-        <p className="mt-2 rounded-lg bg-[#fdf3e0] px-2.5 py-1.5 text-[11px] leading-snug text-[#80540a]">
+        <p className="mt-2.5 rounded-lg bg-[#fdf3e0] px-2.5 py-1.5 text-caption text-[#80540a]">
           Not measured (could not be read): {triage.notMeasured.join(', ')}. The rank may be too low.
         </p>
       ) : null}
-      <p className="mt-2.5 text-[10.5px] leading-snug text-fog-400">
-        A way to order a work list. It is not a measure of risk and not a finding that a permit is unlawful. Point values are first guesses. Worked out live from what is loaded on this screen, so the stored list in the MCP can differ slightly.
-      </p>
+      <InfoToggle label="What the rank is, and is not">
+        A way to order a work list. It is not a measure of risk and not a finding that a permit is unlawful. Point values
+        are first guesses. Worked out live from what is loaded on this screen, so the stored list in the MCP can differ
+        slightly.
+      </InfoToggle>
     </Section>
   );
 }
@@ -152,13 +125,22 @@ interface Props {
   settings: ImpactSettings;
 }
 
-/** Body of the permit side panel: verdict first, then the rank, evidence, and the fine print. */
+/**
+ * Body of the permit side panel. The verdict and suggested step are always shown; everything else sits in folding
+ * sections (rank and evidence open, the rest closed), and long lists show their first lines with "Show N more".
+ */
 export function ImpactDetail({ permitId, assessment, triage, settings }: Props) {
   const pct = (n: number | null | undefined) => (n == null ? null : <CountUp value={n} />);
+  const evidence = assessment
+    ? [
+        ...assessment.sensitivityReasons.map((text) => ({ text, color: 'var(--color-fog-800)', title: undefined as string | undefined })),
+        ...assessment.facts.map((f) => ({ text: f.text, color: COLOR[f.source], title: provenanceFor(f.source) })),
+      ]
+    : [];
   return (
     <div className="text-fog-800">
       {!assessment ? (
-        <div className="flex items-center gap-2 px-4 py-5 text-xs text-fog-500">
+        <div className="flex items-center gap-2 px-4 py-5 text-small text-fog-500">
           <Loader2 className="h-4 w-4 animate-spin text-brand-600" />
           Checking what else is nearby…
         </div>
@@ -170,60 +152,59 @@ export function ImpactDetail({ permitId, assessment, triage, settings }: Props) 
               tier={assessment.pressure}
               text={PRESSURE_LABEL[assessment.pressure]}
               style={assessment.pressure === 'low' ? TIER_STYLE.none : undefined}
-              note={
-                assessment.pressurePercentile == null ? undefined : (
-                  <>Busier than {pct(assessment.pressurePercentile)}% of sampled felling notices, from records only</>
-                )
-              }
+              note={assessment.pressurePercentile == null ? undefined : <>Busier than {pct(assessment.pressurePercentile)}% of sampled notices</>}
             />
             <Chip label="Sensitivity" tier={assessment.sensitivity} />
           </div>
-          <p className="rounded-xl bg-fog-100 px-3 py-2.5 text-[12.5px] font-medium leading-snug text-fog-800">{assessment.action}</p>
+          <p className="rounded-xl bg-fog-100 px-3 py-2.5 text-body font-medium text-fog-800">{assessment.action}</p>
         </div>
       )}
 
       {triage ? (
         <div className="rise" style={step(1)}>
-          <TriageCard triage={triage} />
+          <RankSection triage={triage} />
         </div>
       ) : null}
 
       {assessment ? (
         <div className="rise" style={step(2)}>
-          <Section title={`Evidence within ${settings.radiusKm} km`}>
-            <ul className="space-y-2 text-[11.5px] leading-snug text-fog-700">
-              {assessment.sensitivityReasons.map((r) => (
-                <li key={r} className="flex gap-2">
-                  <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-fog-800" />
-                  {r}
+          <Section
+            id="evidence"
+            title={`Evidence within ${settings.radiusKm} km`}
+            badge={evidence.length}
+            summary={evidence[0]?.text}
+            defaultOpen
+          >
+            <SeeMore
+              items={evidence}
+              limit={4}
+              className="space-y-2 text-small text-fog-700"
+              render={(e) => (
+                <li key={e.text} className="flex gap-2" title={e.title}>
+                  <Dot color={e.color} />
+                  {e.text}
                 </li>
-              ))}
-              {assessment.facts.map((f) => (
-                <li key={f.text} className="flex gap-2" title={provenanceFor(f.source)}>
-                  <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: COLOR[f.source] }} />
-                  {f.text}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2.5 text-[10.5px] text-fog-400">Hover a line for where the data comes from. Dots on the map match these colours.</p>
+              )}
+            />
+            <p className="mt-2.5 text-caption text-fog-400">Hover a line for where the data comes from. Dots on the map match these colours.</p>
           </Section>
         </div>
       ) : null}
 
       <div className="rise" style={step(3)}>
-        <DecisionReason permitId={permitId} />
+        <DecisionReason key={permitId} permitId={permitId} />
         {assessment ? (
-          <Disclosure title="What this screen cannot see" hint={`${assessment.gaps.length} blind spots`}>
-            <ul className="list-disc space-y-1 pl-4 text-[11.5px] leading-snug text-fog-600">
+          <Section id="gaps" title="What this screen cannot see" summary={`${assessment.gaps.length} blind spots in the public data`}>
+            <ul className="list-disc space-y-1 pl-4 text-small text-fog-600">
               {assessment.gaps.map((g) => (
                 <li key={g}>{g}</li>
               ))}
             </ul>
-          </Disclosure>
+          </Section>
         ) : null}
       </div>
 
-      <p className="border-t border-fog-200/70 px-4 py-4 text-[10.5px] leading-snug text-fog-400">
+      <p className="border-t border-fog-200/70 px-4 py-4 text-caption text-fog-400">
         Screening aid, not a legal finding. Tiers use uncalibrated rules (see README).
       </p>
     </div>

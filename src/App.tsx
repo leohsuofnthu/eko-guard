@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 import { AlertPanel } from './components/alerts/AlertPanel';
 import { PermitPanel } from './components/alerts/PermitPanel';
@@ -104,14 +104,18 @@ export default function App() {
     [rankFeed],
   );
 
+  // The checkboxes show the new choice at once; the map and lists follow the deferred copy a moment later.
+  const deferredLayers = useDeferredValue(activeLayers);
+  const deferredWorkCodes = useDeferredValue(selectedWorkCodes);
+
   const habitatFiltered = useMemo(() => {
     if (!protectedZones || !permits) return null;
-    return applyHabitatLayerFilter(protectedZones, permits, activeLayers);
-  }, [protectedZones, permits, activeLayers]);
+    return applyHabitatLayerFilter(protectedZones, permits, deferredLayers);
+  }, [protectedZones, permits, deferredLayers]);
 
   const selectedWorkCodeSet = useMemo(
-    () => new Set(selectedWorkCodes),
-    [selectedWorkCodes],
+    () => new Set(deferredWorkCodes),
+    [deferredWorkCodes],
   );
 
   const filtered = useMemo(() => {
@@ -141,14 +145,23 @@ export default function App() {
 
   const region = REGION_PRESETS[query.regionId];
 
-  // One analysis for the selected permit, shared by the map (ring, overlay, dots) and the side panel.
+  // One analysis for the selected permit, shared by the map (ring, overlay, dots) and the side panel. Looked up before the
+  // filters, so unticking its felling type or a habitat type never closes it or changes its verdict.
   const focusedFeature = useMemo(() => {
     if (!focusPermitId) return null;
     return (
-      filtered?.permits.features.find((f) => f.properties.id === focusPermitId) ??
+      permits?.features.find((f) => f.properties.id === focusPermitId) ??
       (linkedPermit?.properties.id === focusPermitId ? linkedPermit : null)
     );
-  }, [filtered, focusPermitId, linkedPermit]);
+  }, [permits, focusPermitId, linkedPermit]);
+
+  // Every loaded notice plus the linked one: the map builds its shapes from this once and the filters only hide some.
+  const basePermits = useMemo(() => {
+    if (!linkedPermit) return permits;
+    if (!permits) return { type: 'FeatureCollection' as const, features: [linkedPermit] };
+    if (permits.features.some((f) => f.properties.id === linkedPermit.properties.id)) return permits;
+    return { ...permits, features: [...permits.features, linkedPermit] };
+  }, [permits, linkedPermit]);
 
   // The map's notices, plus the linked one when it lies outside the loaded area or time window.
   const mapPermits = useMemo(() => {
@@ -157,8 +170,15 @@ export default function App() {
     if (filtered.permits.features.some((f) => f.properties.id === linkedPermit.properties.id)) return filtered.permits;
     return { ...filtered.permits, features: [...filtered.permits.features, linkedPermit] };
   }, [filtered, linkedPermit]);
-  const analysis = useFocusAnalysis(focusedFeature, impactSettings, filtered?.protectedZones, activeLayers);
+  // The verdict always uses every habitat type: the left-hand checkboxes shape the overview, not one permit's assessment.
+  const analysis = useFocusAnalysis(focusedFeature, impactSettings, protectedZones, HABITAT_LAYER_IDS);
   const showPermitPanel = mapMode === 'detail' && focusedFeature != null;
+
+  // Back from a permit: close it and, for the national view, fly the map back out to the overview.
+  const backToList = () => {
+    setFocusPermitId(null);
+    if (query.regionId === 'estonia') setMapMode('overview');
+  };
 
   const enterDetailOnPermit = (permitId: string) => {
     setActiveCluster(null);
@@ -169,7 +189,7 @@ export default function App() {
 
   // A notice from the ranked list can lie outside what the map loaded (the cap, another window): fetch it, as a link does.
   const handleFocusAlert = (permitId: string) => {
-    if (filtered?.permits.features.some((f) => f.properties.id === permitId)) {
+    if (permits?.features.some((f) => f.properties.id === permitId)) {
       enterDetailOnPermit(permitId);
       return;
     }
@@ -186,6 +206,7 @@ export default function App() {
   const handleToggleWorkCode = (code: WorkCodeFilterId) => {
     setSelectedWorkCodes((prev) => {
       if (prev.includes(code)) {
+        if (prev.length === 1) return prev; // at least one type stays on: an empty choice used to show everything
         return prev.filter((c) => c !== code);
       }
       return [...prev, code];
@@ -263,10 +284,12 @@ export default function App() {
       onWatchChange={setWatch}
       lastSyncedAt={lastSyncedAt}
       onRefresh={refresh}
+      focusPermitId={showPermitPanel ? focusPermitId : null}
+      onBack={backToList}
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
         {linkError ? (
-          <div role="alert" className="absolute left-1/2 top-3 z-[1200] -translate-x-1/2 rounded-lg bg-white px-4 py-2 text-sm text-red-700 shadow">
+          <div role="alert" className="absolute left-1/2 top-3 z-[1200] -translate-x-1/2 rounded-lg bg-white px-4 py-2 text-body text-red-700 shadow">
             {linkError}
           </div>
         ) : null}
@@ -276,7 +299,7 @@ export default function App() {
             <button
               type="button"
               onClick={refresh}
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-body font-semibold text-white"
             >
               Retry
             </button>
@@ -287,6 +310,9 @@ export default function App() {
             onModeChange={setMapMode}
             protectedZones={filtered?.protectedZones}
             permits={mapPermits}
+            basePermits={basePermits}
+            baseZones={protectedZones}
+            activeLayers={deferredLayers}
             clusters={clusters}
             pins={rankPins}
             riskById={riskIndex?.byId ?? EMPTY_RISK}
@@ -302,7 +328,6 @@ export default function App() {
             mapCenter={region.center}
             mapZoom={region.zoom}
             regionKey={query.regionId}
-            regionLabel={`${region.label} — ${region.hint}`}
             loading={loading}
             enriching={enriching}
             progress={progress}
@@ -314,7 +339,7 @@ export default function App() {
             analysis={analysis}
             settings={impactSettings}
             onSettingsChange={setImpactSettings}
-            onBack={() => setFocusPermitId(null)}
+            onBack={backToList}
           />
         ) : (
           <AlertPanel

@@ -42,6 +42,39 @@
   --shadow-float: 0 2px 6px rgb(10 51 41 / 0.1), 0 20px 44px -18px rgb(10 51 41 / 0.4);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /*
+   * Type scale: seven roles, nothing in between. Use the role, not a pixel size (text-body, not text-[13px]).
+   *   display  26  big numbers (the rank)          title    20  panel titles, tier values
+   *   heading  15  control values, card headings   body     13  main reading text, buttons
+   *   small    12  lists, inputs, secondary text   caption  11  meta lines, notes, help text
+   *   label  10.5  section labels, always with the `eyebrow` utility (uppercase, tracked)
+   */
+  --text-display: 1.625rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.015em;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.01em;
+  --text-heading: 0.9375rem;
+  --text-heading--line-height: 1.3;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1.45;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1.45;
+  --text-label: 0.65625rem;
+  --text-label--line-height: 1.3;
+}
+
+/* Section label: small caps-style heading above a group ("LOOK-FIRST RANK"). Add a colour class beside it. */
+@utility eyebrow {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 html {
@@ -219,7 +252,7 @@ body {
   border-radius: 8px;
   padding: 6px 9px;
   color: var(--color-fog-800);
-  font-size: 11px;
+  font-size: var(--text-caption);
   font-weight: 500;
 }
 
@@ -251,7 +284,7 @@ body {
   backdrop-filter: blur(6px);
   border-radius: 8px 0 0 0;
   color: var(--color-fog-600);
-  font-size: 10px;
+  font-size: var(--text-label);
 }
 
 .leaflet-popup-content-wrapper {
@@ -261,4 +294,44 @@ body {
 
 .leaflet-popup-content {
   margin: 12px 14px;
+}
+
+/* Phones: pinch to zoom, so no zoom buttons; the map credit stays on one short line. */
+@media (max-width: 1023px) {
+  .leaflet-control-zoom {
+    display: none;
+  }
+  .leaflet-control-attribution {
+    max-width: 70vw;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* The selected permit: a yellow ring that pulses outwards three times, then stays as a soft halo. */
+.focus-pulse {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 3px solid #facc15;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 0 18px rgb(250 204 21 / 0.7);
+  animation: focus-pulse 1.4s var(--ease-out-expo) 3;
+}
+
+@keyframes focus-pulse {
+  from {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-pulse {
+    animation: none;
+  }
 }

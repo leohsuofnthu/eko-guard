@@ -37,13 +37,13 @@ export function AlertCard({ alert, selected = false, onFocus }: AlertCardProps) 
       ) : (
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-sage" />
       )}
-      <span className="line-clamp-2 min-w-0 flex-1 text-[12.5px] font-semibold leading-tight text-fog-800">
+      <span className="line-clamp-2 min-w-0 flex-1 text-body font-semibold leading-tight text-fog-800">
         {isCritical ? `Near ${place}` : 'No habitat overlap'}
       </span>
       {isCritical && alert.daysLeftToDispute != null ? (
         <span
           title="Days left to challenge this approval"
-          className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums ${
+          className={`shrink-0 rounded-full px-1.5 py-0.5 text-caption font-semibold tabular-nums ${
             alert.daysLeftToDispute <= 0
               ? 'bg-fog-100 text-fog-500'
               : alert.daysLeftToDispute <= 7
@@ -55,7 +55,7 @@ export function AlertCard({ alert, selected = false, onFocus }: AlertCardProps) 
         </span>
       ) : null}
       {alert.area ? (
-        <span className="shrink-0 rounded-full bg-fog-100 px-1.5 py-0.5 text-[10.5px] font-medium tabular-nums text-fog-600">{alert.area}</span>
+        <span className="shrink-0 rounded-full bg-fog-100 px-1.5 py-0.5 text-caption font-medium tabular-nums text-fog-600">{alert.area}</span>
       ) : null}
     </button>
   );

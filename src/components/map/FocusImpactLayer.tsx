@@ -2,7 +2,7 @@ import { bbox as turfBbox } from '@turf/turf';
 import type { FeatureCollection, Geometry } from 'geojson';
 import L, { type PathOptions } from 'leaflet';
 import { useMemo } from 'react';
-import { Circle, CircleMarker, GeoJSON, Pane, Rectangle, Tooltip } from 'react-leaflet';
+import { Circle, CircleMarker, GeoJSON, Marker, Pane, Rectangle, Tooltip } from 'react-leaflet';
 
 import { PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
@@ -10,6 +10,8 @@ import { distanceToBoxKm } from '../../services/accumulatedImpact';
 import { BUILDINGS_HALF_KM, type ContextFeature } from '../../services/contextLayers';
 
 const MAX_DOTS_PER_SOURCE = 120;
+/** A pulsing ring on the selected permit, so it can be found at any zoom among thousands of outlines. */
+const FOCUS_PIN = L.divIcon({ className: '', iconSize: [44, 44], iconAnchor: [22, 22], html: '<div class="focus-pulse"></div>' });
 const DOT_STYLE: Record<string, PathOptions> = Object.fromEntries(
   PRESSURE_SOURCES.map((s) => [s.id, { color: '#fff', weight: 1, fillColor: s.color, fillOpacity: 0.85 }]),
 );
@@ -169,6 +171,7 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
         interactive={false}
       />
       {layers.dots ? dotMarkers : null}
+      <Marker position={[lat, lon]} icon={FOCUS_PIN} interactive={false} keyboard={false} zIndexOffset={1000} />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { HABITAT_LAYER_BY_ID } from '../config/habitatLayers';
 import type { AuditQuery } from '../config/regions';
@@ -64,6 +64,9 @@ export function useSpatialAudit(
   const [tick, setTick] = useState(0);
 
   const refresh = useCallback(() => setTick((t) => t + 1), []);
+  // The tick the last load ran for: a new tick means Refresh or a poll asked for fresh data; the same tick means only
+  // the area or window changed, and a fresh cached result is then enough.
+  const loadedTick = useRef(-1);
 
   useEffect(() => {
     if (!enabled) return;
@@ -71,6 +74,8 @@ export function useSpatialAudit(
     let cancelled = false;
 
     async function load() {
+      const isRefresh = loadedTick.current !== -1 && loadedTick.current !== tick;
+      loadedTick.current = tick;
       try {
         setError(null);
 
@@ -86,6 +91,7 @@ export function useSpatialAudit(
           setLoading(false);
           setEnriching(false);
           setProgress(null);
+          if (!isRefresh) return; // fresh enough: only Refresh or a poll checks again
         } else {
           setLoading(true);
           setPermitCoverage(null); // the note about the previous window must not stay up while the new one loads

@@ -1,5 +1,6 @@
-import { ArrowLeft, CircleHelp, Loader2, LocateFixed } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import type L from 'leaflet';
+import { ArrowLeft, Loader2, LocateFixed } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   MapContainer as LeafletMap,
   TileLayer,
@@ -11,7 +12,7 @@ import type { ImpactSettings } from '../../config/accumulatedImpact';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import type { HeatCluster } from '../../services/heatClusters';
 import type { RankGroup } from '../../services/rankFeed';
-import type { PermitCollection, ProtectedZoneCollection } from '../../types';
+import type { HabitatLayerId, PermitCollection, ProtectedZoneCollection } from '../../types';
 import { nestingSeasonFor } from '../../services/accumulatedImpact';
 import {
   REGION_PRESETS,
@@ -55,6 +56,16 @@ function MapResizeWatcher() {
   return null;
 }
 
+/** One map for overview and detail (so moving between them is a flight, not a reload): keep its limits in step. */
+function BoundsController({ maxBounds, minZoom }: { maxBounds: L.LatLngBoundsExpression | undefined; minZoom: number | undefined }) {
+  const map = useMap();
+  useEffect(() => {
+    if (minZoom != null) map.setMinZoom(minZoom);
+    map.setMaxBounds(maxBounds ?? (null as unknown as L.LatLngBoundsExpression));
+  }, [map, maxBounds, minZoom]);
+  return null;
+}
+
 /** Fly back to the monitor-area frame when Reset view is clicked. */
 function RegionFrameController({
   center,
@@ -86,6 +97,10 @@ interface MapViewProps {
   activeCluster: HeatCluster | null;
   onSelectCluster: (cluster: HeatCluster | null) => void;
   onSelectPermitFromCluster: (permitId: string) => void;
+  /** Every loaded notice (and every loaded zone), before the filters: the map shapes are built from these once. */
+  basePermits?: PermitCollection | null;
+  baseZones?: ProtectedZoneCollection | null;
+  activeLayers: readonly HabitatLayerId[];
   focusPermitId: string | null;
   focusToken: number;
   onSelectPermit: (permitId: string) => void;
@@ -95,7 +110,6 @@ interface MapViewProps {
   mapCenter: [number, number];
   mapZoom: number;
   regionKey: string;
-  regionLabel: string;
   loading?: boolean;
   enriching?: boolean;
   progress?: { percent: number; label: string } | null;
@@ -112,6 +126,9 @@ export function MapView({
   activeCluster,
   onSelectCluster,
   onSelectPermitFromCluster,
+  basePermits,
+  baseZones,
+  activeLayers,
   focusPermitId,
   focusToken,
   onSelectPermit,
@@ -121,7 +138,6 @@ export function MapView({
   mapCenter,
   mapZoom,
   regionKey,
-  regionLabel,
   loading = false,
   enriching: _enriching = false,
   progress = null,
@@ -134,16 +150,17 @@ export function MapView({
   const selectedRegion = REGION_PRESETS[regionKey as RegionId] ?? estonia;
   /** Overview = national heat; detail = selected monitor area */
   const frameRegion = isOverview ? estonia : selectedRegion;
-  const maxBounds = regionMaxBounds(frameRegion);
+  const maxBounds = useMemo(() => regionMaxBounds(frameRegion), [frameRegion]);
   const minZoom = regionMinZoom(frameRegion);
-  const zoneData = protectedZones ?? EMPTY_ZONES;
+  const zoneData = baseZones ?? protectedZones ?? EMPTY_ZONES;
   const permitData = permits ?? EMPTY_PERMITS;
+  const basePermitData = basePermits ?? permitData;
   const hasHeat = clusters.length > 0;
   const frameCenter = isOverview ? estonia.center : mapCenter;
   const frameZoom = isOverview ? estonia.zoom : mapZoom;
 
   const focusedFeature = focusPermitId
-    ? (permitData.features.find((f) => f.properties.id === focusPermitId) ?? null)
+    ? (basePermitData.features.find((f) => f.properties.id === focusPermitId) ?? null)
     : null;
 
   const clusterPermits = activeCluster
@@ -155,7 +172,7 @@ export function MapView({
   return (
     <div className="relative min-h-0 flex-1 bg-fog-100">
       <LeafletMap
-        key={`${regionKey}-${mode}`}
+        key={regionKey}
         center={isOverview ? estonia.center : mapCenter}
         zoom={isOverview ? estonia.zoom : mapZoom}
         minZoom={minZoom}
@@ -165,8 +182,9 @@ export function MapView({
         className="h-full w-full"
         style={{ height: '100%', width: '100%' }}
       >
-        <ZoomControl position="topleft" />
+        <ZoomControl position="bottomright" />
         <MapResizeWatcher />
+        <BoundsController maxBounds={maxBounds} minZoom={minZoom} />
         <RegionFrameController
           center={frameCenter}
           zoom={frameZoom}
@@ -198,9 +216,10 @@ export function MapView({
           />
         ) : (
           <>
-            <ProtectedZoneLayer data={zoneData} dimmed={Boolean(focusPermitId)} />
+            <ProtectedZoneLayer data={zoneData} activeLayers={activeLayers} dimmed={Boolean(focusPermitId)} />
             <PermitsLayer
-              data={permitData}
+              base={basePermitData}
+              shown={permitData}
               focusPermitId={focusPermitId}
               focusToken={focusToken}
               onSelect={onSelectPermit}
@@ -211,7 +230,7 @@ export function MapView({
             <FocusPermitController
               permitId={focusPermitId}
               focusToken={focusToken}
-              permits={permitData}
+              permits={basePermitData}
               radiusKm={impactSettings.radiusKm}
             />
           </>
@@ -219,46 +238,33 @@ export function MapView({
       </LeafletMap>
 
       {(loading || progress) && (
-        <div className="absolute inset-0 z-[480] flex items-center justify-center bg-black/35 p-4 backdrop-blur-[1px]">
-          <div className="w-full max-w-sm rounded-2xl border border-fog-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center gap-3">
-              <Loader2 className="h-6 w-6 shrink-0 animate-spin text-brand-600" />
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-fog-900">
-                  {loading ? 'Loading spatial data' : 'Enriching map'}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-fog-600">
-                  {progress?.label ??
-                    (loading ? 'Fetching permits…' : 'Loading habitats & conflicts…')}
-                </p>
-              </div>
-            </div>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-fog-100">
-              <div
-                className="h-full rounded-full bg-brand-600 transition-[width] duration-300 ease-out"
-                style={{ width: `${Math.max(progress?.percent ?? (loading ? 12 : 55), 4)}%` }}
-              />
-            </div>
-            <p className="mt-2 text-right text-[11px] font-medium tabular-nums text-fog-500">
-              {Math.round(progress?.percent ?? (loading ? 12 : 55))}%
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-fog-500">
-              {regionLabel.includes('Estonia')
-                ? 'National load can take up to a minute — hang tight.'
-                : 'Fetching live WFS permits and habitats…'}
-            </p>
+        // A small pill, not a modal: the lists and the panel keep working while the map data arrives.
+        <div role="status" className="pointer-events-none absolute left-1/2 top-2 z-[460] w-56 -translate-x-1/2 rounded-full border border-fog-200 bg-white/95 px-3 py-1.5 shadow-card backdrop-blur-sm">
+          <div className="flex items-center gap-2 text-caption text-fog-700">
+            <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-600" />
+            <span className="truncate">{progress?.label ?? (loading ? 'Loading notices…' : 'Loading protected areas…')}</span>
+          </div>
+          <div className="mt-1 h-1 overflow-hidden rounded-full bg-fog-100">
+            <div
+              className="h-full rounded-full bg-brand-600 transition-[width] duration-300 ease-out"
+              style={{ width: `${Math.max(progress?.percent ?? (loading ? 12 : 55), 4)}%` }}
+            />
           </div>
         </div>
       )}
 
-      <div className="absolute left-12 top-2 z-[450] flex flex-wrap items-center gap-1.5">
+      {/* Two controls at most: switch view, and reset. Help lives in the sidebar footer; phones zoom by pinching. */}
+      <div className="absolute left-2 top-2 z-[450] flex items-center gap-1.5">
         {isOverview ? (
-          <div className="rounded-md border border-fog-200 bg-white/95 px-2 py-1 text-[11px] shadow-sm backdrop-blur-sm">
-            <span className="font-semibold text-fog-800">Overview</span>
-            <span className="text-fog-500">
-              {hasHeat ? ' · click a hot zone' : ' · no permits'}
-            </span>
-          </div>
+          hasHeat ? (
+            <button
+              type="button"
+              onClick={() => onModeChange('detail')}
+              className="rounded-md border border-brand-200 bg-white/95 px-2.5 py-1.5 text-small font-semibold text-brand-800 shadow-sm hover:bg-brand-50"
+            >
+              Show notices
+            </button>
+          ) : null
         ) : (
           <button
             type="button"
@@ -266,42 +272,25 @@ export function MapView({
               onSelectCluster(null);
               onModeChange('overview');
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-fog-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-fog-800 shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-1 rounded-md border border-fog-200 bg-white/95 px-2.5 py-1.5 text-small font-semibold text-fog-800 shadow-sm hover:bg-white"
           >
-            <ArrowLeft className="h-3 w-3" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             Overview
-          </button>
-        )}
-        {isOverview && hasHeat && (
-          <button
-            type="button"
-            onClick={() => onModeChange('detail')}
-            className="rounded-md border border-brand-200 bg-brand-50 px-2 py-1 text-[11px] font-semibold text-brand-800 shadow-sm hover:bg-brand-100"
-          >
-            Polygons
           </button>
         )}
         <button
           type="button"
           title={`Reset view to ${frameRegion.label}`}
+          aria-label="Reset view"
           onClick={() => {
             onClearFocus();
             onSelectCluster(null);
             setResetToken((t) => t + 1);
           }}
-          className="inline-flex items-center gap-1 rounded-md border border-fog-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-fog-800 shadow-sm hover:bg-white"
+          className="rounded-md border border-fog-200 bg-white/95 p-1.5 text-fog-700 shadow-sm hover:bg-white"
         >
-          <LocateFixed className="h-3 w-3" />
-          Reset view
+          <LocateFixed className="h-4 w-4" />
         </button>
-        <a
-          href="/help/"
-          title="How Cumulus works: using the map, what the rank means, asking Claude"
-          className="inline-flex items-center gap-1 rounded-md border border-brand-200 bg-white/95 px-2 py-1 text-[11px] font-semibold text-brand-800 shadow-sm hover:bg-brand-50"
-        >
-          <CircleHelp className="h-3 w-3" aria-hidden="true" />
-          How it works
-        </a>
       </div>
 
       {isOverview && activeCluster && (

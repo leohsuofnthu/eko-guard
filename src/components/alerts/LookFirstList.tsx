@@ -31,7 +31,7 @@ function DaysChip({ days }: { days: number | null }) {
   return (
     <span
       title="Days left to challenge. An estimate: 30 days from approval, check the real date in the decision."
-      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums ${tone}`}
+      className={`shrink-0 rounded-full px-1.5 py-0.5 text-caption font-semibold tabular-nums ${tone}`}
     >
       {label}
     </span>
@@ -44,7 +44,7 @@ function Toggle({ on, label, count, onClick }: { on: boolean; label: string; cou
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[11px] font-medium transition-colors ${
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-caption font-medium transition-colors ${
         on ? 'border-brand-700 bg-brand-700 text-white' : 'border-fog-300 bg-white/70 text-fog-700 hover:bg-fog-100'
       }`}
     >
@@ -82,22 +82,22 @@ function GroupCard({
       >
         <span
           title="Look-first rank: a work-list order, not a measure of risk"
-          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-[12px] font-bold tabular-nums ${BADGE[rankBand(g.best.rank)]}`}
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-small font-bold tabular-nums ${BADGE[rankBand(g.best.rank)]}`}
         >
           {g.best.rank}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-start justify-between gap-2">
-            <span className="font-display text-[14px] font-medium leading-tight text-fog-900">{g.place}</span>
+            <span className="font-display text-body font-medium leading-tight text-fog-900">{g.place}</span>
             <DaysChip days={g.soonest} />
           </span>
-          <span className="mt-0.5 block text-[11px] text-fog-500">
+          <span className="mt-0.5 block text-caption text-fog-500">
             {many ? `${g.items.length} notices · ${g.areaHa} ha` : `${g.best.type} · ${g.best.areaHa ?? '?'} ha`}
           </span>
           {chips.length ? (
             <span className="mt-1.5 flex flex-wrap gap-1">
               {chips.map((c) => (
-                <span key={c.key} className="rounded-full bg-fog-100 px-1.5 py-0.5 text-[10.5px] font-medium text-fog-700">
+                <span key={c.key} className="rounded-full bg-fog-100 px-1.5 py-0.5 text-caption font-medium text-fog-700">
                   {c.label}
                 </span>
               ))}
@@ -108,7 +108,7 @@ function GroupCard({
 
       {many ? (
         <details className="group mt-1 px-1">
-          <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium text-fog-600 hover:bg-fog-100/70">
+          <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-1.5 py-1 text-caption font-medium text-fog-600 hover:bg-fog-100/70">
             <ChevronRight className="h-3 w-3 transition-transform duration-300 group-open:rotate-90" />
             Show all {g.items.length} notices
           </summary>
@@ -118,7 +118,7 @@ function GroupCard({
                 <button
                   type="button"
                   onClick={() => onFocus(i.id)}
-                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] transition-colors ${
+                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-caption transition-colors ${
                     i.id === focusedId ? 'bg-brand-50 text-brand-800' : 'text-fog-700 hover:bg-fog-100'
                   }`}
                 >
@@ -173,7 +173,7 @@ export function LookFirstList({ feed, focusedPermitId, onFocus }: LookFirstListP
           aria-label="County"
           value={filter.county ?? ''}
           onChange={(e) => setFilter({ county: e.target.value || null })}
-          className="w-full rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-[12px] text-fog-800 focus:border-brand-500 focus:outline-none"
+          className="w-full rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-small text-fog-800 focus:border-brand-500 focus:outline-none"
         >
           <option value="">All counties</option>
           {counties.map(([name, n]) => (
@@ -202,7 +202,7 @@ export function LookFirstList({ feed, focusedPermitId, onFocus }: LookFirstListP
 
       <div className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-3">
         {share < 0.9 ? (
-          <p className="flex gap-1.5 rounded-lg bg-[#fdf3e0] px-2.5 py-2 text-[11px] leading-snug text-[#80540a]">
+          <p className="flex gap-1.5 rounded-lg bg-[#fdf3e0] px-2.5 py-2 text-caption leading-snug text-[#80540a]">
             <Info className="mt-px h-3.5 w-3.5 shrink-0" />
             <span>
               Only {Math.round(share * 100)}% of the last {feed.windowDays} days is scored ({scored.toLocaleString()} of {notices.toLocaleString()}).
@@ -212,7 +212,7 @@ export function LookFirstList({ feed, focusedPermitId, onFocus }: LookFirstListP
         ) : null}
 
         {groups.length === 0 ? (
-          <p className="px-2 py-8 text-center text-xs text-fog-500">
+          <p className="px-2 py-8 text-center text-small text-fog-500">
             {filtering ? 'Nothing matches these filters.' : 'No scored notice is open to challenge.'}
           </p>
         ) : (
@@ -224,7 +224,7 @@ export function LookFirstList({ feed, focusedPermitId, onFocus }: LookFirstListP
               <button
                 type="button"
                 onClick={() => setLimit((l) => l + PAGE)}
-                className="w-full rounded-lg border border-fog-300 bg-white/70 py-1.5 text-[11.5px] font-medium text-fog-700 transition-colors hover:bg-fog-100"
+                className="w-full rounded-lg border border-fog-300 bg-white/70 py-1.5 text-small font-medium text-fog-700 transition-colors hover:bg-fog-100"
               >
                 Show {Math.min(PAGE, groups.length - limit)} more places
               </button>
@@ -232,7 +232,7 @@ export function LookFirstList({ feed, focusedPermitId, onFocus }: LookFirstListP
           </>
         )}
 
-        <p className="px-1 pb-1 pt-2 text-[10.5px] leading-snug text-fog-500">
+        <p className="px-1 pb-1 pt-2 text-caption leading-snug text-fog-500">
           Updated {updated}. {feed.items.length < open ? `The top ${feed.items.length} of ${open.toLocaleString()} open notices. ` : ''}
           The order is a work list, not a measure of risk and not a finding that a notice is unlawful.
         </p>

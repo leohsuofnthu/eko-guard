@@ -46,7 +46,7 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
     : 0;
 
   return (
-    <div className="absolute right-2 top-2 z-[450] flex flex-col items-end gap-1.5 text-[11px]">
+    <div className="absolute right-2 top-2 z-[450] flex flex-col items-end gap-1.5 text-caption">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -56,7 +56,7 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
         <Layers className="h-3 w-3 text-brand-600" />
         Layers
         {overlays ? (
-          <span className="ml-0.5 rounded-full bg-fog-100 px-1.5 text-[10px] font-medium tabular-nums text-fog-600">
+          <span className="ml-0.5 rounded-full bg-fog-100 px-1.5 text-caption font-medium tabular-nums text-fog-600">
             {activeCount}
           </span>
         ) : null}
@@ -65,7 +65,7 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
       {open ? (
         <div className="max-h-[min(70vh,480px)] w-[256px] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-white/60 bg-white/90 shadow-float backdrop-blur-md">
           <div className="px-3 py-2.5">
-            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-fog-500">Imagery</p>
+            <p className="mb-1.5 eyebrow text-fog-500">Imagery</p>
             <div role="radiogroup" aria-label="Map imagery" className="flex rounded-lg bg-fog-100 p-0.5 font-semibold">
               {BASEMAPS.map((b) => (
                 <button
@@ -90,8 +90,8 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
               const items = OVERLAYS.filter((o) => o.group === group.id);
               return (
                 <div key={group.id} className="border-t border-fog-200/80 px-3 py-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-fog-500">{group.label}</p>
-                  {group.hint ? <p className="mb-1 text-[10px] leading-snug text-fog-400">{group.hint}</p> : null}
+                  <p className="eyebrow text-fog-500">{group.label}</p>
+                  {group.hint ? <p className="mb-1 text-caption leading-snug text-fog-400">{group.hint}</p> : null}
                   <ul className="mt-1 space-y-0.5">
                     {items.map((o) => {
                       const on = overlays[o.key];
@@ -116,7 +116,7 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
                             <span className="leading-tight text-fog-700">{o.label}</span>
                           </label>
                           {o.desc || o.legend ? (
-                            <div className="mb-1 ml-7 mr-1 space-y-0.5 text-[10px] leading-snug text-fog-500">
+                            <div className="mb-1 ml-7 mr-1 space-y-0.5 text-caption leading-snug text-fog-500">
                               {o.desc ? <p>{o.desc}</p> : null}
                               {o.legend?.map((l) => (
                                 <p key={l.color} className="flex gap-1.5">
@@ -143,7 +143,7 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
               );
             })
           ) : (
-            <p className="border-t border-fog-200/80 px-3 py-2.5 text-[10px] leading-snug text-fog-500">
+            <p className="border-t border-fog-200/80 px-3 py-2.5 text-caption leading-snug text-fog-500">
               Select a permit to see its layers.
             </p>
           )}

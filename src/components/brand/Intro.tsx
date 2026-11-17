@@ -91,12 +91,12 @@ export function Intro({ onDone }: { onDone: () => void }) {
         <h1 className="rise mt-6 font-display text-6xl font-medium tracking-tight sm:text-7xl" style={{ '--i': 1 } as React.CSSProperties}>
           Cumulus
         </h1>
-        <p className="rise mt-5 max-w-lg text-lg leading-relaxed text-brand-100" style={{ '--i': 2 } as React.CSSProperties}>
+        <p className="rise mt-5 max-w-lg text-heading leading-relaxed text-brand-100" style={{ '--i': 2 } as React.CSSProperties}>
           What gathers around every forest felling permit in Estonia, seen together instead of one notice at a time.
         </p>
         <ul className="rise mt-7 flex flex-wrap justify-center gap-2" style={{ '--i': 3 } as React.CSSProperties}>
           {POINTS.map((p) => (
-            <li key={p} className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-xs font-medium text-brand-100 backdrop-blur-sm">
+            <li key={p} className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-small font-medium text-brand-100 backdrop-blur-sm">
               {p}
             </li>
           ))}
@@ -105,13 +105,13 @@ export function Intro({ onDone }: { onDone: () => void }) {
           ref={button}
           type="button"
           onClick={enter}
-          className="rise group mt-10 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-900 shadow-[0_14px_40px_-12px_rgb(0_0_0/0.5)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-50 hover:shadow-[0_18px_44px_-12px_rgb(0_0_0/0.55)]"
+          className="rise group mt-10 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-body font-semibold text-brand-900 shadow-[0_14px_40px_-12px_rgb(0_0_0/0.5)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-50 hover:shadow-[0_18px_44px_-12px_rgb(0_0_0/0.55)]"
           style={{ '--i': 4 } as React.CSSProperties}
         >
           Open the map
           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </button>
-        <p className="rise mt-8 text-[11px] text-brand-300/80" style={{ '--i': 5 } as React.CSSProperties}>
+        <p className="rise mt-8 text-caption text-brand-300/80" style={{ '--i': 5 } as React.CSSProperties}>
           A screening aid, not a legal finding. Built on open data from the Estonian Environment Agency and the Land Board.
         </p>
       </div>
