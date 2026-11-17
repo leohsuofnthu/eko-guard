@@ -5,7 +5,7 @@ interface Props {
   className?: string;
 }
 
-/** The Cumulus mark: a cloud that gathers up, with four satellite pixels at its foot. */
+/** The Cumulus mark: a cloud that gathers up, with four small squares at its foot. */
 export function CumulusMark({ size = 28, className }: Props) {
   const id = useId();
   return (

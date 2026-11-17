@@ -125,8 +125,7 @@ The live system has four parts on four services. The sections above cover runnin
 | Database, nightly job, first data | Neon, GitHub Actions | `scripts/deploy.sh` (see `../ingest/README.md`, "Putting it online") |
 | MCP server | Fly.io `cumulus-mcp` | `../mcp/README.md`, "Deploy" |
 
-**Front end (Vercel).** The map needs no environment variables (an old `VITE_TREECOVER_API`, if still set, is unused and
-can be deleted). Vercel blocks a deployment whose commit author GitHub cannot match to an account ("Deployment was blocked"). Commit with
+**Front end (Vercel).** The map needs no environment variables. Vercel blocks a deployment whose commit author GitHub cannot match to an account ("Deployment was blocked"). Commit with
 an address linked to your GitHub account, for example `<id>+<login>@users.noreply.github.com`. The nightly job already does.
 
 ## Turning it off

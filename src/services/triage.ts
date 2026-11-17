@@ -3,7 +3,7 @@ import type { Alert } from '../types';
 /**
  * Which permits to look at first. The question is "where could a challenge still change something?", so the order is:
  * permits on protected habitat whose challenge window is closing, then those still open, then the rest. Everything
- * here comes from data already loaded for the list; the per-permit assessment (pressure, birds, satellite) refines it
+ * here comes from data already loaded for the list; the per-permit assessment (pressure, birds, context layers) refines it
  * once a permit is opened.
  */
 export type TriageBucket = 'urgent' | 'open' | 'closed' | 'clear';

@@ -71,7 +71,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
           style={{ background: 'radial-gradient(closest-side, rgb(94 170 141 / 0.28), transparent)' }}
         />
         <NordicForest tone="dark" className="absolute inset-x-0 bottom-0 h-[46%] w-full" />
-        {/* the 10 m pixels a satellite sees, fading out from the centre */}
+        {/* a grid of small squares, fading out from the centre */}
         <div
           className="absolute inset-0 opacity-70"
           style={{
