@@ -20,6 +20,8 @@ interface Props {
   areas?: AreaReport | null;
   /** Phones show either the panel or the map; true while the map is showing. */
   phoneHidden?: boolean;
+  /** Opens the map layer list (and the map, on a phone). */
+  onShowLayers?: () => void;
 }
 
 /**
@@ -73,7 +75,7 @@ function FollowAreas({ entries }: { entries: AreaEntry[] }) {
  * Right-hand panel for the selected permit. It sits beside the map, never over it, so the whole radius stays in view,
  * and the radius and look-back controls stay pinned at the top instead of hiding below a popup's fold.
  */
-export function PermitPanel({ analysis, settings, onSettingsChange, onBack, areas, phoneHidden = false }: Props) {
+export function PermitPanel({ analysis, settings, onSettingsChange, onBack, areas, phoneHidden = false, onShowLayers }: Props) {
   const { focus, assessment, triage } = analysis;
   if (!focus) return null;
   const p = focus.properties;
@@ -164,6 +166,7 @@ export function PermitPanel({ analysis, settings, onSettingsChange, onBack, area
           around={analysis.around}
           spotlight={analysis.spotlight}
           onSpotlight={analysis.setSpotlight}
+          onShowLayers={onShowLayers}
           follow={
             areas ? (
               <FollowAreas

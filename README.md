@@ -90,7 +90,7 @@ src/                      React + TypeScript + Tailwind v4 + Leaflet, static bui
                           triageRank (look-first rank), contextLayers, pressureLayers (WFS), triage (queue),
                           spatialEngine, riskScorecard, heatClusters
   components/alerts       the queue and the permit panel
-  components/map          map, layers menu
+  components/map          map, map layers list
   components/brand        mark and animated intro
   config/                 weights and tiers, baselines, basemaps, regions, habitat layers
 mcp/                      MCP server (bundles src/services; needs the root npm ci)

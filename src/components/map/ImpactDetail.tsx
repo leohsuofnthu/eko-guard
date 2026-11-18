@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { Layers, Loader2 } from 'lucide-react';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { CONTEXT_FACT_META, PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
@@ -166,13 +166,15 @@ interface Props {
   protectedAreas?: string[] | null;
   /** Follow buttons for those areas, shown under the answer. */
   follow?: ReactNode;
+  /** Opens the map layer list. */
+  onShowLayers?: () => void;
 }
 
 /**
  * Body of the permit side panel. The verdict and suggested step are always shown; everything else sits in folding
  * sections (rank and evidence open, the rest closed), and long lists show their first lines with "Show N more".
  */
-export function ImpactDetail({ permitId, assessment, triage, settings, layers, around, spotlight, onSpotlight, protectedAreas, follow }: Props) {
+export function ImpactDetail({ permitId, assessment, triage, settings, layers, around, spotlight, onSpotlight, protectedAreas, follow, onShowLayers }: Props) {
   const evidence = assessment
     ? [
         ...assessment.sensitivityReasons.map((text) => ({ text, color: 'var(--color-fog-800)', title: undefined as string | undefined })),
@@ -253,6 +255,20 @@ export function ImpactDetail({ permitId, assessment, triage, settings, layers, a
               </button>
             ) : around?.rows.some((r) => r.layer) ? (
               <p className="mt-2 text-caption text-fog-500">Tap a line to see only that on the map.</p>
+            ) : null}
+            {onShowLayers ? (
+              // Many people never found the layer list in the map corner: point to it from where they are reading.
+              <button
+                type="button"
+                onClick={onShowLayers}
+                className="mt-2 flex w-full items-center gap-1.5 rounded-lg border border-fog-200 bg-white px-2.5 py-1.5 text-left text-small text-fog-700 hover:bg-fog-100"
+              >
+                <Layers className="h-3.5 w-3.5 shrink-0 text-brand-700" />
+                <span>
+                  More on the map: trails, water, green network…{' '}
+                  <span className="font-semibold text-brand-700">Map layers</span>
+                </span>
+              </button>
             ) : null}
             <details className="group mt-2">
               <summary className="cursor-pointer list-none text-caption font-semibold text-fog-500 hover:text-fog-700">

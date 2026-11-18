@@ -65,6 +65,12 @@ export default function App() {
   const [mapTab, setMapTab] = useState<MapTab>('first');
   // Phones show one thing at a time, the list first; a floating button switches to the map and back.
   const [phoneView, setPhoneView] = useState<'list' | 'map'>('list');
+  // The map layer list, opened from its button, the map legend or the permit panel (which also shows the map on a phone).
+  const [layersOpen, setLayersOpen] = useState(false);
+  const showLayers = () => {
+    setPhoneView('map');
+    setLayersOpen(true);
+  };
   const [activeCluster, setActiveCluster] = useState<HeatCluster | null>(null);
   const [linkedPermit, setLinkedPermit] = useState<PermitFeature | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -358,6 +364,8 @@ export default function App() {
             dateWindowId={query.dateWindowId}
             onDateWindowChange={(dateWindowId) => setQuery((q) => ({ ...q, dateWindowId }))}
             permitCoverage={permitCoverage}
+            layersOpen={layersOpen}
+            onLayersOpenChange={setLayersOpen}
             phoneHidden={phoneView === 'list'}
           />
           </MapErrorBoundary>
@@ -371,6 +379,7 @@ export default function App() {
             onBack={backToList}
             areas={areaReport}
             phoneHidden={phoneView === 'map'}
+            onShowLayers={showLayers}
           />
         ) : (
           <AlertPanel

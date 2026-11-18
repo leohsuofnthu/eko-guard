@@ -52,7 +52,7 @@ Loading is a small pill at the top, never a modal. Selecting a permit flies one 
 it with a pulsing yellow ring; going back flies out to the chosen area. The selected permit is never hidden by a filter.
 Opening a permit turns on the layers behind its rank reasons (`REASON_LAYER`, `layersForRank` in
 `config/basemaps.ts`), once per permit. In the rank card a reason with a layer has that layer's colour dot; tapping it
-shows or hides the layer. The Layers menu is an override: nearby activity, nesting, water and shore, old pine and spruce,
+shows or hides the layer. The Map layers list (only while a permit is open; one background, no imagery choice) opens from its button, from "＋ More map layers" under the legend, and from the "More on the map" line in Around this permit. It is an override: nearby activity, nesting, water and shore, old pine and spruce,
 green network, trails, buildings. (Roads were removed: they add no points.)
 
 ## The permit panel

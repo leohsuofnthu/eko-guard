@@ -2,22 +2,21 @@ import { Check, Layers } from 'lucide-react';
 import { useState } from 'react';
 
 import {
-  BASEMAPS,
   OVERLAYS,
   OVERLAY_GROUPS,
-  type BasemapId,
   type OverlayKey,
   type OverlayToggles,
 } from '../../config/basemaps';
 
 interface Props {
-  basemap: BasemapId;
-  onBasemapChange: (id: BasemapId) => void;
   /** Only shown while a permit is selected. */
   overlays: OverlayToggles | null;
   onOverlayChange: (key: OverlayKey, on: boolean) => void;
   /** Whether the selected permit is valid during 15 Apr–15 Jul, when the nesting rules apply; null when the dates are unknown. */
   nestingSeason?: { applies: boolean | null; years?: number[]; from?: string; until?: string; assumed?: boolean } | null;
+  /** Open state from outside, so the legend and the permit panel can open the list too. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 function seasonLine(s: NonNullable<Props['nestingSeason']>): { text: string; strong: boolean } {
@@ -38,9 +37,15 @@ function seasonLine(s: NonNullable<Props['nestingSeason']>): { text: string; str
 }
 
 /** Imagery choice and checkable layers: a small "Layers" pill in the top-right corner that drops a frosted card down. */
-export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChange, nestingSeason }: Props) {
-  // Folded by default on every screen so the map stays clear; one tap opens it.
-  const [open, setOpen] = useState(false);
+export function LayerControl({ overlays, onOverlayChange, nestingSeason, open: openProp, onOpenChange }: Props) {
+  // Folded by default on every screen so the map stays clear; one tap opens it (or the legend's "More map layers").
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean | ((o: boolean) => boolean)) => {
+    const v = typeof next === 'function' ? next(open) : next;
+    if (onOpenChange) onOpenChange(v);
+    else setOpenState(v);
+  };
   const activeCount = overlays
     ? OVERLAYS.filter((o) => overlays[o.key]).length
     : 0;
@@ -54,7 +59,7 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
         className="inline-flex items-center gap-1 rounded-md border border-fog-200 bg-white/95 px-2 py-1 font-semibold text-fog-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-white"
       >
         <Layers className="h-3 w-3 text-brand-600" />
-        Layers
+        Map layers
         {overlays ? (
           <span className="ml-0.5 rounded-full bg-fog-100 px-1.5 text-caption font-medium tabular-nums text-fog-600">
             {activeCount}
@@ -64,27 +69,6 @@ export function LayerControl({ basemap, onBasemapChange, overlays, onOverlayChan
 
       {open ? (
         <div className="max-h-[min(70vh,480px)] w-[256px] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-white/60 bg-white/90 shadow-float backdrop-blur-md">
-          <div className="px-3 py-2.5">
-            <p className="mb-1.5 eyebrow text-fog-500">Imagery</p>
-            <div role="radiogroup" aria-label="Map imagery" className="flex rounded-lg bg-fog-100 p-0.5 font-semibold">
-              {BASEMAPS.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={basemap === b.id}
-                  title={b.hint}
-                  onClick={() => onBasemapChange(b.id)}
-                  className={`flex-1 rounded-md px-1.5 py-1 transition-all duration-200 ${
-                    basemap === b.id ? 'bg-white text-brand-800 shadow-sm' : 'text-fog-600 hover:text-fog-800'
-                  }`}
-                >
-                  {b.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {overlays ? (
             OVERLAY_GROUPS.map((group) => {
               const items = OVERLAYS.filter((o) => o.group === group.id);

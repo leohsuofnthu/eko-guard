@@ -7,7 +7,7 @@
  *   lower-resolution, delayed public tier and require a login for sharper imagery, so do not rely on it alone.
  *   Native zoom stops at 18 (level 19 answers 404), so Leaflet scales level 18 up.
  */
-export type BasemapId = 'esri' | 'maaamet';
+export type BasemapId = 'esri';
 
 export interface Basemap {
   id: BasemapId;
@@ -18,27 +18,16 @@ export interface Basemap {
   attribution: string;
 }
 
-export const BASEMAPS: Basemap[] = [
-  {
-    id: 'esri',
-    label: 'Satellite',
-    hint: 'Esri World Imagery, about 0.2 m, 2023',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    maxNativeZoom: 19,
-    attribution: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
-  },
-  {
-    id: 'maaamet',
-    label: 'Estonian aerial',
-    hint: 'Land Board orthophoto, 2023–24. Access rules may change.',
-    // WMTS order is row then column, so {y}/{x}
-    url: 'https://tiles.maaamet.ee/tm/wmts/1.0.0/foto/default/GMC/{z}/{y}/{x}.jpg',
-    maxNativeZoom: 18,
-    attribution: 'Aluskaart © Maa- ja Ruumiamet',
-  },
-];
-
-export const DEFAULT_BASEMAP: BasemapId = 'esri';
+/** One background: Esri World Imagery (sharp, worldwide, steady). The Land Board aerial was dropped: two imagery choices
+ * added a decision nobody needed, and its access rules may change. */
+export const BASEMAP: Basemap = {
+  id: 'esri',
+  label: 'Satellite',
+  hint: 'Esri World Imagery, about 0.2 m, 2023',
+  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  maxNativeZoom: 19,
+  attribution: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+};
 
 /**
  * Place names and borders over the imagery. Carto's free label tiles (voyager and dark) now return an
@@ -103,24 +92,6 @@ export const DEFAULT_OVERLAYS: OverlayToggles = {
   homes: false,
 };
 
-const STORAGE_KEY = 'eko-guard-basemap';
-
-export function loadBasemap(): BasemapId {
-  try {
-    const v = localStorage.getItem(STORAGE_KEY);
-    return BASEMAPS.some((b) => b.id === v) ? (v as BasemapId) : DEFAULT_BASEMAP;
-  } catch {
-    return DEFAULT_BASEMAP; // private mode or blocked storage
-  }
-}
-
-export function saveBasemap(id: BasemapId): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, id);
-  } catch {
-    /* the choice just will not be remembered */
-  }
-}
 
 /** Which map layer shows the evidence behind a rank reason (triageRank part key). Reasons not listed have no layer of
  * their own; the protected-area outlines behind "Inside designated areas" are always drawn in detail view. */

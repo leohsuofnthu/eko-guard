@@ -26,12 +26,9 @@ import {
 } from '../../config/regions';
 import { ClusterPermitPanel } from './ClusterPermitPanel';
 import {
-  BASEMAPS,
+  BASEMAP as basemap,
   LABELS_ATTRIBUTION,
   LABELS_URL,
-  loadBasemap,
-  saveBasemap,
-  type BasemapId,
 } from '../../config/basemaps';
 import { FocusImpactLayer } from './FocusImpactLayer';
 import { LayerControl } from './LayerControl';
@@ -194,6 +191,9 @@ interface MapViewProps {
   dateWindowId: DateWindowId;
   onDateWindowChange: (id: DateWindowId) => void;
   permitCoverage?: PermitCoverage | null;
+  /** The layer list, opened from its button, the legend or the permit panel. */
+  layersOpen?: boolean;
+  onLayersOpenChange?: (open: boolean) => void;
 }
 
 /** The map tabs: what to check first, where the pressure is, and the protected areas themselves. */
@@ -237,10 +237,10 @@ export function MapView({
   dateWindowId,
   onDateWindowChange,
   permitCoverage,
+  layersOpen,
+  onLayersOpenChange,
 }: MapViewProps) {
   const [resetToken, setResetToken] = useState(0);
-  const [basemapId, setBasemapId] = useState<BasemapId>(loadBasemap);
-  const basemap = BASEMAPS.find((b) => b.id === basemapId) ?? BASEMAPS[0];
   const isOverview = mode === 'overview';
   // What each map tab draws. A selected permit always gets its own view (shapes, ring, evidence).
   const focused = Boolean(focusPermitId);
@@ -467,6 +467,13 @@ export function MapView({
                 </button>
               );
             })}
+          <button
+            type="button"
+            onClick={() => onLayersOpenChange?.(true)}
+            className="mt-0.5 w-full rounded border-t border-fog-200 px-1.5 pt-1 text-left text-caption font-semibold text-brand-700 hover:text-brand-900"
+          >
+            ＋ More map layers
+          </button>
         </div>
       ) : null}
 
@@ -480,16 +487,16 @@ export function MapView({
         />
       )}
 
-      <LayerControl
-        basemap={basemapId}
-        onBasemapChange={(id) => {
-          setBasemapId(id);
-          saveBasemap(id);
-        }}
-        overlays={focusedFeature && !isOverview ? analysis.layers : null}
-        onOverlayChange={analysis.setLayer}
-        nestingSeason={analysis.focus ? nestingSeasonFor(analysis.focus.properties) : null}
-      />
+      {focusedFeature && !isOverview ? (
+        // Only with a permit open: the layers are what surrounds that permit; without one the list would be empty.
+        <LayerControl
+          overlays={analysis.layers}
+          onOverlayChange={analysis.setLayer}
+          nestingSeason={analysis.focus ? nestingSeasonFor(analysis.focus.properties) : null}
+          open={layersOpen}
+          onOpenChange={onLayersOpenChange}
+        />
+      ) : null}
     </div>
   );
 }

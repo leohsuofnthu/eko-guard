@@ -14,7 +14,7 @@ const STEPS = [
   },
   {
     title: 'Around this permit',
-    text: 'Plain numbers for what is nearby, in the same colours as the map. Tap a line to see only that. Each ? explains a word.',
+    text: 'Plain numbers for what is nearby, in the same colours as the map. Tap a line to see only that. Map layers adds more: trails, water, green network.',
   },
 ];
 
