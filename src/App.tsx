@@ -195,9 +195,11 @@ export default function App() {
   const showPermitPanel = mapMode === 'detail' && focusedFeature != null;
 
   // Back from a permit: close it and, for the national view, fly the map back out to the overview.
+  // Back from a permit: close it and fly out to the chosen area; zoom then brings the pins back.
+  const [homeToken, setHomeToken] = useState(0);
   const backToList = () => {
     setFocusPermitId(null);
-    if (query.regionId === 'estonia') setMapMode('overview');
+    setHomeToken((t) => t + 1);
   };
 
   const enterDetailOnPermit = (permitId: string) => {
@@ -348,6 +350,7 @@ export default function App() {
             loading={loading}
             enriching={enriching}
             progress={progress}
+            homeToken={homeToken}
           />
         )}
 

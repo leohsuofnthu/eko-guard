@@ -1,5 +1,5 @@
 import { area, bboxClip, booleanIntersects, intersect } from '@turf/turf';
-import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon, Position } from 'geojson';
+import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geojson';
 
 import {
   DATE_WINDOWS,
@@ -506,6 +506,21 @@ function bboxesOverlap(
 }
 
 /**
+ * A polygon clipped to a box, with the slivers clipping leaves (rings of fewer than 4 points, polygons without a usable
+ * outer ring) removed, so the intersection library accepts it. Null when nothing is left. Throws only on bad input.
+ */
+export function clipToBox(feature: Feature, box: BBox): Feature<Polygon | MultiPolygon> | null {
+  const clipped = bboxClip(feature as Feature<Polygon | MultiPolygon>, box);
+  const g = clipped.geometry as Polygon | MultiPolygon;
+  const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
+    .map((rings) => rings.filter((r) => r.length >= 4))
+    .filter((rings) => rings.length > 0 && rings[0].length >= 4);
+  if (!polys.length) return null;
+  const geometry: Polygon | MultiPolygon = polys.length === 1 ? { type: 'Polygon', coordinates: polys[0] } : { type: 'MultiPolygon', coordinates: polys };
+  return { type: 'Feature', properties: feature.properties ?? {}, geometry };
+}
+
+/**
  * The part of a zone that lies inside the permit's bounding box (slightly padded). Zones can have tens of thousands of
  * vertices; testing a permit against the whole outline cost about 10 s for one region, against the clipped piece a few
  * ms. Null when nothing of the zone is in the box. Results are cached per permit and zone.
@@ -524,10 +539,7 @@ function zonePartNear(permit: Feature, zone: Feature): Feature | null {
   if (box) {
     const pad = 1e-6;
     try {
-      const clipped = bboxClip(zone as Feature<Polygon | MultiPolygon>, [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad]);
-      const g = clipped.geometry as Polygon | MultiPolygon;
-      const rings: Position[][] = g.type === 'Polygon' ? g.coordinates : g.coordinates.flat();
-      part = rings.some((r) => r.length >= 4) ? clipped : null;
+      part = clipToBox(zone, [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad]);
     } catch {
       part = zone;
     }

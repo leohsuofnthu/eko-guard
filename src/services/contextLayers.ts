@@ -15,7 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchRadiusFor } from '../config/accumulatedImpact';
 import type { PermitFeature } from '../types';
 import { bboxParam } from './pressureLayers';
-import { fetchPermitDecisionReason } from './spatialEngine';
+import { clipToBox, fetchPermitDecisionReason } from './spatialEngine';
 
 type Props = Record<string, unknown>;
 export type ContextFeature = Feature<Geometry, Props>;
@@ -354,11 +354,26 @@ function overlapShare(permit: PermitFeature, feats: ContextFeature[]): number {
     if (f.geometry.type !== 'Polygon' && f.geometry.type !== 'MultiPolygon') continue;
     const b = turfBbox(f);
     if (b[0] > pb[2] || b[2] < pb[0] || b[1] > pb[3] || b[3] < pb[1]) continue;
+    // Shore and water zones follow whole coastlines and rivers: intersecting the permit with the full outline took
+    // ~1.5 s per permit. Clip to the permit's box first (same as the protected-area check); fall back to the full shape.
+    const pad = 1e-6;
+    let part: Feature | null = f;
     try {
-      const x = intersect(featureCollection([permit as PermitPoly, f as PermitPoly]));
+      part = clipToBox(f, [pb[0] - pad, pb[1] - pad, pb[2] + pad, pb[3] + pad]);
+    } catch {
+      part = f;
+    }
+    if (!part) continue;
+    try {
+      const x = intersect(featureCollection([permit as PermitPoly, part as PermitPoly]));
       if (x) overlap += area(x);
     } catch {
-      /* a malformed polygon just does not count */
+      try {
+        const x = intersect(featureCollection([permit as PermitPoly, f as PermitPoly]));
+        if (x) overlap += area(x);
+      } catch {
+        /* a malformed polygon just does not count */
+      }
     }
   }
   return Math.min(1, overlap / permitArea);

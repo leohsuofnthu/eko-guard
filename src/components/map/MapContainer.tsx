@@ -1,11 +1,12 @@
 import type L from 'leaflet';
-import { ArrowLeft, Loader2, LocateFixed } from 'lucide-react';
+import { Loader2, LocateFixed, ZoomIn } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   MapContainer as LeafletMap,
   TileLayer,
   ZoomControl,
   useMap,
+  useMapEvents,
 } from 'react-leaflet';
 
 import type { ImpactSettings } from '../../config/accumulatedImpact';
@@ -66,6 +67,22 @@ function BoundsController({ maxBounds, minZoom }: { maxBounds: L.LatLngBoundsExp
   return null;
 }
 
+/** Zoom decides what the map shows, like any map app: pins when zoomed out, every notice shape when zoomed in. A gap
+ * between the two levels stops it flickering at the edge. A selected permit keeps the shapes whatever the zoom. */
+const SHAPES_FROM_ZOOM = 9;
+const PINS_BELOW_ZOOM = 8.5;
+function ZoomModeWatcher({ mode, focused, onModeChange }: { mode: MapMode; focused: boolean; onModeChange: (m: MapMode) => void }) {
+  const map = useMapEvents({
+    zoomend() {
+      if (focused) return;
+      const z = map.getZoom();
+      if (mode === 'overview' && z >= SHAPES_FROM_ZOOM) onModeChange('detail');
+      else if (mode === 'detail' && z < PINS_BELOW_ZOOM) onModeChange('overview');
+    },
+  });
+  return null;
+}
+
 /** Fly back to the monitor-area frame when Reset view is clicked. */
 function RegionFrameController({
   center,
@@ -113,6 +130,8 @@ interface MapViewProps {
   loading?: boolean;
   enriching?: boolean;
   progress?: { percent: number; label: string } | null;
+  /** Bumped when the user leaves a permit: the map flies back out to the chosen area. */
+  homeToken?: number;
 }
 
 export function MapView({
@@ -141,6 +160,7 @@ export function MapView({
   loading = false,
   enriching: _enriching = false,
   progress = null,
+  homeToken = 0,
 }: MapViewProps) {
   const [resetToken, setResetToken] = useState(0);
   const [basemapId, setBasemapId] = useState<BasemapId>(loadBasemap);
@@ -155,8 +175,9 @@ export function MapView({
   const zoneData = baseZones ?? protectedZones ?? EMPTY_ZONES;
   const permitData = permits ?? EMPTY_PERMITS;
   const basePermitData = basePermits ?? permitData;
-  const frameCenter = isOverview ? estonia.center : mapCenter;
-  const frameZoom = isOverview ? estonia.zoom : mapZoom;
+  // Reset and Back fly to the chosen area; zoom then picks pins or shapes.
+  const frameCenter = mapCenter;
+  const frameZoom = mapZoom;
 
   const focusedFeature = focusPermitId
     ? (basePermitData.features.find((f) => f.properties.id === focusPermitId) ?? null)
@@ -184,10 +205,11 @@ export function MapView({
         <ZoomControl position="bottomright" />
         <MapResizeWatcher />
         <BoundsController maxBounds={maxBounds} minZoom={minZoom} />
+        <ZoomModeWatcher mode={mode} focused={Boolean(focusPermitId)} onModeChange={onModeChange} />
         <RegionFrameController
           center={frameCenter}
           zoom={frameZoom}
-          resetToken={resetToken}
+          resetToken={resetToken + homeToken}
         />
         <TileLayer
           key={basemap.id}
@@ -252,29 +274,8 @@ export function MapView({
         </div>
       )}
 
-      {/* Two controls at most: switch view, and reset. Help lives in the sidebar footer; phones zoom by pinching. */}
+      {/* No mode buttons: zoom decides. Only a reset, and a quiet hint while the pins are showing. */}
       <div className="absolute left-2 top-2 z-[450] flex items-center gap-1.5">
-        {isOverview ? (
-          <button
-            type="button"
-            onClick={() => onModeChange('detail')}
-            className="rounded-md border border-brand-200 bg-white/95 px-2.5 py-1.5 text-small font-semibold text-brand-800 shadow-sm hover:bg-brand-50"
-          >
-            Show notices
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              onSelectCluster(null);
-              onModeChange('overview');
-            }}
-            className="inline-flex items-center gap-1 rounded-md border border-fog-200 bg-white/95 px-2.5 py-1.5 text-small font-semibold text-fog-800 shadow-sm hover:bg-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Overview
-          </button>
-        )}
         <button
           type="button"
           title={`Reset view to ${frameRegion.label}`}
@@ -288,6 +289,11 @@ export function MapView({
         >
           <LocateFixed className="h-4 w-4" />
         </button>
+        {isOverview ? (
+          <span className="pointer-events-none inline-flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-caption font-medium text-fog-600 shadow-sm">
+            <ZoomIn className="h-3.5 w-3.5" /> Zoom in to see every notice
+          </span>
+        ) : null}
       </div>
 
       {!isOverview && focusedFeature && analysis.around?.rows.some((r) => r.layer) ? (

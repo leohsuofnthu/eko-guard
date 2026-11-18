@@ -1,6 +1,6 @@
 import L from 'leaflet';
-import { CircleMarker, Marker, Tooltip, useMap } from 'react-leaflet';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { CircleMarker, Marker, Tooltip } from 'react-leaflet';
+import { memo, useMemo, useRef } from 'react';
 
 import {
   heatColor,
@@ -8,7 +8,6 @@ import {
   type HeatCluster,
 } from '../../services/heatClusters';
 import { rankBand, type RankBand, type RankGroup } from '../../services/rankFeed';
-import { REGION_PRESETS } from '../../config/regions';
 
 interface HeatOverviewLayerProps {
   clusters: HeatCluster[];
@@ -34,18 +33,6 @@ function pinIcon(rank: number): L.DivIcon {
     iconAnchor: [15, 15],
     html: `<div style="width:30px;height:30px;border-radius:9999px;background:${c.bg};color:${c.fg};border:2px solid #fff;box-shadow:0 2px 6px rgba(10,51,41,.45);display:grid;place-items:center;font:700 11px Inter,system-ui,sans-serif">${rank}</div>`,
   });
-}
-
-/** Fly out to the whole of Estonia when the overview opens (a smooth way back from a permit). */
-function FitEstonia() {
-  const map = useMap();
-  useEffect(() => {
-    const e = REGION_PRESETS.estonia;
-    const far = map.getZoom() > e.zoom + 0.5 || map.getCenter().distanceTo(e.center) > 20_000;
-    if (far) map.flyTo(e.center, e.zoom, { duration: 0.8 });
-    else map.setView(e.center, e.zoom, { animate: false });
-  }, [map]);
-  return null;
 }
 
 /** One background circle. Memoised with stable options, so a click elsewhere does not restyle all of them. */
@@ -108,7 +95,6 @@ export const HeatOverviewLayer = memo(function HeatOverviewLayer({
   const onSelect = useMemo(() => (c: HeatCluster) => selectCluster.current(c), []);
   return (
     <>
-      <FitEstonia />
       {clusters.map((c) => (
         <HeatCircle key={c.id} cluster={c} active={c.id === activeClusterId} onSelect={onSelect} />
       ))}

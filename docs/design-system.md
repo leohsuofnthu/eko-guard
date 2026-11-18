@@ -46,9 +46,11 @@ same notices as the list. The area report opens from "Browse by protected area" 
 
 ## The map
 
-At most two controls over the map: switch view (Show notices / Overview) and reset. No zoom buttons on phones (pinch).
+No mode buttons: zoom decides, like any map app. Zoomed out (below 8.5) the map shows the numbered pins and a quiet
+"Zoom in to see every notice" hint; from zoom 9 it shows every notice shape (and loads them then). A selected permit
+keeps the shapes. Over the map: only a reset button. No zoom buttons on phones (pinch).
 Loading is a small pill at the top, never a modal. Selecting a permit flies one map to it (overview included) and marks
-it with a pulsing yellow ring; going back flies out to the overview. The selected permit is never hidden by a filter.
+it with a pulsing yellow ring; going back flies out to the chosen area. The selected permit is never hidden by a filter.
 Opening a permit turns on the layers behind its rank reasons (`REASON_LAYER`, `layersForRank` in
 `config/basemaps.ts`), once per permit. In the rank card a reason with a layer has that layer's colour dot; tapping it
 shows or hides the layer. The Layers menu is an override: nearby activity, nesting, water and shore, old pine and spruce,
@@ -75,6 +77,6 @@ colours.
   replays it.
 - **Phones:** the list and permit panels have a grab bar (`SheetHandle`) that makes them tall, pushing the map aside;
   the map legend is wide-screen only, since the same lines sit right below the map.
-- **First load:** the national notice and protected-area load waits until "Show notices", a permit, a county or alerts
+- **First load:** the national notice and protected-area load waits until you zoom in, open a permit, pick a county or turn on alerts
   need it; the list, pins and a permit's own analysis load separately.
 - Species records are pink, never green: green read as "safe" in the workshop.
