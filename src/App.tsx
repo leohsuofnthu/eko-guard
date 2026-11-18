@@ -27,7 +27,6 @@ import {
   type WatchSettings,
 } from './hooks/useWatchAlerts';
 import {
-  buildHeatClusters,
   buildPermitRiskIndex,
   type HeatCluster,
 } from './services/heatClusters';
@@ -146,14 +145,6 @@ export default function App() {
   const riskIndex = useMemo(
     () => (filtered ? buildPermitRiskIndex(filtered.permits) : null),
     [filtered],
-  );
-
-  const clusters = useMemo(
-    () =>
-      filtered && riskIndex
-        ? buildHeatClusters(filtered.permits, riskIndex)
-        : [],
-    [filtered, riskIndex],
   );
 
   const criticalAlerts = useMemo(
@@ -351,7 +342,6 @@ export default function App() {
             basePermits={basePermits}
             baseZones={protectedZones}
             activeLayers={effectiveLayers}
-            clusters={clusters}
             pins={rankPins}
             riskById={riskIndex?.byId ?? EMPTY_RISK}
             activeCluster={activeCluster}
@@ -370,6 +360,7 @@ export default function App() {
             enriching={enriching}
             progress={progress}
             homeToken={homeToken}
+            areas={areaReport?.areas}
           />
         )}
 

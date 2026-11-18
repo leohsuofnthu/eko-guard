@@ -14,6 +14,7 @@ import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import type { HeatCluster } from '../../services/heatClusters';
 import type { RankGroup } from '../../services/rankFeed';
 import type { HabitatLayerId, PermitCollection, ProtectedZoneCollection } from '../../types';
+import type { AreaEntry } from '../../services/areaReport';
 import { nestingSeasonFor } from '../../services/accumulatedImpact';
 import {
   REGION_PRESETS,
@@ -33,7 +34,7 @@ import {
 import { FocusImpactLayer } from './FocusImpactLayer';
 import { LayerControl } from './LayerControl';
 import { FocusPermitController } from './FocusPermitController';
-import { HeatOverviewLayer } from './HeatOverviewLayer';
+import { HeatOverviewLayer, PRESSURE_STEPS } from './HeatOverviewLayer';
 import { PermitsLayer } from './PermitsLayer';
 import { ProtectedZoneLayer } from './ProtectedZoneLayer';
 
@@ -107,7 +108,6 @@ interface MapViewProps {
   onModeChange: (mode: MapMode) => void;
   protectedZones?: ProtectedZoneCollection | null;
   permits?: PermitCollection | null;
-  clusters: HeatCluster[];
   /** Places to look at first, drawn as numbered pins on the national overview. */
   pins?: RankGroup[];
   riskById: Map<string, { score: number; level: string }>;
@@ -132,6 +132,8 @@ interface MapViewProps {
   progress?: { percent: number; label: string } | null;
   /** Bumped when the user leaves a permit: the map flies back out to the chosen area. */
   homeToken?: number;
+  /** Protected areas from the nightly area report: the pressure circles in the overview. */
+  areas?: AreaEntry[];
 }
 
 export function MapView({
@@ -139,7 +141,6 @@ export function MapView({
   onModeChange,
   protectedZones,
   permits,
-  clusters,
   pins,
   riskById,
   activeCluster,
@@ -161,6 +162,7 @@ export function MapView({
   enriching: _enriching = false,
   progress = null,
   homeToken = 0,
+  areas,
 }: MapViewProps) {
   const [resetToken, setResetToken] = useState(0);
   const [basemapId, setBasemapId] = useState<BasemapId>(loadBasemap);
@@ -228,13 +230,7 @@ export function MapView({
         />
 
         {isOverview ? (
-          <HeatOverviewLayer
-            clusters={clusters}
-            activeClusterId={activeCluster?.id ?? null}
-            onSelectCluster={(c) => onSelectCluster(c)}
-            pins={pins}
-            onSelectPin={onSelectPermit}
-          />
+          <HeatOverviewLayer areas={areas} pins={pins} onSelectPin={onSelectPermit} />
         ) : (
           <>
             <ProtectedZoneLayer data={zoneData} activeLayers={activeLayers} dimmed={Boolean(focusPermitId)} />
@@ -295,6 +291,21 @@ export function MapView({
           </span>
         ) : null}
       </div>
+
+      {isOverview && areas?.length ? (
+        // What the background circles mean. Small, bottom left; the numbered pins explain themselves.
+        <div className="pointer-events-none absolute bottom-6 left-2 z-[450] rounded-lg border border-fog-200 bg-white/95 px-2 py-1.5 shadow-card backdrop-blur-sm">
+          <p className="max-w-[11rem] text-caption font-semibold leading-tight text-fog-800">Protected areas under felling notices since 2018</p>
+          <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+            {PRESSURE_STEPS.map((st) => (
+              <span key={st.from} className="inline-flex items-center gap-1 text-caption text-fog-600">
+                <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: st.color }} />
+                {st.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {!isOverview && focusedFeature && analysis.around?.rows.some((r) => r.layer) ? (
         // What the coloured dots and shapes are, in the same words and colours as "Around this permit". Tap = spotlight.

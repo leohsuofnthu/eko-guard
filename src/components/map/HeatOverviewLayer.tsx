@@ -1,22 +1,61 @@
 import L from 'leaflet';
-import { CircleMarker, Marker, Tooltip } from 'react-leaflet';
+import { CircleMarker, Marker, Tooltip, useMap } from 'react-leaflet';
 import { memo, useMemo, useRef } from 'react';
 
-import {
-  heatColor,
-  heatRadius,
-  type HeatCluster,
-} from '../../services/heatClusters';
+import { trendOf, type AreaEntry, type Trend } from '../../services/areaReport';
 import { rankBand, type RankBand, type RankGroup } from '../../services/rankFeed';
 
 interface HeatOverviewLayerProps {
-  clusters: HeatCluster[];
-  activeClusterId: string | null;
-  onSelectCluster: (cluster: HeatCluster) => void;
-  /** The places to look at first, from the ranked list. Drawn as numbered pins over the quiet background circles. */
+  /** Protected and designated areas from the nightly area report, drawn as pressure circles behind the pins. */
+  areas?: AreaEntry[];
+  /** The places to look at first, from the ranked list. Drawn as numbered pins over the circles. */
   pins?: RankGroup[];
   onSelectPin?: (permitId: string) => void;
 }
+
+/** Share of an area under felling notices since 2018: four steps, faint to strong. Areas under 5% are not drawn. */
+export const PRESSURE_STEPS: { from: number; color: string; label: string }[] = [
+  { from: 0.35, color: '#c23b21', label: '35% or more' },
+  { from: 0.2, color: '#ea580c', label: '20–35%' },
+  { from: 0.1, color: '#e8a33d', label: '10–20%' },
+  { from: 0.05, color: '#a3b18a', label: '5–10%' },
+];
+const stepFor = (share: number) => PRESSURE_STEPS.find((s) => share >= s.from) ?? null;
+const TREND_WORDS: Record<Trend, string> = {
+  rising: 'more cutting than the year before',
+  falling: 'less cutting than the year before',
+  steady: 'about the same as the year before',
+  quiet: 'little cutting lately',
+};
+
+/** One protected area as a circle: size by area, colour by how much of it has been under notices since 2018. */
+const AreaCircle = memo(function AreaCircle({ a }: { a: AreaEntry }) {
+  const map = useMap();
+  const step = stepFor(a.share2018)!;
+  const pathOptions = useMemo(
+    () => ({ color: step.color, weight: 1, opacity: 0.9, fillColor: step.color, fillOpacity: 0.35 }),
+    [step.color],
+  );
+  const center = useMemo<[number, number]>(() => [a.lat, a.lon], [a.lat, a.lon]);
+  const eventHandlers = useMemo(
+    () => ({
+      // Zoom into the area: from zoom 9 the map shows every notice shape there.
+      click: () => map.flyTo([a.lat, a.lon], Math.max(map.getZoom(), 11), { duration: 0.8 }),
+    }),
+    [map, a.lat, a.lon],
+  );
+  const radius = Math.min(16, Math.max(4, 3 + Math.sqrt(a.ha) / 12));
+  return (
+    <CircleMarker center={center} radius={radius} pathOptions={pathOptions} eventHandlers={eventHandlers}>
+      <Tooltip direction="top" offset={[0, -6]} opacity={0.95}>
+        <span className="block text-small font-semibold">{a.name}</span>
+        <span className="block text-caption">
+          {Math.round(a.share2018 * 100)}% under felling notices since 2018 · {TREND_WORDS[trendOf(a)]}
+        </span>
+      </Tooltip>
+    </CircleMarker>
+  );
+});
 
 const PIN_COLOR: Record<RankBand, { bg: string; fg: string }> = {
   first: { bg: '#c23b21', fg: '#ffffff' },
@@ -35,68 +74,16 @@ function pinIcon(rank: number): L.DivIcon {
   });
 }
 
-/** One background circle. Memoised with stable options, so a click elsewhere does not restyle all of them. */
-const HeatCircle = memo(function HeatCircle({
-  cluster: c,
-  active,
-  onSelect,
-}: {
-  cluster: HeatCluster;
-  active: boolean;
-  onSelect: (c: HeatCluster) => void;
-}) {
-  const color = heatColor(c.maxHarm, c.conflictCount);
-  const pathOptions = useMemo(
-    () => ({
-      color: active ? '#fef08a' : color,
-      fillColor: color,
-      // Quiet background: the numbered pins are what to read, the circles only show where notices gather.
-      fillOpacity: active ? 0.7 : 0.3,
-      weight: active ? 3 : 1,
-      opacity: active ? 0.95 : 0.7,
-    }),
-    [active, color],
-  );
-  const center = useMemo<[number, number]>(() => [c.lat, c.lon], [c.lat, c.lon]);
-  const eventHandlers = useMemo(
-    () => ({
-      click: (e: L.LeafletMouseEvent) => {
-        e.originalEvent.stopPropagation();
-        onSelect(c);
-      },
-    }),
-    [c, onSelect],
-  );
-  return (
-    <CircleMarker center={center} radius={heatRadius(c.count) + (active ? 4 : 0)} pathOptions={pathOptions} eventHandlers={eventHandlers}>
-      <Tooltip direction="top" offset={[0, -8]} opacity={0.95}>
-        <span className="text-small font-semibold">
-          {c.count} permit{c.count === 1 ? '' : 's'} · harm up to {c.maxHarm}
-          {c.conflictCount > 0 ? ` · ${c.conflictCount} conflict` : ''}
-        </span>
-      </Tooltip>
-    </CircleMarker>
-  );
-});
-
-export const HeatOverviewLayer = memo(function HeatOverviewLayer({
-  clusters,
-  activeClusterId,
-  onSelectCluster,
-  pins = [],
-  onSelectPin,
-}: HeatOverviewLayerProps) {
+export const HeatOverviewLayer = memo(function HeatOverviewLayer({ areas = [], pins = [], onSelectPin }: HeatOverviewLayerProps) {
   const icons = useMemo(() => new Map(pins.map((g) => [g.place, pinIcon(g.best.rank)])), [pins]);
-  // Handlers through refs, so a parent re-render with new functions does not touch every circle and pin.
-  const selectCluster = useRef(onSelectCluster);
-  selectCluster.current = onSelectCluster;
+  // Handler through a ref, so a parent re-render with a new function does not touch every pin.
   const selectPin = useRef(onSelectPin);
   selectPin.current = onSelectPin;
-  const onSelect = useMemo(() => (c: HeatCluster) => selectCluster.current(c), []);
+  const shown = useMemo(() => areas.filter((a) => a.share2018 >= PRESSURE_STEPS[PRESSURE_STEPS.length - 1].from), [areas]);
   return (
     <>
-      {clusters.map((c) => (
-        <HeatCircle key={c.id} cluster={c} active={c.id === activeClusterId} onSelect={onSelect} />
+      {shown.map((a) => (
+        <AreaCircle key={a.id} a={a} />
       ))}
       {pins.map((g) =>
         g.best.lat != null && g.best.lon != null ? (
@@ -125,4 +112,4 @@ export const HeatOverviewLayer = memo(function HeatOverviewLayer({
   );
 },
 // Handlers are read through refs, so only the data decides whether this re-renders.
-(a, b) => a.clusters === b.clusters && a.activeClusterId === b.activeClusterId && a.pins === b.pins);
+(a, b) => a.areas === b.areas && a.pins === b.pins);
