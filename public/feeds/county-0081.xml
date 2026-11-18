@@ -2,9 +2,16 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0081</id>
   <title>Cumulus: new felling notices inside designated areas, Valga maakond</title>
-  <updated>2026-11-13T00:00:00Z</updated>
+  <updated>2026-11-17T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001256156:county:0081</id>
+    <title>Thinning, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001256156"/>
+    <summary>Notice 50001256156 in Karula Pikkjärve maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001254200:county:0081</id>
     <title>SR, 0.3 ha, approved 2026-11-13</title>

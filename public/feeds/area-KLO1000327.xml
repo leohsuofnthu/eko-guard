@@ -2,8 +2,357 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000327</id>
   <title>Cumulus: new felling notices in Piiumetsa maastikukaitseala (protected area)</title>
-  <updated>2018-01-01T00:00:00Z</updated>
+  <updated>2026-11-17T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
-
+  <entry>
+    <id>urn:cumulus:notice:50001258856:area:KLO1000327</id>
+    <title>KR, 0.4 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258856"/>
+    <summary>Notice 50001258856 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258857:area:KLO1000327</id>
+    <title>KR, 0.3 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258857"/>
+    <summary>Notice 50001258857 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258887:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258887"/>
+    <summary>Notice 50001258887 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258888:area:KLO1000327</id>
+    <title>KR, 0.9 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258888"/>
+    <summary>Notice 50001258888 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258889:area:KLO1000327</id>
+    <title>KR, 0.2 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258889"/>
+    <summary>Notice 50001258889 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258894:area:KLO1000327</id>
+    <title>KR, 0.6 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258894"/>
+    <summary>Notice 50001258894 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258895:area:KLO1000327</id>
+    <title>KR, 0.7 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258895"/>
+    <summary>Notice 50001258895 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258896:area:KLO1000327</id>
+    <title>KR, 0.8 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258896"/>
+    <summary>Notice 50001258896 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258897:area:KLO1000327</id>
+    <title>KR, 0.5 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258897"/>
+    <summary>Notice 50001258897 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258898:area:KLO1000327</id>
+    <title>KR, 0.3 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258898"/>
+    <summary>Notice 50001258898 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258899:area:KLO1000327</id>
+    <title>KR, 0.2 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258899"/>
+    <summary>Notice 50001258899 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258900:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258900"/>
+    <summary>Notice 50001258900 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258901:area:KLO1000327</id>
+    <title>KR, 0.8 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258901"/>
+    <summary>Notice 50001258901 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258903:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258903"/>
+    <summary>Notice 50001258903 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258904:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258904"/>
+    <summary>Notice 50001258904 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258905:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258905"/>
+    <summary>Notice 50001258905 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258907:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258907"/>
+    <summary>Notice 50001258907 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258908:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258908"/>
+    <summary>Notice 50001258908 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258911:area:KLO1000327</id>
+    <title>KR, 0.2 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258911"/>
+    <summary>Notice 50001258911 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258912:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258912"/>
+    <summary>Notice 50001258912 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258913:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258913"/>
+    <summary>Notice 50001258913 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258914:area:KLO1000327</id>
+    <title>KR, 0.3 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258914"/>
+    <summary>Notice 50001258914 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258916:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258916"/>
+    <summary>Notice 50001258916 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258917:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258917"/>
+    <summary>Notice 50001258917 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258918:area:KLO1000327</id>
+    <title>KR, 0.4 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258918"/>
+    <summary>Notice 50001258918 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258928:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258928"/>
+    <summary>Notice 50001258928 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258931:area:KLO1000327</id>
+    <title>KR, 0.3 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258931"/>
+    <summary>Notice 50001258931 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258932:area:KLO1000327</id>
+    <title>KR, 0.4 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258932"/>
+    <summary>Notice 50001258932 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258944:area:KLO1000327</id>
+    <title>KR, 0.4 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258944"/>
+    <summary>Notice 50001258944 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258950:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258950"/>
+    <summary>Notice 50001258950 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258951:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258951"/>
+    <summary>Notice 50001258951 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258952:area:KLO1000327</id>
+    <title>KR, 0.2 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258952"/>
+    <summary>Notice 50001258952 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258953:area:KLO1000327</id>
+    <title>KR, 0.2 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258953"/>
+    <summary>Notice 50001258953 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258958:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258958"/>
+    <summary>Notice 50001258958 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258961:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258961"/>
+    <summary>Notice 50001258961 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258962:area:KLO1000327</id>
+    <title>KR, 0.3 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258962"/>
+    <summary>Notice 50001258962 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258964:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258964"/>
+    <summary>Notice 50001258964 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258965:area:KLO1000327</id>
+    <title>KR, 0.4 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258965"/>
+    <summary>Notice 50001258965 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258966:area:KLO1000327</id>
+    <title>KR, 0.3 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258966"/>
+    <summary>Notice 50001258966 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258967:area:KLO1000327</id>
+    <title>KR, 0.4 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258967"/>
+    <summary>Notice 50001258967 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258979:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258979"/>
+    <summary>Notice 50001258979 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258980:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258980"/>
+    <summary>Notice 50001258980 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258981:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258981"/>
+    <summary>Notice 50001258981 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258986:area:KLO1000327</id>
+    <title>KR, 0.3 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258986"/>
+    <summary>Notice 50001258986 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258987:area:KLO1000327</id>
+    <title>KR, 0.3 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258987"/>
+    <summary>Notice 50001258987 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258988:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258988"/>
+    <summary>Notice 50001258988 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258989:area:KLO1000327</id>
+    <title>KR, 0.1 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258989"/>
+    <summary>Notice 50001258989 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258990:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258990"/>
+    <summary>Notice 50001258990 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258991:area:KLO1000327</id>
+    <title>KR, 0 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258991"/>
+    <summary>Notice 50001258991 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258992:area:KLO1000327</id>
+    <title>KR, 0.4 ha, approved 2026-11-17</title>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258992"/>
+    <summary>Notice 50001258992 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
 </feed>
