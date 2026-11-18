@@ -345,6 +345,22 @@ export interface ContextReading {
 
 type PermitPoly = Feature<Polygon | MultiPolygon>;
 
+/**
+ * A feature's bounding box, computed once and remembered. The readings below ask for every nearby stand's box once per
+ * share (red, yellow, old stands, water, ...), and the map layer filter asks again: a permit with a few thousand
+ * stands spent about 3 s on this per click, and again after each radius change. The data objects stay the same
+ * between those calls, so the cache hits.
+ */
+const boxCache = new WeakMap<object, [number, number, number, number]>();
+export function bboxOf(f: Feature): [number, number, number, number] {
+  let b = boxCache.get(f);
+  if (!b) {
+    b = turfBbox(f) as [number, number, number, number];
+    boxCache.set(f, b);
+  }
+  return b;
+}
+
 function overlapShare(permit: PermitFeature, feats: ContextFeature[]): number {
   const permitArea = area(permit);
   if (permitArea <= 0) return 0;
@@ -352,7 +368,7 @@ function overlapShare(permit: PermitFeature, feats: ContextFeature[]): number {
   let overlap = 0;
   for (const f of feats) {
     if (f.geometry.type !== 'Polygon' && f.geometry.type !== 'MultiPolygon') continue;
-    const b = turfBbox(f);
+    const b = bboxOf(f);
     if (b[0] > pb[2] || b[2] < pb[0] || b[1] > pb[3] || b[3] < pb[1]) continue;
     // Shore and water zones follow whole coastlines and rivers: intersecting the permit with the full outline took
     // ~1.5 s per permit. Clip to the permit's box first (same as the protected-area check); fall back to the full shape.
@@ -420,7 +436,7 @@ export function readContext(
         km += turfLength(line);
       }
       if (!touchesPermit) {
-        const b = turfBbox(f);
+        const b = bboxOf(f);
         const overlaps = !(b[0] > pb[2] || b[2] < pb[0] || b[1] > pb[3] || b[3] < pb[1]);
         if (overlaps && booleanIntersects(line, focus)) touchesPermit = true;
       }
@@ -458,7 +474,7 @@ export function readContext(
     const zones = new Set<string>();
     for (const f of data.seashore) {
       if (!near || !nb) break;
-      const b = turfBbox(f);
+      const b = bboxOf(f);
       if (b[0] > nb[2] || b[2] < nb[0] || b[1] > nb[3] || b[3] < nb[1]) continue;
       try {
         if (booleanIntersects(f as PermitPoly, near)) zones.add(String(f.properties?.zone ?? 'Sea-shore zone'));
@@ -480,7 +496,7 @@ export function readContext(
     if (!zone) return [];
     const zb = turfBbox(zone);
     return feats.filter((f) => {
-      const b = turfBbox(f);
+      const b = bboxOf(f);
       if (b[0] > zb[2] || b[2] < zb[0] || b[1] > zb[3] || b[3] < zb[1]) return false;
       try {
         return booleanIntersects(f, zone);

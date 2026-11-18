@@ -1,4 +1,3 @@
-import { bbox as turfBbox } from '@turf/turf';
 import type { FeatureCollection, Geometry } from 'geojson';
 import L, { type PathOptions } from 'leaflet';
 import { useMemo } from 'react';
@@ -7,7 +6,7 @@ import { Circle, CircleMarker, GeoJSON, Marker, Pane, Rectangle, Tooltip } from 
 import { PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import { distanceToBoxKm } from '../../services/accumulatedImpact';
-import { BUILDINGS_HALF_KM, type ContextFeature } from '../../services/contextLayers';
+import { BUILDINGS_HALF_KM, bboxOf, type ContextFeature } from '../../services/contextLayers';
 
 const MAX_DOTS_PER_SOURCE = 120;
 /** A pulsing ring on the selected permit, so it can be found at any zoom among thousands of outlines. */
@@ -77,7 +76,7 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
   const context = useMemo(() => {
     if (!contextData) return null;
     const within = (fs: ContextFeature[]) =>
-      fs.filter((f) => distanceToBoxKm(lon, lat, turfBbox(f) as [number, number, number, number]) <= settings.radiusKm);
+      fs.filter((f) => distanceToBoxKm(lon, lat, bboxOf(f)) <= settings.radiusKm);
     return {
       nesting: toCollection(within(contextData.nesting)),
       water: toCollection(within(contextData.water)),

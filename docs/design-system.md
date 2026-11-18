@@ -90,3 +90,8 @@ colours.
   (20%+, dark red) and "Some cutting" (5–20%, pale orange); hover for name, share and trend, click to zoom in; from the nightly `areas.json`), **Protected
   areas** (outlines by kind, with a legend on wide screens; loads the national data). On a phone the tabs have their own
   row below the map buttons.
+- **Cursor:** anything clickable shows a hand (`src/index.css`; Tailwind 4 resets buttons to the arrow, which made the
+  permit cards look unclickable). Disabled controls show `not-allowed`.
+- **Speed rule:** a shape's bounding box is computed once (`bboxOf` in `contextLayers.ts`, `featureBBox` in
+  `spatialEngine.ts`), never per reading. Clicking a permit used to spend about 3 s in `overlapShare` recomputing every
+  nearby stand's box for each share.

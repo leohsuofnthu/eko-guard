@@ -77,6 +77,22 @@
   text-transform: uppercase;
 }
 
+/* Tailwind 4 resets buttons to the arrow cursor. Anything you can click shows a hand, so the permit cards, tabs and
+   filters read as clickable; disabled controls keep the arrow. */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='tab'],
+[role='radio'],
+summary,
+select,
+input[type='checkbox']:not(:disabled),
+input[type='range'] {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

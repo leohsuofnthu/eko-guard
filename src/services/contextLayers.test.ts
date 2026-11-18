@@ -132,3 +132,17 @@ describe('stand request', () => {
     expect(stands).not.toContain('bbox=');
   });
 });
+
+describe('bboxOf', () => {
+  it('gives the same box as turf and remembers it per feature', async () => {
+    const { bboxOf } = await import('./contextLayers');
+    const f = {
+      type: 'Feature' as const,
+      properties: {},
+      geometry: { type: 'Polygon' as const, coordinates: [[[24, 58], [25, 58], [25, 59], [24, 59], [24, 58]]] },
+    };
+    const a = bboxOf(f);
+    expect(a).toEqual([24, 58, 25, 59]);
+    expect(bboxOf(f)).toBe(a);
+  });
+});
