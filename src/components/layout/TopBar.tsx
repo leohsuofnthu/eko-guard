@@ -7,6 +7,7 @@ import {
   CircleHelp,
   Loader2,
   RefreshCw,
+  Search,
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -151,6 +152,47 @@ export interface TopBarProps {
   /** The permit open in the right panel, if any: area and time step aside until the user goes back. */
   focusPermitId?: string | null;
   onBack?: () => void;
+  /** Search: a notice number opens that permit; a place name opens the best-ranked notice there. */
+  onSearch?: (query: string) => string | null;
+}
+
+/** One box for a notice number or a place. Returns a short message when nothing matched. */
+function SearchBox({ onSearch }: { onSearch: (q: string) => string | null }) {
+  const [q, setQ] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const query = q.trim();
+        if (!query) return;
+        const m = onSearch(query);
+        setMsg(m);
+        if (!m) setQ('');
+      }}
+      // A row of its own on a phone (it would shrink to an icon there); inline on wider screens.
+      className="relative order-last basis-full sm:order-none sm:basis-auto sm:min-w-0 sm:flex-1 sm:max-w-56"
+    >
+      <Search aria-hidden className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fog-400" />
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setMsg(null);
+        }}
+        placeholder="Notice number or place"
+        aria-label="Search for a notice number or a place"
+        className="w-full rounded-lg border border-fog-300 bg-white py-1.5 pl-7 pr-2 text-small text-fog-900 placeholder:text-fog-400 focus:border-brand-500 focus:outline-none"
+      />
+      {msg ? (
+        <p role="status" className="absolute left-0 top-full mt-1 w-64 rounded-md border border-fog-200 bg-white px-2 py-1 text-caption text-fog-700 shadow-card">
+          {msg}
+        </p>
+      ) : null}
+    </form>
+  );
 }
 
 /** True only when the map cap really cut the window (the server holds more than the map could load). */
@@ -176,6 +218,7 @@ export function TopBar({
   lastSyncedAt,
   onRefresh,
   focusPermitId = null,
+  onSearch,
 }: TopBarProps) {
   const states = [sources.metsaregister, sources.eelis];
   const overallStatus: ApiSourceStatus = states.includes('error')
@@ -191,9 +234,10 @@ export function TopBar({
   const cut = isCut(permitCoverage);
 
   return (
-    <header className="relative z-[1000] flex shrink-0 items-center gap-2 border-b border-fog-200 bg-white/90 px-3 py-2 backdrop-blur-md">
+    <header className="relative z-[1000] flex shrink-0 flex-wrap items-center gap-2 border-b border-fog-200 bg-white/90 px-3 py-2 backdrop-blur-md">
       <CumulusMark size={28} className="shrink-0" />
       <h1 className="mr-1 hidden font-display text-heading font-medium text-brand-900 sm:block">Cumulus</h1>
+      {onSearch ? <SearchBox onSearch={onSearch} /> : null}
 
       {locked ? null : (
         <div className="flex min-w-0 items-center gap-1.5">

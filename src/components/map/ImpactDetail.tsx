@@ -59,6 +59,37 @@ function TierCell({ label, tier, text, note, hint }: { label: string; tier: Tier
   );
 }
 
+/**
+ * What a person can do about a notice, with the deadline. General steps only, deliberately not legal advice: the
+ * deadline is an estimate (30 days from approval) and the exact route depends on the case.
+ */
+function ChallengeGuide({ daysLeft }: { daysLeft: number | null }) {
+  const open = daysLeft != null && daysLeft > 0;
+  return (
+    <Section
+      id="challenge"
+      title="How to challenge it"
+      summary={open ? `About ${daysLeft} days left (an estimate)` : 'The usual 30-day window has probably closed'}
+    >
+      <ol className="list-decimal space-y-1.5 pl-4 text-small text-fog-700">
+        <li>Read the decision and the Board's reason (below), and check what the notice allows.</li>
+        <li>If you can, visit the site and note what you see: dates, photos, birds or nests, old trees.</li>
+        <li>
+          {open ? <>Within the deadline, about {daysLeft} days from now, </> : <>Within 30 days of approval, </>}a decision can
+          usually be challenged with the Environmental Board (Keskkonnaamet) or taken to the administrative court.
+        </li>
+        <li>A forest NGO can help with the wording and with what counts as evidence.</li>
+      </ol>
+      <p className="mt-2 text-caption text-fog-500">
+        Not legal advice. The deadline here is estimated as 30 days from approval; check the exact date in the decision.{' '}
+        <a href="https://www.keskkonnaamet.ee" target="_blank" rel="noreferrer" className="font-semibold text-brand-700 hover:text-brand-900">
+          Keskkonnaamet
+        </a>
+      </p>
+    </Section>
+  );
+}
+
 function DecisionReason({ permitId }: { permitId: string }) {
   const [state, setState] = useState<'loading' | { text: string | null }>('loading');
   const started = useRef(false);
@@ -173,13 +204,15 @@ interface Props {
   onSpotlight?: (row: AroundRow | null) => void;
   /** Names of the protected areas the permit overlaps; null while still being checked. */
   protectedAreas?: string[] | null;
+  /** Follow buttons for those areas, shown under the answer. */
+  follow?: ReactNode;
 }
 
 /**
  * Body of the permit side panel. The verdict and suggested step are always shown; everything else sits in folding
  * sections (rank and evidence open, the rest closed), and long lists show their first lines with "Show N more".
  */
-export function ImpactDetail({ permitId, assessment, triage, settings, layers, around, spotlight, onSpotlight, protectedAreas }: Props) {
+export function ImpactDetail({ permitId, assessment, triage, settings, layers, around, spotlight, onSpotlight, protectedAreas, follow }: Props) {
   const pct = (n: number | null | undefined) => (n == null ? null : <CountUp value={n} />);
   const evidence = assessment
     ? [
@@ -225,6 +258,7 @@ export function ImpactDetail({ permitId, assessment, triage, settings, layers, a
               </span>
             </p>
           ) : null}
+          {follow}
           <div className="rounded-xl bg-fog-100 px-3 py-2.5">
             {around ? <p className="text-body font-medium text-fog-900">{around.summary}</p> : null}
             <p className={`${around ? 'mt-1 text-small text-fog-600' : 'text-body font-medium text-fog-800'}`}>{assessment.action}</p>
@@ -301,6 +335,7 @@ export function ImpactDetail({ permitId, assessment, triage, settings, layers, a
       ) : null}
 
       <div className="rise" style={step(3)}>
+        {assessment ? <ChallengeGuide daysLeft={assessment.daysLeftToDispute} /> : null}
         <DecisionReason key={permitId} permitId={permitId} />
         {assessment ? (
           <Section id="gaps" title="What this screen cannot see" summary={`${assessment.gaps.length} blind spots in the public data`}>

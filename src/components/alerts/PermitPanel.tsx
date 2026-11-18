@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Rss, Star } from 'lucide-react';
 import { useState } from 'react';
 
 import { FETCH_RADII_KM, WINDOW_YEAR_OPTIONS, type ImpactSettings } from '../../config/accumulatedImpact';
@@ -8,19 +8,70 @@ import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import { NordicForest } from '../brand/NordicForest';
 import { ImpactDetail } from '../map/ImpactDetail';
 import { Hint, SheetHandle } from '../ui/Section';
+import { areaFeedPath, type AreaEntry, type AreaReport } from '../../services/areaReport';
+import { loadWatched, saveWatched, type Watched } from './AreasList';
 
 interface Props {
   analysis: FocusAnalysis;
   settings: ImpactSettings;
   onSettingsChange: (next: ImpactSettings) => void;
   onBack: () => void;
+  /** The area report, so the protected areas this permit lies in can be followed from here. */
+  areas?: AreaReport | null;
+}
+
+/**
+ * "Follow" for the protected areas the permit lies in: a star (the same watch list as Browse by protected area, kept in
+ * this browser) and the area's feed for a reader or a feed-to-email service. Testers asked for this and did not find it.
+ */
+function FollowAreas({ entries }: { entries: AreaEntry[] }) {
+  const [watched, setWatched] = useState<Watched>(loadWatched);
+  if (!entries.length) return null;
+  const toggle = (id: string) => {
+    const next = { ...watched };
+    if (id in next) delete next[id];
+    else next[id] = new Date().toISOString().slice(0, 10);
+    setWatched(next);
+    saveWatched(next);
+  };
+  return (
+    <div className="space-y-1">
+      {entries.map((a) => {
+        const on = a.id in watched;
+        return (
+          <div key={a.id} className="flex items-center gap-2 text-small">
+            <button
+              type="button"
+              onClick={() => toggle(a.id)}
+              aria-pressed={on}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 font-semibold transition-colors ${
+                on ? 'border-sun bg-[#fdf3e0] text-[#80540a]' : 'border-fog-300 text-fog-700 hover:bg-fog-100'
+              }`}
+            >
+              <Star className={`h-3.5 w-3.5 ${on ? 'fill-sun text-sun' : ''}`} />
+              {on ? 'Following' : 'Follow'} {a.name}
+            </button>
+            <a
+              href={areaFeedPath(a.id)}
+              target="_blank"
+              rel="noreferrer"
+              title="New notices in this area as a feed: add it to a feed reader, or to a feed-to-email service to get them by email."
+              className="inline-flex items-center gap-1 text-caption font-medium text-brand-700 hover:text-brand-900"
+            >
+              <Rss className="h-3 w-3" /> Feed
+            </a>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 /**
  * Right-hand panel for the selected permit. It sits beside the map, never over it, so the whole radius stays in view,
  * and the radius and look-back controls stay pinned at the top instead of hiding below a popup's fold.
  */
-export function PermitPanel({ analysis, settings, onSettingsChange, onBack }: Props) {
+export function PermitPanel({ analysis, settings, onSettingsChange, onBack, areas }: Props) {
   const { focus, assessment, triage } = analysis;
   const [tall, setTall] = useState(false);
   if (!focus) return null;
@@ -113,6 +164,17 @@ export function PermitPanel({ analysis, settings, onSettingsChange, onBack }: Pr
           around={analysis.around}
           spotlight={analysis.spotlight}
           onSpotlight={analysis.setSpotlight}
+          follow={
+            areas ? (
+              <FollowAreas
+                entries={(analysis.overlapZones ?? [])
+                  .map((z) => areas.areas.find((a) => a.id === z.properties.code))
+                  .filter((a): a is AreaEntry => a != null)
+                  .filter((a, i, all) => all.findIndex((b) => b.id === a.id) === i)
+                  .slice(0, 3)}
+              />
+            ) : null
+          }
           protectedAreas={analysis.overlapZones?.map((z) => `${z.properties.name} (${(HABITAT_LAYER_BY_ID[z.properties.layerId]?.label ?? '').toLowerCase()})`) ?? null}
         />
       </div>

@@ -18,9 +18,9 @@ const PAGE = 30;
 const WATCH_KEY = 'cumulus-watched-areas';
 
 /** Watched areas and the day each was last opened. Kept in this browser only; nothing is sent anywhere. */
-type Watched = Record<string, string>;
+export type Watched = Record<string, string>;
 
-function loadWatched(): Watched {
+export function loadWatched(): Watched {
   try {
     const raw = localStorage.getItem(WATCH_KEY);
     return raw ? (JSON.parse(raw) as Watched) : {};
@@ -29,7 +29,7 @@ function loadWatched(): Watched {
   }
 }
 
-function saveWatched(w: Watched) {
+export function saveWatched(w: Watched) {
   try {
     localStorage.setItem(WATCH_KEY, JSON.stringify(w));
   } catch {

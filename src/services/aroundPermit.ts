@@ -113,7 +113,9 @@ export function aroundRows(i: AroundInput): AroundRow[] {
   return rows;
 }
 
-const PRESSURE_WORDS: Record<Tier, string> = { high: 'Busy area', medium: 'Busier than usual', low: 'Quiet area' };
+// Compared with other felling notices, so "low" means typical for a place where felling happens, never "quiet": a third of
+// the forest under notices can still be typical.
+const PRESSURE_WORDS: Record<Tier, string> = { high: 'Busy area', medium: 'Busier than usual', low: 'Typical for a felling area' };
 
 /** One plain sentence from the rows: how busy it is, then where the permit sits. */
 export function aroundSummary(rows: AroundRow[], pressure: Tier, share: number | null, scope?: { radiusKm: number; windowYears: number }): string {

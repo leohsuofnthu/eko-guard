@@ -225,6 +225,24 @@ export default function App() {
     });
   };
 
+  // The search box: a notice number opens that permit (fetched if the map has not loaded it); a place or protected area opens the
+  // best-ranked open notice that matches, ignoring case and Estonian letters (so "voru" finds Võru).
+  const handleSearch = (query: string): string | null => {
+    const digits = query.replace(/\s/g, '');
+    if (/^\d{6,}$/.test(digits)) {
+      handleFocusAlert(digits);
+      return null;
+    }
+    const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const q = fold(query.trim());
+    // Villages, municipalities, counties, and the protected areas a notice lies in (people search for "Haanja", a park).
+    const hits = (rankFeed?.items ?? []).filter((i) => [i.place, i.county ?? '', ...i.inside].some((t) => fold(t).includes(q)));
+    if (!hits.length) return `No open notice in the list matches "${query}". Try a notice number (500…).`;
+    const best = hits.reduce((a, b) => (b.rank > a.rank ? b : a));
+    handleFocusAlert(best.id);
+    return null;
+  };
+
   const handleToggleWorkCode = (code: WorkCodeFilterId) => {
     setSelectedWorkCodes((prev) => {
       if (prev.includes(code)) {
@@ -305,6 +323,7 @@ export default function App() {
       onRefresh={refresh}
       focusPermitId={showPermitPanel ? focusPermitId : null}
       onBack={backToList}
+      onSearch={handleSearch}
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
         {linkError ? (
@@ -360,6 +379,7 @@ export default function App() {
             settings={impactSettings}
             onSettingsChange={setImpactSettings}
             onBack={backToList}
+            areas={areaReport}
           />
         ) : (
           <AlertPanel

@@ -80,3 +80,8 @@ colours.
 - **First load:** the national notice and protected-area load waits until you zoom in, open a permit, pick a county or turn on alerts
   need it; the list, pins and a permit's own analysis load separately.
 - Species records are pink, never green: green read as "safe" in the workshop.
+- **Search** (top bar): a notice number opens that permit; a place, county or protected-area name opens the best-ranked
+  open notice there (case and Estonian letters ignored). On a phone it has its own row.
+- **Follow** (permit panel, under the protected-area line): a star per area with an area report, shared with Browse by
+  protected area, plus the area's feed.
+- **How to challenge it** (permit panel, closed): four general steps and the days left; marked not legal advice.
