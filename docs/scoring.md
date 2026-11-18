@@ -118,6 +118,28 @@ The score is placed against a **baseline** and turned into a tier: **Highest** i
 - **The baseline** is `NATIONAL_BASELINE`: 63 valid felling notices drawn at random (at least 3 km apart), each scored with the same code and leaving itself out. It replaces an earlier baseline of 167 random forest stands. Measured, the two are close (median score 48 against 49 at 3 km and 10 years), so the worry that notices would all look busy against random forest was small in practice; the notice baseline is still the right comparison group.
 - The radius (0.5–5 km) and look-back (1–15 years) recalculate instantly; a larger radius may fetch more data first. Notice data starts in 2018, so a 10- or 15-year look-back sees at most about eight years of notices. Clearcuts end in 2016.
 
+### Should recent notices count for more? (tested 18 Nov 2026, not adopted)
+
+Nearby notices already lose half their weight every 5 years. A workshop note asked for stronger weighting of recent
+ones. Tested on the calibration sample (27 disputes, 48 random notices), each notice scored as of its approval date,
+at the rank threshold where 2 of the 48 random notices are flagged:
+
+| Half-life of nearby notices | Disputes caught |
+|---|---|
+| 5 years (today) | 12 / 27 |
+| 3 years | 12 / 27 |
+| 2 years | 13 / 27 |
+| 1 year | 13 / 27 |
+
+The pressure score alone separates disputes from random notices more clearly with a short half-life (9 of 27 dispute
+medians above the random median at 5 years, 15 of 27 at 1 year), but pressure adds at most 4 points, so the rank gains
+one dispute: within the noise of this sample. Not adopted; worth retrying with a larger case set and a rebuilt
+baseline (a shorter half-life needs a new national baseline, see below).
+
+Found on the way: age is measured from today, not from the notice's approval date. For new notices the two are the
+same; when old disputes are re-scored, later notices count in full. Scoring them as of approval did not change the
+result above (12 / 27 either way).
+
 ## Baseline (fixed for now)
 
 `NATIONAL_BASELINE` in `src/config/nationalBaseline.ts` holds the pressure score at every tenth percentile for 63

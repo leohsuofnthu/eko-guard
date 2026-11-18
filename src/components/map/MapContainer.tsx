@@ -350,9 +350,9 @@ export function MapView({
         // What the background circles mean. Small, bottom left; the numbered pins explain themselves.
         <div className="pointer-events-none absolute bottom-6 left-2 z-[450] rounded-lg border border-fog-200 bg-white/95 px-2 py-1.5 shadow-card backdrop-blur-sm">
           <p className="max-w-[13rem] text-caption font-semibold leading-tight text-fog-800">
-            How much of each protected area has felling notices since 2018
+            Protected areas: share under felling notices since 2018
           </p>
-          <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+          <div className="mt-1 flex flex-col gap-0.5">
             {PRESSURE_STEPS.map((st) => (
               <span key={st.from} className="inline-flex items-center gap-1 text-caption text-fog-600">
                 <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: st.color }} />

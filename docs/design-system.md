@@ -86,7 +86,7 @@ colours.
   protected area, plus the area's feed.
 - **How to challenge it** (permit panel, closed): four general steps and the days left; marked not legal advice.
 - **Map tabs** (top of the map; hidden while a permit is open): **Look first** (numbered pins; zoom in for every notice
-  shape), **Pressure** (protected areas with 5%+ under notices since 2018 as circles in one colour, light orange to dark
-  red, with a legend; hover for name, share and trend, click to zoom in; from the nightly `areas.json`), **Protected
+  shape), **Pressure** (protected areas with 5%+ under notices since 2018 as circles in two levels, "Heavily cut"
+  (20%+, dark red) and "Some cutting" (5–20%, pale orange); hover for name, share and trend, click to zoom in; from the nightly `areas.json`), **Protected
   areas** (outlines by kind, with a legend on wide screens; loads the national data). On a phone the tabs have their own
   row below the map buttons.

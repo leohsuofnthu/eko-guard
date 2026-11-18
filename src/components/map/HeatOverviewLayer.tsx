@@ -15,11 +15,9 @@ interface HeatOverviewLayerProps {
 
 /** Share of an area under felling notices since 2018: four steps, faint to strong. Areas under 5% are not drawn. */
 export const PRESSURE_STEPS: { from: number; color: string; label: string }[] = [
-  // One colour, light to dark: more red means more of the area under notices (a mixed palette confused testers).
-  { from: 0.35, color: '#991b1b', label: '35% or more' },
-  { from: 0.2, color: '#dc2626', label: '20–35%' },
-  { from: 0.1, color: '#f97316', label: '10–20%' },
-  { from: 0.05, color: '#fdba74', label: '5–10%' },
+  // Two levels in plain words; the exact share is in the tooltip. More steps confused testers.
+  { from: 0.2, color: '#b91c1c', label: 'Heavily cut (20% or more)' },
+  { from: 0.05, color: '#fdba74', label: 'Some cutting (5–20%)' },
 ];
 const stepFor = (share: number) => PRESSURE_STEPS.find((s) => share >= s.from) ?? null;
 const TREND_WORDS: Record<Trend, string> = {
