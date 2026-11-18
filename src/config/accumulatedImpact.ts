@@ -66,7 +66,8 @@ export const PRESSURE_SOURCES: PressureSourceMeta[] = [
     id: 'species',
     label: 'Protected species',
     halfLifeYears: 10,
-    color: '#059669',
+    // Pink, not green: green dots were read as "safe" or "eco-friendly felling" in the workshop.
+    color: '#db2777',
     provenance: 'Public sightings; exact sites of the most protected species (categories I–II) are hidden.',
   },
 ];

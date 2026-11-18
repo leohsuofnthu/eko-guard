@@ -536,6 +536,22 @@ function zonePartNear(permit: Feature, zone: Feature): Feature | null {
   return part;
 }
 
+/** The protected or designated areas a permit really overlaps (not just near), using the same clipped test as the audit. */
+export function zonesOverlapping(permit: Feature, zones: ProtectedZoneFeature[]): ProtectedZoneFeature[] {
+  const box = featureBBox(permit);
+  return zones.filter((z) => {
+    const zb = featureBBox(z);
+    if (box && zb && !bboxesOverlap(box, zb)) return false;
+    const part = zonePartNear(permit, z);
+    if (!part) return false;
+    try {
+      return booleanIntersects(permit, part);
+    } catch {
+      return false;
+    }
+  });
+}
+
 function overlapArea(permit: Feature, zone: Feature): number | null {
   const hit = intersect({
     type: 'FeatureCollection',

@@ -167,6 +167,15 @@ export function FocusImpactLayer({ analysis, settings }: Props) {
           ) : null}
         </Pane>
       ) : null}
+      {analysis.overlapZones?.length ? (
+        // The protected areas the permit overlaps, drawn bold so "is it in a protected area?" can be seen, not only read.
+        <GeoJSON
+          key={`overlap|${focusId}|${analysis.overlapZones.length}`}
+          data={{ type: 'FeatureCollection', features: analysis.overlapZones } as never}
+          style={() => ({ color: '#059669', weight: 3, opacity: 1, fillColor: '#10b981', fillOpacity: 0.12 })}
+          onEachFeature={(f, layer) => layer.bindTooltip(String((f.properties as { name?: string })?.name ?? ''), { sticky: true })}
+        />
+      ) : null}
       <Circle
         center={[lat, lon]}
         radius={settings.radiusKm * 1000}

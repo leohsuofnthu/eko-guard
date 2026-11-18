@@ -8,7 +8,7 @@ import type { AroundRow } from '../../services/aroundPermit';
 import type { Triage } from '../../services/triageRank';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
 import { CountUp } from '../ui/CountUp';
-import { InfoToggle, SeeMore, Section } from '../ui/Section';
+import { Hint, InfoToggle, SeeMore, Section } from '../ui/Section';
 
 /** Tier colour as a small dot: the signal colours mean something, so they stay small and the text stays dark. */
 const TIER_DOT: Record<Tier | 'none', string> = {
@@ -43,10 +43,13 @@ const PRESSURE_LABEL: Record<Tier, string> = {
 const step = (i: number) => ({ '--i': i }) as CSSProperties;
 
 /** One tier in the summary row: label, dot and value, and an optional one-line note. */
-function TierCell({ label, tier, text, note }: { label: string; tier: Tier | 'none'; text?: string; note?: ReactNode }) {
+function TierCell({ label, tier, text, note, hint }: { label: string; tier: Tier | 'none'; text?: string; note?: ReactNode; hint?: ReactNode }) {
   return (
     <div className="min-w-0 flex-1 px-3 py-2.5">
-      <p className="eyebrow text-fog-500">{label}</p>
+      <p className="eyebrow flex items-center text-fog-500">
+        {label}
+        {hint ? <Hint label={label.toLowerCase()}>{hint}</Hint> : null}
+      </p>
       <p className="mt-1 flex items-center gap-1.5 text-body font-semibold text-fog-900">
         <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${TIER_DOT[tier]}`} />
         {text ?? TIER_LABEL[tier]}
@@ -99,7 +102,10 @@ function RankSection({ triage, layers }: { triage: Triage; layers?: MapLayers })
     >
       <div className="flex items-baseline gap-2">
         <span className="font-display text-display font-medium text-fog-900">{triage.rank.toFixed(1)}</span>
-        <span className="text-caption text-fog-500">points. Higher means look at it sooner.</span>
+        <span className="text-caption text-fog-500">
+          points. Higher means look at it sooner.
+          <Hint label="the look-first rank">The order to read notices in, built from the reasons below. It is not a risk score and not a finding that the permit is unlawful.</Hint>
+        </span>
       </div>
       {triage.parts.length ? (
         <SeeMore
@@ -165,13 +171,15 @@ interface Props {
   around?: { rows: AroundRow[]; summary: string } | null;
   spotlight?: AroundRow | null;
   onSpotlight?: (row: AroundRow | null) => void;
+  /** Names of the protected areas the permit overlaps; null while still being checked. */
+  protectedAreas?: string[] | null;
 }
 
 /**
  * Body of the permit side panel. The verdict and suggested step are always shown; everything else sits in folding
  * sections (rank and evidence open, the rest closed), and long lists show their first lines with "Show N more".
  */
-export function ImpactDetail({ permitId, assessment, triage, settings, layers, around, spotlight, onSpotlight }: Props) {
+export function ImpactDetail({ permitId, assessment, triage, settings, layers, around, spotlight, onSpotlight, protectedAreas }: Props) {
   const pct = (n: number | null | undefined) => (n == null ? null : <CountUp value={n} />);
   const evidence = assessment
     ? [
@@ -194,9 +202,29 @@ export function ImpactDetail({ permitId, assessment, triage, settings, layers, a
               tier={assessment.pressure === 'low' ? 'none' : assessment.pressure}
               text={PRESSURE_LABEL[assessment.pressure]}
               note={assessment.pressurePercentile == null ? undefined : <>Busier than {pct(assessment.pressurePercentile)}%</>}
+              hint={<>How much of the forest around it already has felling notices, compared with other notices. It is about the surroundings, not this permit.</>}
             />
-            <TierCell label="Sensitivity" tier={assessment.sensitivity} />
+            <TierCell
+              label="Sensitivity"
+              tier={assessment.sensitivity}
+              hint={<>What could be harmed here: protected areas, protected species and nesting birds on public record.</>}
+            />
           </div>
+          {protectedAreas ? (
+            // Task 3 in the workshop: the answer first, in one line, before anything else.
+            <p
+              className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-body font-semibold ${
+                protectedAreas.length ? 'border-[#f4c7bb] bg-[#fdece8] text-[#9c2d17]' : 'border-fog-200 bg-white text-fog-700'
+              }`}
+            >
+              <span aria-hidden className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${protectedAreas.length ? 'bg-ember' : 'bg-sage'}`} />
+              <span>
+                {protectedAreas.length
+                  ? `In a protected area: ${protectedAreas.slice(0, 2).join(', ')}${protectedAreas.length > 2 ? ` and ${protectedAreas.length - 2} more` : ''}`
+                  : 'Not in a protected area'}
+              </span>
+            </p>
+          ) : null}
           <div className="rounded-xl bg-fog-100 px-3 py-2.5">
             {around ? <p className="text-body font-medium text-fog-900">{around.summary}</p> : null}
             <p className={`${around ? 'mt-1 text-small text-fog-600' : 'text-body font-medium text-fog-800'}`}>{assessment.action}</p>

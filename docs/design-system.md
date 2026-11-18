@@ -56,7 +56,8 @@ green network, trails, buildings. (Roads were removed: they add no points.)
 
 ## The permit panel
 
-Always visible: permit title, deadline, radius and look-back, the Pressure/Sensitivity row, and a grey box with one
+Always visible: permit title, deadline (with a ?), radius as 1 / 3 / 5 km buttons and look-back (with a ?), the
+Pressure/Sensitivity row (each with a ?), a one-line answer to "is it in a protected area?" (red when it is), and a grey box with one
 plain sentence about what surrounds the permit (`aroundSummary`) and the suggested next step.
 Below that, in folding sections: **Around this permit** (open): short rows, number first, in map colours
 (`aroundRows` in `services/aroundPermit.ts`); tapping a row shows only that evidence on the map, and the full sentences
@@ -65,3 +66,15 @@ approved it** (closed, loads on open), **What this screen cannot see** (closed).
 
 The map legend (bottom left, permit view) is the same rows, so the panel and the map always use the same words and
 colours.
+
+## Help and first run
+
+- **`Hint`** (`ui/Section.tsx`): a small "?" that opens one plain sentence and a glossary link. Used for the words testers
+  mixed up: Pressure, Sensitivity, the look-first rank, the deadline, look-back.
+- **Tour** (`brand/Tour.tsx`): three steps after the welcome screen, once per browser (`cumulus.tour.done`); `/?tour=1`
+  replays it.
+- **Phones:** the list and permit panels have a grab bar (`SheetHandle`) that makes them tall, pushing the map aside;
+  the map legend is wide-screen only, since the same lines sit right below the map.
+- **First load:** the national notice and protected-area load waits until "Show notices", a permit, a county or alerts
+  need it; the list, pins and a permit's own analysis load separately.
+- Species records are pink, never green: green read as "safe" in the workshop.

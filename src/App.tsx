@@ -3,6 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { AlertPanel } from './components/alerts/AlertPanel';
 import { PermitPanel } from './components/alerts/PermitPanel';
 import { Intro, introAlreadySeen } from './components/brand/Intro';
+import { Tour, shouldShowTour } from './components/brand/Tour';
 import { useFocusAnalysis } from './hooks/useFocusAnalysis';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { MapView, type MapMode } from './components/map/MapContainer';
@@ -66,6 +67,7 @@ export default function App() {
   const [linkedPermit, setLinkedPermit] = useState<PermitFeature | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [linkId] = useState(linkedPermitId);
+  const [tourOpen, setTourOpen] = useState(shouldShowTour);
   const [linkSettled, setLinkSettled] = useState(linkId == null);
 
   const setWatch = (patch: Partial<WatchSettings>) => {
@@ -89,6 +91,9 @@ export default function App() {
     refresh,
   } = useSpatialAudit(query, {
     pollMs: watch.enabled ? Math.max(watch.pollMinutes, 1) * 60_000 : null,
+    // The national load (2,000 notice shapes and the protected areas, several MB) waits until something needs it: the
+    // notice shapes, a county, or alerts. The list, the pins and a permit's own analysis load separately and fast.
+    enabled: mapMode === 'detail' || query.regionId !== 'estonia' || watch.enabled,
   });
 
   const { feed: rankFeed } = useRankFeed();
@@ -283,6 +288,7 @@ export default function App() {
   return (
     <>
     {introDone ? null : <Intro onDone={() => setIntroDone(true)} />}
+    {introDone && tourOpen && !linkId ? <Tour onDone={() => setTourOpen(false)} /> : null}
     <DashboardLayout
       sources={sources}
       conflictCount={criticalAlerts.length}

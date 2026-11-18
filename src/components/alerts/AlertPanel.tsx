@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { AreaReport } from '../../services/areaReport';
 import type { RankFeed } from '../../services/rankFeed';
 import { NordicForest } from '../brand/NordicForest';
+import { SheetHandle } from '../ui/Section';
 import { AreasList } from './AreasList';
 import { LookFirstList, type SharedFilters } from './LookFirstList';
 
@@ -20,11 +21,13 @@ interface AlertPanelProps {
 /** The right-hand panel: one ranked list. The area report opens from a link at its end and has a way back. */
 export function AlertPanel({ focusedPermitId, onFocusAlert, feed, areas, shared }: AlertPanelProps) {
   const [showAreas, setShowAreas] = useState(false);
+  const [tall, setTall] = useState(false);
   const inAreas = showAreas && areas != null;
 
   return (
-    <div className="relative z-10 flex h-[46%] min-h-0 w-full shrink-0 flex-col overflow-hidden border-t border-fog-200 bg-white/85 shadow-float backdrop-blur-md lg:h-full lg:w-[304px] lg:border-l lg:border-t-0">
+    <div className={`relative z-10 flex ${tall ? 'h-[88%]' : 'h-[46%]'} min-h-0 transition-[height] duration-300 w-full shrink-0 flex-col overflow-hidden border-t border-fog-200 bg-white/85 shadow-float backdrop-blur-md lg:h-full lg:w-[304px] lg:border-l lg:border-t-0`}>
       <NordicForest className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-2/5 w-full lg:block" />
+      <SheetHandle tall={tall} onToggle={() => setTall((t) => !t)} />
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         <div className="border-b border-fog-200/80 bg-gradient-to-b from-brand-50/70 to-white px-4 py-3">
           {inAreas ? (

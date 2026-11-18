@@ -155,7 +155,6 @@ export function MapView({
   const zoneData = baseZones ?? protectedZones ?? EMPTY_ZONES;
   const permitData = permits ?? EMPTY_PERMITS;
   const basePermitData = basePermits ?? permitData;
-  const hasHeat = clusters.length > 0;
   const frameCenter = isOverview ? estonia.center : mapCenter;
   const frameZoom = isOverview ? estonia.zoom : mapZoom;
 
@@ -256,15 +255,13 @@ export function MapView({
       {/* Two controls at most: switch view, and reset. Help lives in the sidebar footer; phones zoom by pinching. */}
       <div className="absolute left-2 top-2 z-[450] flex items-center gap-1.5">
         {isOverview ? (
-          hasHeat ? (
-            <button
-              type="button"
-              onClick={() => onModeChange('detail')}
-              className="rounded-md border border-brand-200 bg-white/95 px-2.5 py-1.5 text-small font-semibold text-brand-800 shadow-sm hover:bg-brand-50"
-            >
-              Show notices
-            </button>
-          ) : null
+          <button
+            type="button"
+            onClick={() => onModeChange('detail')}
+            className="rounded-md border border-brand-200 bg-white/95 px-2.5 py-1.5 text-small font-semibold text-brand-800 shadow-sm hover:bg-brand-50"
+          >
+            Show notices
+          </button>
         ) : (
           <button
             type="button"
@@ -295,7 +292,8 @@ export function MapView({
 
       {!isOverview && focusedFeature && analysis.around?.rows.some((r) => r.layer) ? (
         // What the coloured dots and shapes are, in the same words and colours as "Around this permit". Tap = spotlight.
-        <div className="absolute bottom-6 left-2 z-[450] max-w-[60%] rounded-lg border border-fog-200 bg-white/95 p-1 shadow-card backdrop-blur-sm">
+        // Wide screens only: on a phone the same lines sit right below the map, and the legend would cover it.
+        <div className="absolute bottom-6 left-2 z-[450] hidden max-w-[60%] rounded-lg border border-fog-200 bg-white/95 p-1 shadow-card backdrop-blur-sm lg:block">
           {analysis.around.rows
             .filter((r) => r.layer)
             .map((r) => {

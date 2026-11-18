@@ -2,13 +2,14 @@ import { centroid } from '@turf/turf';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { fetchRadiusFor, type ImpactSettings } from '../config/accumulatedImpact';
+import { HABITAT_LAYER_BY_ID } from '../config/habitatLayers';
 import { DEFAULT_OVERLAYS, layersForRank, type OverlayKey, type OverlayToggles } from '../config/basemaps';
 import { designationConcentration } from '../services/designationConcentration';
 import { assessImpact, computeAccumulatedImpact } from '../services/accumulatedImpact';
 import { useContextLayers, useContextReading, useDecisionText } from '../services/contextLayers';
 import { aroundRows, aroundSummary, noticeShare, type AroundRow } from '../services/aroundPermit';
 import { usePressureNearby } from '../services/pressureLayers';
-import { fetchProtectedZonesAround, withHabitatOverlap } from '../services/spatialEngine';
+import { fetchProtectedZonesAround, withHabitatOverlap, zonesOverlapping } from '../services/spatialEngine';
 import { computeTriage, insideZoneLabels, isMissingNestingCondition, v6Inputs } from '../services/triageRank';
 import type { HabitatLayerId, PermitFeature, ProtectedZoneCollection, ProtectedZoneFeature } from '../types';
 
@@ -111,25 +112,32 @@ export function useFocusAnalysis(
     setLayers(layersForRank(triage.parts));
   }, [triage, focusId]);
 
+  // The protected areas the permit really overlaps: the direct answer to "is it in a protected area?", drawn bold on the map.
+  const overlapZones = useMemo(
+    () => (focus && aroundReady ? zonesOverlapping(focus, allZones?.features ?? []) : null),
+    [focus, aroundReady, allZones],
+  );
+
   // "Around this permit": short rows in map colours and one plain sentence; shared by the panel and the map legend.
   const aroundCard = useMemo(() => {
     if (!focus || !assessment || !contextReading) return null;
     const rows = aroundRows({
       inRange: assessment.impact.inRange,
       radiusKm: settings.radiusKm,
+      windowYears: settings.windowYears,
       context: contextReading,
-      insideZones: insideZoneLabels(focus, allZones?.features),
+      insideZones: (overlapZones ?? []).map((z) => `${HABITAT_LAYER_BY_ID[z.properties.layerId]?.label ?? z.properties.layerId}: ${z.properties.name}`),
       missingNestingCondition: isMissingNestingCondition(focus, contextReading),
     });
-    return { rows, summary: aroundSummary(rows, assessment.pressure, noticeShare(assessment.impact.inRange, settings.radiusKm)) };
-  }, [focus, assessment, contextReading, allZones, settings.radiusKm]);
+    return { rows, summary: aroundSummary(rows, assessment.pressure, noticeShare(assessment.impact.inRange, settings.radiusKm), settings) };
+  }, [focus, assessment, contextReading, overlapZones, settings]);
 
   // A tapped row: the map then shows only that evidence. Cleared when another permit opens.
   const [spotlight, setSpotlightState] = useState<{ id: string; row: AroundRow } | null>(null);
   const setSpotlight = useCallback((row: AroundRow | null) => setSpotlightState(row && focusId ? { id: focusId, row } : null), [focusId]);
   const activeSpotlight = spotlight?.id === focusId ? spotlight.row : null;
 
-  return { focus, lon, lat, pressure, context, layers, setLayer, assessment, triage, around: aroundCard, spotlight: activeSpotlight, setSpotlight };
+  return { focus, lon, lat, pressure, context, layers, setLayer, assessment, triage, overlapZones, around: aroundCard, spotlight: activeSpotlight, setSpotlight };
 }
 
 export type FocusAnalysis = ReturnType<typeof useFocusAnalysis>;

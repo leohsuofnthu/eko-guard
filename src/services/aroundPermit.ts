@@ -19,8 +19,12 @@ export interface AroundRow {
 export interface AroundInput {
   inRange: ScoredItem[];
   radiusKm: number;
+  /** The look-back in years; notices are only public from 2018. */
+  windowYears: number;
+  /** The current year, for the "since 2018" wording. */
+  year?: number;
   context: ContextReading | null;
-  /** "peatland: Lemmätsi madalsoo" etc.: designated areas that contain the permit. */
+  /** "Peatlands: Lemmätsi madalsoo" etc.: protected or designated areas the permit overlaps. */
   insideZones: string[];
   /** The decision sets no nesting-season condition although it should. */
   missingNestingCondition: boolean;
@@ -35,7 +39,7 @@ export const AROUND_COLORS = {
   inside: '#059669',
   nesting: '#e11d48',
   oldstands: '#f59e0b',
-  species: '#059669',
+  species: '#db2777',
   water: '#0284c7',
 };
 
@@ -43,6 +47,11 @@ export const AROUND_COLORS = {
 export function noticeShare(inRange: ScoredItem[], radiusKm: number): number | null {
   const ha = inRange.filter((r) => r.item.source === 'permit').reduce((s, r) => s + r.item.areaHa, 0);
   return ha > 0 ? Math.min(1, ha / (Math.PI * radiusKm ** 2 * 100)) : null;
+}
+
+/** "in the last 3 years", or "since 2018" when the look-back reaches past the first public notices. */
+export function noticeSpan(windowYears: number, year = new Date().getFullYear()): string {
+  return year - windowYears <= 2018 ? 'since 2018' : `in the last ${windowYears} year${windowYears === 1 ? '' : 's'}`;
 }
 
 /** Rows in a fixed order: what is cut around it, what protects it, what lives there. Only rows with something to say. */
@@ -58,7 +67,7 @@ export function aroundRows(i: AroundInput): AroundRow[] {
       key: 'permit',
       color: C.permit,
       value: notices.toLocaleString('en'),
-      label: `felling notices since 2018 · up to ${pct(share)} of the area`,
+      label: `felling notices ${noticeSpan(i.windowYears, i.year)} · up to ${pct(share)} of the area`,
       layer: 'dots',
       sources: ['permit'],
     });
@@ -72,9 +81,14 @@ export function aroundRows(i: AroundInput): AroundRow[] {
     rows.push({ key: 'extraction', color: C.extraction, value: String(extraction), label: 'mining or peat sites', layer: 'dots', sources: ['mining', 'peat'] });
   }
   if (i.insideZones.length) {
-    const names = i.insideZones.slice(0, 2).map((z) => z.split(':').slice(1).join(':').trim() || z);
+    // "Woodland key habitats: VEP nr.205073" → "VEP nr.205073 (woodland key habitats)": the kind, not only a code.
+    const names = i.insideZones.slice(0, 2).map((z) => {
+      const [kind, ...rest] = z.split(':');
+      const name = rest.join(':').trim();
+      return name ? `${name} (${kind.trim().toLowerCase()})` : z;
+    });
     const more = i.insideZones.length > 2 ? ` and ${i.insideZones.length - 2} more` : '';
-    rows.push({ key: 'inside', color: C.inside, value: 'Inside', label: names.join(', ') + more });
+    rows.push({ key: 'inside', color: C.inside, value: 'In', label: names.join(', ') + more });
   }
   const nesting = i.context?.nesting;
   if (nesting && nesting.redShare >= 0.1) {
@@ -102,7 +116,7 @@ export function aroundRows(i: AroundInput): AroundRow[] {
 const PRESSURE_WORDS: Record<Tier, string> = { high: 'Busy area', medium: 'Busier than usual', low: 'Quiet area' };
 
 /** One plain sentence from the rows: how busy it is, then where the permit sits. */
-export function aroundSummary(rows: AroundRow[], pressure: Tier, share: number | null): string {
+export function aroundSummary(rows: AroundRow[], pressure: Tier, share: number | null, scope?: { radiusKm: number; windowYears: number }): string {
   const amount =
     share == null
       ? ''
@@ -117,12 +131,17 @@ export function aroundSummary(rows: AroundRow[], pressure: Tier, share: number |
               : share >= 0.05
                 ? 'a small part'
                 : 'very little';
-  const parts = [amount ? `${PRESSURE_WORDS[pressure]}: ${amount} of the forest around it is under felling notices.` : `${PRESSURE_WORDS[pressure]}.`];
-  const where: string[] = [];
+  const where0 = scope ? ` within ${scope.radiusKm} km` : '';
+  const parts = [
+    amount
+      ? `${PRESSURE_WORDS[pressure]}: ${amount} of the forest${where0} around it is under felling notices.`
+      : `${PRESSURE_WORDS[pressure]}.`,
+  ];
   const inside = rows.find((r) => r.key === 'inside');
-  if (inside) where.push(`inside ${inside.label}`);
+  if (inside) parts.push(`It overlaps ${inside.label}.`);
+  const where: string[] = [];
   if (rows.some((r) => r.key === 'nesting')) where.push('in red nesting stands');
   if (rows.some((r) => r.key === 'oldstands')) where.push('on old pine or spruce');
-  if (where.length) parts.push(`The permit lies ${where.join(', ')}.`);
+  if (where.length) parts.push(`It lies ${where.join(', ')}.`);
   return parts.join(' ');
 }

@@ -131,3 +131,50 @@ export function InfoToggle({ label, children }: { label: string; children: React
     </div>
   );
 }
+
+/** A small "?" that opens one plain sentence in place, with a link to the glossary. For the words testers mixed up. */
+export function Hint({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-block align-middle">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((o) => !o);
+        }}
+        aria-expanded={open}
+        aria-label={`What is ${label}?`}
+        className="ml-1 grid h-4 w-4 place-items-center rounded-full border border-fog-300 bg-white text-[10px] font-bold leading-none text-fog-500 hover:border-fog-400 hover:text-fog-800"
+      >
+        ?
+      </button>
+      {open ? (
+        <span
+          role="note"
+          className="absolute left-0 top-5 z-30 block w-56 rounded-lg border border-fog-200 bg-white p-2.5 text-left text-small font-normal normal-case tracking-normal text-fog-700 shadow-float"
+        >
+          {children}{' '}
+          <a href="/help/#glossary" className="font-semibold text-brand-700 hover:text-brand-900">
+            Glossary
+          </a>
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Phone only: a grab bar at the top of a bottom panel. Tap to make the panel tall (map pushed aside) or half height. */
+export function SheetHandle({ tall, onToggle }: { tall: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={tall ? 'Show more map' : 'Show more list'}
+      aria-expanded={tall}
+      className="flex w-full shrink-0 justify-center py-1.5 lg:hidden"
+    >
+      <span className="h-1 w-10 rounded-full bg-fog-300" />
+    </button>
+  );
+}

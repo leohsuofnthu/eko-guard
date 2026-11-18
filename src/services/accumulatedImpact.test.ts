@@ -118,6 +118,7 @@ describe('aroundRows and aroundSummary', () => {
     const rows = aroundRows({
       inRange,
       radiusKm: 3,
+      windowYears: 10,
       context: { nesting: { redShare: 1, yellowShare: 0, protectedShare: 0, staleShare: 0 }, oldStands: { conifer100: 0.05, conifer150: 0, capped: false } } as never,
       insideZones: ['peatland: Lemmätsi madalsoo'],
       missingNestingCondition: true,
@@ -128,7 +129,7 @@ describe('aroundRows and aroundSummary', () => {
     expect(rows[3].label).toContain('no nesting condition');
     const share = noticeShare(inRange, 3);
     expect(aroundSummary(rows, 'high', share)).toBe(
-      'Busy area: about a third of the forest around it is under felling notices. The permit lies inside Lemmätsi madalsoo, in red nesting stands.',
+      'Busy area: about a third of the forest around it is under felling notices. It overlaps Lemmätsi madalsoo (peatland). It lies in red nesting stands.',
     );
   });
 });
