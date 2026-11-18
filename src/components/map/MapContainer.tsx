@@ -1,6 +1,6 @@
 import type L from 'leaflet';
 import { Loader2, LocateFixed, ZoomIn } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Component, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   MapContainer as LeafletMap,
   TileLayer,
@@ -61,19 +61,58 @@ function MapResizeWatcher() {
   return null;
 }
 
+/**
+ * A safety net around the map: if a map component throws, only the map area shows a short message and the list and
+ * panel keep working. Without it one map error blanked the whole page.
+ */
+export class MapErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.error('Map error:', error);
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 bg-fog-100 p-6 text-center">
+        <p className="text-body text-fog-700">The map could not be shown.</p>
+        <button
+          type="button"
+          onClick={() => this.setState({ failed: false })}
+          className="rounded-lg bg-brand-700 px-3 py-1.5 text-small font-semibold text-white hover:bg-brand-600"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+}
+
 /** One map for overview and detail (so moving between them is a flight, not a reload): keep its limits in step. */
 function BoundsController({ maxBounds, minZoom }: { maxBounds: L.LatLngBoundsExpression | undefined; minZoom: number | undefined }) {
   const map = useMap();
   useEffect(() => {
-    if (minZoom != null) map.setMinZoom(minZoom);
-    map.setMaxBounds(maxBounds ?? (null as unknown as L.LatLngBoundsExpression));
+    // Same guard as below: moving a hidden (zero-size) map throws.
+    const apply = () => {
+      if (minZoom != null) map.setMinZoom(minZoom);
+      map.setMaxBounds(maxBounds ?? (null as unknown as L.LatLngBoundsExpression));
+    };
+    if (map.getSize().x > 0) apply();
+    else {
+      map.once('resize', apply);
+      return () => {
+        map.off('resize', apply);
+      };
+    }
   }, [map, maxBounds, minZoom]);
   return null;
 }
 
 /** Zoom decides what the map shows, like any map app: pins when zoomed out, every notice shape when zoomed in. A gap
  * between the two levels stops it flickering at the edge. A selected permit keeps the shapes whatever the zoom. */
-const SHAPES_FROM_ZOOM = 9;
+export const SHAPES_FROM_ZOOM = 9;
 const PINS_BELOW_ZOOM = 8.5;
 function ZoomModeWatcher({ mode, focused, onModeChange }: { mode: MapMode; focused: boolean; onModeChange: (m: MapMode) => void }) {
   const map = useMapEvents({
@@ -101,7 +140,17 @@ function RegionFrameController({
   useEffect(() => {
     if (resetToken === 0) return;
     map.closePopup();
-    map.flyTo(center, zoom, { duration: 0.55 });
+    // On a phone the map can be hidden (zero size) while the list shows; flying then computes NaN and throws, which
+    // blanked the whole page. Jump there instead once the map is shown again.
+    if (map.getSize().x > 0) {
+      map.flyTo(center, zoom, { duration: 0.55 });
+      return;
+    }
+    const jump = () => map.setView(center, zoom, { animate: false });
+    map.once('resize', jump);
+    return () => {
+      map.off('resize', jump);
+    };
   }, [resetToken, center, zoom, map]);
   return null;
 }

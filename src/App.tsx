@@ -6,7 +6,7 @@ import { PermitPanel } from './components/alerts/PermitPanel';
 import { Tour, shouldShowTour } from './components/brand/Tour';
 import { useFocusAnalysis } from './hooks/useFocusAnalysis';
 import { DashboardLayout } from './components/layout/DashboardLayout';
-import { MapView, type MapMode, type MapTab } from './components/map/MapContainer';
+import { MapErrorBoundary, MapView, SHAPES_FROM_ZOOM, type MapMode, type MapTab } from './components/map/MapContainer';
 import {
   ALL_WORK_CODE_FILTERS,
   DEFAULT_SELECTED_WORK_CODES,
@@ -185,6 +185,9 @@ export default function App() {
   const backToList = () => {
     setFocusPermitId(null);
     setHomeToken((t) => t + 1);
+    // Set the view the zoom rule would give the area we fly back to (pins for the whole country): when the map was
+    // hidden on a phone it never zoomed in, so no zoom change would switch it back.
+    setMapMode(REGION_PRESETS[query.regionId].zoom >= SHAPES_FROM_ZOOM ? 'detail' : 'overview');
   };
 
   const enterDetailOnPermit = (permitId: string) => {
@@ -322,6 +325,7 @@ export default function App() {
             </button>
           </div>
         ) : (
+          <MapErrorBoundary>
           <MapView
             mode={mapMode}
             onModeChange={setMapMode}
@@ -356,6 +360,7 @@ export default function App() {
             permitCoverage={permitCoverage}
             phoneHidden={phoneView === 'list'}
           />
+          </MapErrorBoundary>
         )}
 
         {showPermitPanel ? (
