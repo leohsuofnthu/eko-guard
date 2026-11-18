@@ -3,7 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 import { AlertPanel } from './components/alerts/AlertPanel';
 import { PermitPanel } from './components/alerts/PermitPanel';
-import { Tour, shouldShowTour } from './components/brand/Tour';
+import { MAIN_TOUR, PERMIT_TOUR, Tour, shouldShowTour } from './components/brand/Tour';
 import { useFocusAnalysis } from './hooks/useFocusAnalysis';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { MapErrorBoundary, MapView, SHAPES_FROM_ZOOM, type MapMode, type MapTab } from './components/map/MapContainer';
@@ -75,7 +75,8 @@ export default function App() {
   const [linkedPermit, setLinkedPermit] = useState<PermitFeature | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [linkId] = useState(linkedPermitId);
-  const [tourOpen, setTourOpen] = useState(shouldShowTour);
+  const [tourOpen, setTourOpen] = useState(() => shouldShowTour('cumulus.tour.done'));
+  const [permitTourOpen, setPermitTourOpen] = useState(() => shouldShowTour('cumulus.tour.permit'));
   const [linkSettled, setLinkSettled] = useState(linkId == null);
 
   const {
@@ -303,7 +304,11 @@ export default function App() {
   return (
     <>
     {/* No welcome screen: the list shows at once, and the three-step tour orients first-time visitors. */}
-    {tourOpen && !linkId ? <Tour onDone={() => setTourOpen(false)} /> : null}
+    {tourOpen && !linkId ? <Tour steps={MAIN_TOUR} storageKey="cumulus.tour.done" onDone={() => setTourOpen(false)} /> : null}
+    {/* The permit view's own short tour, the first time a permit opens (after the main tour). */}
+    {!tourOpen && permitTourOpen && showPermitPanel && analysis.around ? (
+      <Tour steps={PERMIT_TOUR} storageKey="cumulus.tour.permit" onDone={() => setPermitTourOpen(false)} />
+    ) : null}
     <DashboardLayout sources={sources} onSearch={handleSearch}>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
         <button

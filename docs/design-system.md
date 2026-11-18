@@ -71,8 +71,10 @@ colours.
 
 - **`Hint`** (`ui/Section.tsx`): a small "?" that opens one plain sentence and a glossary link. Used for the words testers
   mixed up: the look-first rank, the deadline, look-back.
-- **Tour** (`brand/Tour.tsx`): three steps on the first visit (there is no welcome screen), once per browser (`cumulus.tour.done`); `/?tour=1`
-  replays it.
+- **Tour** (`brand/Tour.tsx`): pointing steps that ring the real element (`data-tour` names) and explain it beside it.
+  First visit: the list, the first card, search, the map tabs (`cumulus.tour.done`). First permit opened: the
+  protected-area answer, Around this permit, Map layers (`cumulus.tour.permit`). Steps whose element is off screen are
+  skipped (the map on a phone). `/?tour=1` replays both.
 - **Phones:** one thing at a time, the list first. A floating Map / List button switches between the full-screen list
   (or permit panel) and the full-screen map; opening a permit shows its panel, and the map, when shown, is already at it.
 - **First load:** the national notice and protected-area load waits until you zoom in, open a permit, pick a county or turn on alerts

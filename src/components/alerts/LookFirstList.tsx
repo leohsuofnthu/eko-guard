@@ -80,6 +80,7 @@ function GroupCard({
     <div className="rise" style={{ '--i': Math.min(index, 10) } as CSSProperties}>
       <button
         type="button"
+        data-tour={index === 0 ? 'first-card' : undefined}
         onClick={() => onFocus(g.best.id)}
         aria-pressed={selected}
         className={`flex w-full gap-2.5 rounded-xl border p-2.5 text-left transition-all duration-200 ${

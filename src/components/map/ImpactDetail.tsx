@@ -193,6 +193,7 @@ export function ImpactDetail({ permitId, assessment, triage, settings, layers, a
           {protectedAreas ? (
             // Task 3 in the workshop: the answer first, in one line, before anything else.
             <p
+              data-tour="protected-answer"
               className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-body font-semibold ${
                 protectedAreas.length ? 'border-[#f4c7bb] bg-[#fdece8] text-[#9c2d17]' : 'border-fog-200 bg-white text-fog-700'
               }`}
@@ -214,7 +215,7 @@ export function ImpactDetail({ permitId, assessment, triage, settings, layers, a
       )}
 
       {assessment ? (
-        <div className="rise" style={step(1)}>
+        <div className="rise" style={step(1)} data-tour="around">
           <Section
             id="around"
             title={`Around this permit · ${settings.radiusKm} km`}

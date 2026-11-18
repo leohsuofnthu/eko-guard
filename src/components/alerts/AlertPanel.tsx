@@ -25,7 +25,7 @@ export function AlertPanel({ focusedPermitId, onFocusAlert, feed, areas, shared,
   const inAreas = showAreas && areas != null;
 
   return (
-    <div className={`relative z-10 ${phoneHidden ? 'hidden lg:flex' : 'flex'} min-h-0 w-full flex-1 lg:flex-none flex-col overflow-hidden border-t border-fog-200 bg-white/85 shadow-float backdrop-blur-md lg:h-full lg:w-[304px] lg:border-l lg:border-t-0`}>
+    <div data-tour="list" className={`relative z-10 ${phoneHidden ? 'hidden lg:flex' : 'flex'} min-h-0 w-full flex-1 lg:flex-none flex-col overflow-hidden border-t border-fog-200 bg-white/85 shadow-float backdrop-blur-md lg:h-full lg:w-[304px] lg:border-l lg:border-t-0`}>
       <NordicForest className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-2/5 w-full lg:block" />
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         <div className="border-b border-fog-200/80 bg-gradient-to-b from-brand-50/70 to-white px-4 py-3">

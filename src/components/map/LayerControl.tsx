@@ -54,6 +54,7 @@ export function LayerControl({ overlays, onOverlayChange, nestingSeason, open: o
     <div className="absolute right-2 top-2 z-[450] flex flex-col items-end gap-1.5 text-caption">
       <button
         type="button"
+        data-tour="map-layers"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         className="inline-flex items-center gap-1 rounded-md border border-fog-200 bg-white/95 px-2 py-1 font-semibold text-fog-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-white"

@@ -1,68 +1,172 @@
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
-const KEY = 'cumulus.tour.done';
+/** One step: the element it points at (a `data-tour` name), a title and one or two sentences. */
+export interface TourStep {
+  target: string;
+  title: string;
+  text: string;
+}
 
-const STEPS = [
+/** First visit: what the screen is and how to start. */
+export const MAIN_TOUR: TourStep[] = [
   {
+    target: 'list',
     title: 'What to check',
-    text: 'The list on the right ranks felling notices that can still be challenged. The ones at the top are worth a look first.',
+    text: 'Felling notices that can still be challenged, ranked. The ones at the top are worth a look first.',
   },
   {
+    target: 'first-card',
     title: 'Tap one',
-    text: 'The map flies to it and rings it in yellow. The panel says first whether it is in a protected area.',
+    text: 'The map flies to it and the panel says what surrounds it.',
   },
   {
-    title: 'Around this permit',
-    text: 'Plain numbers for what is nearby, in the same colours as the map. Tap a line to see only that. Map layers adds more: trails, water, green network.',
+    target: 'search',
+    title: 'Looking for something?',
+    text: 'Type a notice number, a village or a protected area such as Haanja.',
+  },
+  {
+    target: 'map-tabs',
+    title: 'Three maps',
+    text: 'Look first shows the places to check, Pressure the most-cut protected areas, Protected areas their outlines.',
   },
 ];
 
-/** Shown once (or with /?tour=1): the workshop's most confusing moment was landing, so three short steps orient people. */
-export function shouldShowTour(): boolean {
+/** The first time a permit opens: the parts of the permit view worth knowing. */
+export const PERMIT_TOUR: TourStep[] = [
+  {
+    target: 'protected-answer',
+    title: 'The answer first',
+    text: 'Whether this permit lies in a protected area, and which one.',
+  },
+  {
+    target: 'around',
+    title: 'Around this permit',
+    text: 'What is nearby, in the same colours as the map. Tap a line to see only that on the map.',
+  },
+  {
+    target: 'map-layers',
+    title: 'More on the map',
+    text: 'Map layers switches on more: trails, water, the green network and others.',
+  },
+];
+
+const done = (key: string) => {
+  try {
+    return localStorage.getItem(key) === '1';
+  } catch {
+    return true; // storage blocked: do not nag on every visit
+  }
+};
+
+/** Show a tour once per browser (or always with /?tour=1, for testing and workshops). */
+export function shouldShowTour(key: string): boolean {
   try {
     if (new URLSearchParams(window.location.search).get('tour') === '1') return true;
-    return localStorage.getItem(KEY) !== '1';
   } catch {
-    return false;
+    /* no URL access */
   }
+  return !done(key);
 }
 
-export function Tour({ onDone }: { onDone: () => void }) {
+const visibleRect = (name: string): DOMRect | null => {
+  const el = document.querySelector(`[data-tour="${name}"]`);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 ? r : null;
+};
+
+/**
+ * A pointing tour: each step highlights the real element (the rest of the screen dims a little) and puts the explanation
+ * right next to it. A step whose element is not on screen (the map on a phone, say) is skipped.
+ */
+export function Tour({ steps, storageKey, onDone }: { steps: TourStep[]; storageKey: string; onDone: () => void }) {
   const [step, setStep] = useState(0);
+  const [rect, setRect] = useState<DOMRect | null>(null);
+  const [, setTick] = useState(0);
+
   const finish = () => {
     try {
-      localStorage.setItem(KEY, '1');
+      localStorage.setItem(storageKey, '1');
     } catch {
-      // storage blocked: the tour just shows again next time
+      /* storage blocked */
     }
     onDone();
   };
-  const s = STEPS[step];
-  const last = step === STEPS.length - 1;
+
+  // Find the element; wait a little for it (lists and panels load), and skip the step if it never appears.
+  useEffect(() => {
+    if (step >= steps.length) {
+      finish();
+      return;
+    }
+    setRect(null); // nothing shows while the next element is being found, so a skipped step never flashes
+    let tries = 0;
+    const find = () => {
+      const r = visibleRect(steps[step].target);
+      if (r) {
+        document.querySelector(`[data-tour="${steps[step].target}"]`)?.scrollIntoView({ block: 'nearest' });
+        setRect(visibleRect(steps[step].target));
+        return;
+      }
+      if (++tries > 10) setStep((s) => s + 1);
+      else timer = window.setTimeout(find, 200);
+    };
+    let timer = window.setTimeout(find, 50);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  // Follow the element when the window resizes or the page scrolls.
+  useLayoutEffect(() => {
+    const update = () => {
+      setRect(step < steps.length ? visibleRect(steps[step].target) : null);
+      setTick((t) => t + 1);
+    };
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+    };
+  }, [step, steps]);
+
+  if (step >= steps.length || !rect) return null;
+  const s = steps[step];
+  const last = step === steps.length - 1;
+  const pad = 6;
+  const cardW = Math.min(300, window.innerWidth - 24);
+  // Below the element when there is room, otherwise above it; kept inside the screen.
+  const below = rect.bottom + 180 < window.innerHeight;
+  const top = below ? rect.bottom + pad + 8 : Math.max(8, rect.top - pad - 8 - 170);
+  const left = Math.min(Math.max(12, rect.left + rect.width / 2 - cardW / 2), window.innerWidth - cardW - 12);
+
   return (
-    <div
-      role="dialog"
-      aria-label="Quick tour"
-      className="fixed left-1/2 top-16 z-[1200] w-[min(22rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-xl border border-fog-200 bg-white p-4 shadow-float"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <p className="eyebrow text-brand-700">
-          Step {step + 1} of {STEPS.length}
-        </p>
-        <button type="button" onClick={finish} aria-label="Skip the tour" className="-m-1 rounded p-1 text-fog-400 hover:text-fog-700">
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-      <h2 className="mt-1 font-display text-title font-medium text-fog-900">{s.title}</h2>
-      <p className="mt-1 text-body text-fog-700">{s.text}</p>
-      <div className="mt-3 flex items-center justify-between">
-        <div className="flex gap-1" aria-hidden>
-          {STEPS.map((_, i) => (
-            <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === step ? 'bg-brand-700' : 'bg-fog-300'}`} />
-          ))}
+    <div className="fixed inset-0 z-[1300]" role="dialog" aria-label="Quick tour">
+      {/* The highlight: a ring around the element, the rest dimmed by one big shadow. Clicks pass to nothing. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed rounded-xl ring-2 ring-sun transition-all duration-300"
+        style={{
+          top: rect.top - pad,
+          left: rect.left - pad,
+          width: rect.width + pad * 2,
+          height: rect.height + pad * 2,
+          boxShadow: '0 0 0 9999px rgb(10 51 41 / 0.35)',
+        }}
+      />
+      <div className="fixed rounded-xl border border-fog-200 bg-white p-4 shadow-float transition-all duration-300" style={{ top, left, width: cardW }}>
+        <div className="flex items-start justify-between gap-3">
+          <p className="eyebrow text-brand-700">
+            {step + 1} of {steps.length}
+          </p>
+          <button type="button" onClick={finish} aria-label="Skip the tour" className="-m-1 rounded p-1 text-fog-400 hover:text-fog-700">
+            <X className="h-4 w-4" />
+          </button>
         </div>
-        <div className="flex gap-2">
+        <h2 className="mt-1 font-display text-title font-medium text-fog-900">{s.title}</h2>
+        <p className="mt-1 text-body text-fog-700">{s.text}</p>
+        <div className="mt-3 flex items-center justify-end gap-2">
           {step > 0 ? (
             <button type="button" onClick={() => setStep(step - 1)} className="rounded-lg px-3 py-1.5 text-small font-semibold text-fog-600 hover:bg-fog-100">
               Back

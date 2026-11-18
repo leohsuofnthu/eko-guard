@@ -336,7 +336,7 @@ export function MapView({
 
       {focusPermitId ? null : (
         // Three maps for three questions: what to check, where the pressure is, what is protected.
-        <div role="tablist" aria-label="Map" className="absolute left-1/2 top-12 z-[455] flex -translate-x-1/2 sm:top-2 rounded-lg border border-fog-200 bg-white/95 p-0.5 shadow-card backdrop-blur-sm">
+        <div role="tablist" aria-label="Map" data-tour="map-tabs" className="absolute left-1/2 top-12 z-[455] flex -translate-x-1/2 sm:top-2 rounded-lg border border-fog-200 bg-white/95 p-0.5 shadow-card backdrop-blur-sm">
           {MAP_TABS.map(([id, label]) => (
             <button
               key={id}

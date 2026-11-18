@@ -48,6 +48,7 @@ function SearchBox({ onSearch }: { onSearch: (q: string) => string | null }) {
   return (
     <form
       role="search"
+      data-tour="search"
       onSubmit={(e) => {
         e.preventDefault();
         const query = q.trim();
