@@ -35,9 +35,8 @@ for everything else. Display and title use `font-display` (Fraunces); the rest u
 
 ## Top bar and list
 
-**Top bar: what the map loads.** Logo, area and time (segmented on a wide screen, a select on a phone), then icons:
-flagged count, alerts, refresh, help; data status only when something is wrong. No left panel. Area and time step
-aside while a permit is open.
+**Top bar:** logo, search and help, nothing else; a data-status note appears only when something is wrong. The area
+is found by searching; the time window is a small select on the map, shown only while notice shapes are drawn.
 
 **Right: one list.** No tabs. A switch picks **All risky** or **In protected areas**, each with its count. One Filter
 button (icon, with a count badge) opens county, "7 days or less", "No nesting condition", felling types, and, only in
@@ -58,8 +57,7 @@ green network, trails, buildings. (Roads were removed: they add no points.)
 
 ## The permit panel
 
-Always visible: permit title, deadline (with a ?), radius as 1 / 3 / 5 km buttons and look-back (with a ?), the
-Pressure/Sensitivity row (each with a ?), a one-line answer to "is it in a protected area?" (red when it is), and a grey box with one
+Always visible: permit title, deadline (with a ?), radius as 1 / 3 / 5 km buttons and look-back (with a ?), a one-line answer to "is it in a protected area?" (red when it is), and a grey box with one
 plain sentence about what surrounds the permit (`aroundSummary`) and the suggested next step.
 Below that, in folding sections: **Around this permit** (open): short rows, number first, in map colours
 (`aroundRows` in `services/aroundPermit.ts`); tapping a row shows only that evidence on the map, and the full sentences
@@ -72,8 +70,8 @@ colours.
 ## Help and first run
 
 - **`Hint`** (`ui/Section.tsx`): a small "?" that opens one plain sentence and a glossary link. Used for the words testers
-  mixed up: Pressure, Sensitivity, the look-first rank, the deadline, look-back.
-- **Tour** (`brand/Tour.tsx`): three steps after the welcome screen, once per browser (`cumulus.tour.done`); `/?tour=1`
+  mixed up: the look-first rank, the deadline, look-back.
+- **Tour** (`brand/Tour.tsx`): three steps on the first visit (there is no welcome screen), once per browser (`cumulus.tour.done`); `/?tour=1`
   replays it.
 - **Phones:** one thing at a time, the list first. A floating Map / List button switches between the full-screen list
   (or permit panel) and the full-screen map; opening a permit shows its panel, and the map, when shown, is already at it.

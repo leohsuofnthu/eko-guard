@@ -1,29 +1,13 @@
 import { Loader2 } from 'lucide-react';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { CONTEXT_FACT_META, PRESSURE_SOURCES, type ImpactSettings, type Tier } from '../../config/accumulatedImpact';
+import { CONTEXT_FACT_META, PRESSURE_SOURCES, type ImpactSettings } from '../../config/accumulatedImpact';
 import { OVERLAYS, REASON_LAYER, type OverlayKey, type OverlayToggles } from '../../config/basemaps';
 import type { Assessment } from '../../services/accumulatedImpact';
 import type { AroundRow } from '../../services/aroundPermit';
 import type { Triage } from '../../services/triageRank';
 import { fetchPermitDecisionReason } from '../../services/spatialEngine';
-import { CountUp } from '../ui/CountUp';
 import { Hint, InfoToggle, SeeMore, Section } from '../ui/Section';
-
-/** Tier colour as a small dot: the signal colours mean something, so they stay small and the text stays dark. */
-const TIER_DOT: Record<Tier | 'none', string> = {
-  high: 'bg-ember',
-  medium: 'bg-sun',
-  low: 'bg-sage',
-  none: 'bg-fog-300',
-};
-
-const TIER_LABEL: Record<Tier | 'none', string> = {
-  high: 'High',
-  medium: 'Medium',
-  low: 'Low',
-  none: 'None on record',
-};
 
 const COLOR: Record<string, string> = {
   ...Object.fromEntries(PRESSURE_SOURCES.map((s) => [s.id, s.color])),
@@ -33,31 +17,7 @@ const COLOR: Record<string, string> = {
 const provenanceFor = (source: string): string | undefined =>
   PRESSURE_SOURCES.find((s) => s.id === source)?.provenance ?? (CONTEXT_FACT_META as Record<string, { provenance: string }>)[source]?.provenance;
 
-/** Pressure is relative to Estonian forest, so "low" would wrongly suggest little cutting. */
-const PRESSURE_LABEL: Record<Tier, string> = {
-  high: 'Highest',
-  medium: 'Above typical',
-  low: 'Typical',
-};
-
 const step = (i: number) => ({ '--i': i }) as CSSProperties;
-
-/** One tier in the summary row: label, dot and value, and an optional one-line note. */
-function TierCell({ label, tier, text, note, hint }: { label: string; tier: Tier | 'none'; text?: string; note?: ReactNode; hint?: ReactNode }) {
-  return (
-    <div className="min-w-0 flex-1 px-3 py-2.5">
-      <p className="eyebrow flex items-center text-fog-500">
-        {label}
-        {hint ? <Hint label={label.toLowerCase()}>{hint}</Hint> : null}
-      </p>
-      <p className="mt-1 flex items-center gap-1.5 text-body font-semibold text-fog-900">
-        <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${TIER_DOT[tier]}`} />
-        {text ?? TIER_LABEL[tier]}
-      </p>
-      {note ? <p className="mt-0.5 text-caption text-fog-500">{note}</p> : null}
-    </div>
-  );
-}
 
 /**
  * What a person can do about a notice, with the deadline. General steps only, deliberately not legal advice: the
@@ -213,7 +173,6 @@ interface Props {
  * sections (rank and evidence open, the rest closed), and long lists show their first lines with "Show N more".
  */
 export function ImpactDetail({ permitId, assessment, triage, settings, layers, around, spotlight, onSpotlight, protectedAreas, follow }: Props) {
-  const pct = (n: number | null | undefined) => (n == null ? null : <CountUp value={n} />);
   const evidence = assessment
     ? [
         ...assessment.sensitivityReasons.map((text) => ({ text, color: 'var(--color-fog-800)', title: undefined as string | undefined })),
@@ -229,20 +188,6 @@ export function ImpactDetail({ permitId, assessment, triage, settings, layers, a
         </div>
       ) : (
         <div className="rise space-y-3 px-4 py-4" style={step(0)}>
-          <div className="flex divide-x divide-fog-200 rounded-xl border border-fog-200 bg-white">
-            <TierCell
-              label="Pressure"
-              tier={assessment.pressure === 'low' ? 'none' : assessment.pressure}
-              text={PRESSURE_LABEL[assessment.pressure]}
-              note={assessment.pressurePercentile == null ? undefined : <>Busier than {pct(assessment.pressurePercentile)}%</>}
-              hint={<>How much of the forest around it already has felling notices, compared with other notices. It is about the surroundings, not this permit.</>}
-            />
-            <TierCell
-              label="Sensitivity"
-              tier={assessment.sensitivity}
-              hint={<>What could be harmed here: protected areas, protected species and nesting birds on public record.</>}
-            />
-          </div>
           {protectedAreas ? (
             // Task 3 in the workshop: the answer first, in one line, before anything else.
             <p

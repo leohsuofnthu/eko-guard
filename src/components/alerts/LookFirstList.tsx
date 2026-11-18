@@ -173,7 +173,8 @@ interface LookFirstListProps {
  * button holds the rest. The felling types and protected-area kinds are the map's own filters, so list and map agree.
  */
 export function LookFirstList({ feed, focusedPermitId, onFocus, shared, onShowAreas }: LookFirstListProps) {
-  const [local, setLocal] = useState<Pick<FeedFilter, 'county' | 'urgent' | 'nestingGap'>>({ county: null, urgent: false, nestingGap: false });
+  // County is found with the search box in the top bar, so the filter only keeps what search cannot do.
+  const [local, setLocal] = useState<Pick<FeedFilter, 'urgent' | 'nestingGap'>>({ urgent: false, nestingGap: false });
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   const setFilter = (patch: Partial<typeof local>) => {
@@ -194,11 +195,6 @@ export function LookFirstList({ feed, focusedPermitId, onFocus, shared, onShowAr
     [local, shared.insideOnly, shared.workCodes, shared.zoneKinds, allTypes, allKinds],
   );
 
-  const counties = useMemo(() => {
-    const n = new Map<string, number>();
-    for (const i of feed.items) if (i.county) n.set(i.county, (n.get(i.county) ?? 0) + 1);
-    return [...n.entries()].sort((a, b) => b[1] - a[1]);
-  }, [feed]);
   const groups = useMemo(() => groupByPlace(filterFeed(feed.items, filter)), [feed, filter]);
   const count = (patch: Partial<FeedFilter>) => filterFeed(feed.items, { ...filter, ...patch }).length;
 
@@ -206,9 +202,9 @@ export function LookFirstList({ feed, focusedPermitId, onFocus, shared, onShowAr
   const share = notices ? scored / notices : 1;
   const updated = new Date(feed.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   const active =
-    (local.county != null ? 1 : 0) + (local.urgent ? 1 : 0) + (local.nestingGap ? 1 : 0) + (allTypes ? 0 : 1) + (shared.insideOnly && !allKinds ? 1 : 0);
+    (local.urgent ? 1 : 0) + (local.nestingGap ? 1 : 0) + (allTypes ? 0 : 1) + (shared.insideOnly && !allKinds ? 1 : 0);
   const reset = () => {
-    setLocal({ county: null, urgent: false, nestingGap: false });
+    setLocal({ urgent: false, nestingGap: false });
     shared.onReset();
   };
 
@@ -259,19 +255,6 @@ export function LookFirstList({ feed, focusedPermitId, onFocus, shared, onShowAr
 
         {open ? (
           <div className="space-y-3 pt-1">
-            <select
-              aria-label="County"
-              value={local.county ?? ''}
-              onChange={(e) => setFilter({ county: e.target.value || null })}
-              className="w-full rounded-lg border border-fog-300 bg-white/80 px-2 py-1.5 text-small text-fog-800 focus:border-brand-500 focus:outline-none"
-            >
-              <option value="">All counties</option>
-              {counties.map(([name, n]) => (
-                <option key={name} value={name}>
-                  {name.replace(' maakond', '')} ({n})
-                </option>
-              ))}
-            </select>
             <div className="flex flex-wrap gap-1.5">
               <Toggle on={local.urgent} label="7 days or less" count={count({ urgent: true })} onClick={() => setFilter({ urgent: !local.urgent })} />
               <Toggle

@@ -13,13 +13,15 @@ import type { ImpactSettings } from '../../config/accumulatedImpact';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import type { HeatCluster } from '../../services/heatClusters';
 import type { RankGroup } from '../../services/rankFeed';
-import type { HabitatLayerId, PermitCollection, ProtectedZoneCollection } from '../../types';
+import type { HabitatLayerId, PermitCollection, PermitCoverage, ProtectedZoneCollection } from '../../types';
 import type { AreaEntry } from '../../services/areaReport';
 import { nestingSeasonFor } from '../../services/accumulatedImpact';
 import {
+  DATE_WINDOWS,
   REGION_PRESETS,
   regionMaxBounds,
   regionMinZoom,
+  type DateWindowId,
   type RegionId,
 } from '../../config/regions';
 import { ClusterPermitPanel } from './ClusterPermitPanel';
@@ -139,6 +141,10 @@ interface MapViewProps {
   onTabChange: (tab: MapTab) => void;
   /** Phones show either the map or the list; true while the list is showing. */
   phoneHidden?: boolean;
+  /** The time window of the notices the map loads; chosen here because it only changes the notice shapes. */
+  dateWindowId: DateWindowId;
+  onDateWindowChange: (id: DateWindowId) => void;
+  permitCoverage?: PermitCoverage | null;
 }
 
 /** The map tabs: what to check first, where the pressure is, and the protected areas themselves. */
@@ -179,6 +185,9 @@ export function MapView({
   tab,
   onTabChange,
   phoneHidden = false,
+  dateWindowId,
+  onDateWindowChange,
+  permitCoverage,
 }: MapViewProps) {
   const [resetToken, setResetToken] = useState(0);
   const [basemapId, setBasemapId] = useState<BasemapId>(loadBasemap);
@@ -327,6 +336,26 @@ export function MapView({
         >
           <LocateFixed className="h-4 w-4" />
         </button>
+        {showShapes && !focused ? (
+          // Only while notice shapes are drawn: elsewhere the time window changes nothing on screen.
+          <select
+            aria-label="Notices from"
+            value={dateWindowId}
+            onChange={(e) => onDateWindowChange(e.target.value as DateWindowId)}
+            title={
+              permitCoverage && permitCoverage.total != null && permitCoverage.total > permitCoverage.shown
+                ? `The map holds the newest ${permitCoverage.shown.toLocaleString()} of ${permitCoverage.total.toLocaleString()} notices in this window.`
+                : 'Which notices the map shows'
+            }
+            className="rounded-md border border-fog-200 bg-white/95 px-1.5 py-1.5 text-small font-semibold text-fog-800 shadow-sm"
+          >
+            {DATE_WINDOWS.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+        ) : null}
         {showPins ? (
           <span className="pointer-events-none hidden items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-caption font-medium text-fog-600 shadow-sm sm:inline-flex">
             <ZoomIn className="h-3.5 w-3.5" /> Zoom in to see every notice

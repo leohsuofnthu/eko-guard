@@ -3,7 +3,6 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 import { AlertPanel } from './components/alerts/AlertPanel';
 import { PermitPanel } from './components/alerts/PermitPanel';
-import { Intro, introAlreadySeen } from './components/brand/Intro';
 import { Tour, shouldShowTour } from './components/brand/Tour';
 import { useFocusAnalysis } from './hooks/useFocusAnalysis';
 import { DashboardLayout } from './components/layout/DashboardLayout';
@@ -51,7 +50,8 @@ function linkedPermitId(): string | null {
 
 export default function App() {
   const [query, setQuery] = useState<AuditQuery>(DEFAULT_AUDIT_QUERY);
-  const [watch, setWatchState] = useState<WatchSettings>(() => loadWatchSettings());
+  // Alerts settings saved by earlier versions still apply; there is no control for them any more (Follow replaced it).
+  const [watch] = useState<WatchSettings>(() => loadWatchSettings());
   const [activeLayers, setActiveLayers] = useState<HabitatLayerId[]>(DEFAULT_LAYERS);
   // "In protected areas" in the list: the map then shows only notices inside the chosen kinds of area.
   const [insideOnly, setInsideOnly] = useState(false);
@@ -66,20 +66,11 @@ export default function App() {
   // Phones show one thing at a time, the list first; a floating button switches to the map and back.
   const [phoneView, setPhoneView] = useState<'list' | 'map'>('list');
   const [activeCluster, setActiveCluster] = useState<HeatCluster | null>(null);
-  const [introDone, setIntroDone] = useState(() => introAlreadySeen() || linkedPermitId() != null);
   const [linkedPermit, setLinkedPermit] = useState<PermitFeature | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [linkId] = useState(linkedPermitId);
   const [tourOpen, setTourOpen] = useState(shouldShowTour);
   const [linkSettled, setLinkSettled] = useState(linkId == null);
-
-  const setWatch = (patch: Partial<WatchSettings>) => {
-    setWatchState((prev) => {
-      const next = { ...prev, ...patch };
-      localStorage.setItem('eko-guard-watch', JSON.stringify(next));
-      return next;
-    });
-  };
 
   const {
     loading,
@@ -90,7 +81,6 @@ export default function App() {
     permits,
     permitCoverage,
     sources,
-    lastSyncedAt,
     refresh,
   } = useSpatialAudit(query, {
     pollMs: watch.enabled ? Math.max(watch.pollMinutes, 1) * 60_000 : null,
@@ -303,24 +293,9 @@ export default function App() {
 
   return (
     <>
-    {introDone ? null : <Intro onDone={() => setIntroDone(true)} />}
-    {introDone && tourOpen && !linkId ? <Tour onDone={() => setTourOpen(false)} /> : null}
-    <DashboardLayout
-      sources={sources}
-      conflictCount={criticalAlerts.length}
-      regionId={query.regionId}
-      dateWindowId={query.dateWindowId}
-      permitCoverage={permitCoverage}
-      onRegionChange={(regionId) => setQuery((q) => ({ ...q, regionId }))}
-      onDateWindowChange={(dateWindowId) => setQuery((q) => ({ ...q, dateWindowId }))}
-      watch={watch}
-      onWatchChange={setWatch}
-      lastSyncedAt={lastSyncedAt}
-      onRefresh={refresh}
-      focusPermitId={showPermitPanel ? focusPermitId : null}
-      onBack={backToList}
-      onSearch={handleSearch}
-    >
+    {/* No welcome screen: the list shows at once, and the three-step tour orients first-time visitors. */}
+    {tourOpen && !linkId ? <Tour onDone={() => setTourOpen(false)} /> : null}
+    <DashboardLayout sources={sources} onSearch={handleSearch}>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
         <button
           type="button"
@@ -376,6 +351,9 @@ export default function App() {
             areas={areaReport?.areas}
             tab={mapTab}
             onTabChange={setMapTab}
+            dateWindowId={query.dateWindowId}
+            onDateWindowChange={(dateWindowId) => setQuery((q) => ({ ...q, dateWindowId }))}
+            permitCoverage={permitCoverage}
             phoneHidden={phoneView === 'list'}
           />
         )}
