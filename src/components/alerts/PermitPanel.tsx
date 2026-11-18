@@ -7,7 +7,7 @@ import { HABITAT_LAYER_BY_ID } from '../../config/habitatLayers';
 import type { FocusAnalysis } from '../../hooks/useFocusAnalysis';
 import { NordicForest } from '../brand/NordicForest';
 import { ImpactDetail } from '../map/ImpactDetail';
-import { Hint, SheetHandle } from '../ui/Section';
+import { Hint } from '../ui/Section';
 import { areaFeedPath, type AreaEntry, type AreaReport } from '../../services/areaReport';
 import { loadWatched, saveWatched, type Watched } from './AreasList';
 
@@ -18,6 +18,8 @@ interface Props {
   onBack: () => void;
   /** The area report, so the protected areas this permit lies in can be followed from here. */
   areas?: AreaReport | null;
+  /** Phones show either the panel or the map; true while the map is showing. */
+  phoneHidden?: boolean;
 }
 
 /**
@@ -71,17 +73,15 @@ function FollowAreas({ entries }: { entries: AreaEntry[] }) {
  * Right-hand panel for the selected permit. It sits beside the map, never over it, so the whole radius stays in view,
  * and the radius and look-back controls stay pinned at the top instead of hiding below a popup's fold.
  */
-export function PermitPanel({ analysis, settings, onSettingsChange, onBack, areas }: Props) {
+export function PermitPanel({ analysis, settings, onSettingsChange, onBack, areas, phoneHidden = false }: Props) {
   const { focus, assessment, triage } = analysis;
-  const [tall, setTall] = useState(false);
   if (!focus) return null;
   const p = focus.properties;
   const felling = WORK_TYPE_LABELS[p.workCode as keyof typeof WORK_TYPE_LABELS]?.split(' (')[0];
 
   return (
-    <div key={p.id} className={`panel-in relative z-10 flex ${tall ? 'h-[88%]' : 'h-[52%]'} min-h-0 transition-[height] duration-300 w-full shrink-0 flex-col overflow-hidden border-t border-fog-200 bg-white/85 shadow-float backdrop-blur-md lg:h-full lg:w-[304px] lg:border-l lg:border-t-0`}>
+    <div key={p.id} className={`panel-in relative z-10 ${phoneHidden ? 'hidden lg:flex' : 'flex'} min-h-0 w-full flex-1 lg:flex-none flex-col overflow-hidden border-t border-fog-200 bg-white/85 shadow-float backdrop-blur-md lg:h-full lg:w-[304px] lg:border-l lg:border-t-0`}>
       <NordicForest className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-2/5 w-full lg:block" />
-      <SheetHandle tall={tall} onToggle={() => setTall((t) => !t)} />
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
       <div className="border-b border-fog-200/80 bg-gradient-to-b from-brand-50/70 to-white px-4 pb-3.5 pt-3">
         <button

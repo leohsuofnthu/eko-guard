@@ -163,18 +163,3 @@ export function Hint({ label, children }: { label: string; children: ReactNode }
     </span>
   );
 }
-
-/** Phone only: a grab bar at the top of a bottom panel. Tap to make the panel tall (map pushed aside) or half height. */
-export function SheetHandle({ tall, onToggle }: { tall: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={tall ? 'Show more map' : 'Show more list'}
-      aria-expanded={tall}
-      className="flex w-full shrink-0 justify-center py-1.5 lg:hidden"
-    >
-      <span className="h-1 w-10 rounded-full bg-fog-300" />
-    </button>
-  );
-}

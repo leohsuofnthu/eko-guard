@@ -75,8 +75,8 @@ colours.
   mixed up: Pressure, Sensitivity, the look-first rank, the deadline, look-back.
 - **Tour** (`brand/Tour.tsx`): three steps after the welcome screen, once per browser (`cumulus.tour.done`); `/?tour=1`
   replays it.
-- **Phones:** the list and permit panels have a grab bar (`SheetHandle`) that makes them tall, pushing the map aside;
-  the map legend is wide-screen only, since the same lines sit right below the map.
+- **Phones:** one thing at a time, the list first. A floating Map / List button switches between the full-screen list
+  (or permit panel) and the full-screen map; opening a permit shows its panel, and the map, when shown, is already at it.
 - **First load:** the national notice and protected-area load waits until you zoom in, open a permit, pick a county or turn on alerts
   need it; the list, pins and a permit's own analysis load separately.
 - Species records are pink, never green: green read as "safe" in the workshop.

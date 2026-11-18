@@ -1,3 +1,4 @@
+import { List, Map as MapIcon } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 import { AlertPanel } from './components/alerts/AlertPanel';
@@ -62,6 +63,8 @@ export default function App() {
   const [focusToken, setFocusToken] = useState(0);
   const [mapMode, setMapMode] = useState<MapMode>('overview');
   const [mapTab, setMapTab] = useState<MapTab>('first');
+  // Phones show one thing at a time, the list first; a floating button switches to the map and back.
+  const [phoneView, setPhoneView] = useState<'list' | 'map'>('list');
   const [activeCluster, setActiveCluster] = useState<HeatCluster | null>(null);
   const [introDone, setIntroDone] = useState(() => introAlreadySeen() || linkedPermitId() != null);
   const [linkedPermit, setLinkedPermit] = useState<PermitFeature | null>(null);
@@ -195,6 +198,7 @@ export default function App() {
   };
 
   const enterDetailOnPermit = (permitId: string) => {
+    setPhoneView('list'); // on a phone, a chosen permit opens in the full-screen panel
     setActiveCluster(null);
     setMapMode('detail');
     setFocusPermitId(permitId);
@@ -318,6 +322,14 @@ export default function App() {
       onSearch={handleSearch}
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+        <button
+          type="button"
+          onClick={() => setPhoneView((v) => (v === 'list' ? 'map' : 'list'))}
+          className="fixed bottom-5 left-1/2 z-[1100] inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-fog-900 px-4 py-2.5 text-small font-semibold text-white shadow-float lg:hidden"
+        >
+          {phoneView === 'list' ? <MapIcon className="h-4 w-4" /> : <List className="h-4 w-4" />}
+          {phoneView === 'list' ? 'Map' : 'List'}
+        </button>
         {linkError ? (
           <div role="alert" className="absolute left-1/2 top-3 z-[1200] -translate-x-1/2 rounded-lg bg-white px-4 py-2 text-body text-red-700 shadow">
             {linkError}
@@ -364,6 +376,7 @@ export default function App() {
             areas={areaReport?.areas}
             tab={mapTab}
             onTabChange={setMapTab}
+            phoneHidden={phoneView === 'list'}
           />
         )}
 
@@ -374,6 +387,7 @@ export default function App() {
             onSettingsChange={setImpactSettings}
             onBack={backToList}
             areas={areaReport}
+            phoneHidden={phoneView === 'map'}
           />
         ) : (
           <AlertPanel
@@ -381,6 +395,7 @@ export default function App() {
             onFocusAlert={handleFocusAlert}
             feed={rankFeed}
             areas={areaReport}
+            phoneHidden={phoneView === 'map'}
             shared={{
               insideOnly,
               onInsideOnly: setInsideOnly,

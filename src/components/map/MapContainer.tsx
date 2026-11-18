@@ -137,6 +137,8 @@ interface MapViewProps {
   areas?: AreaEntry[];
   tab: MapTab;
   onTabChange: (tab: MapTab) => void;
+  /** Phones show either the map or the list; true while the list is showing. */
+  phoneHidden?: boolean;
 }
 
 /** The map tabs: what to check first, where the pressure is, and the protected areas themselves. */
@@ -176,6 +178,7 @@ export function MapView({
   areas,
   tab,
   onTabChange,
+  phoneHidden = false,
 }: MapViewProps) {
   const [resetToken, setResetToken] = useState(0);
   const [basemapId, setBasemapId] = useState<BasemapId>(loadBasemap);
@@ -210,7 +213,7 @@ export function MapView({
     : [];
 
   return (
-    <div className="relative min-h-0 flex-1 bg-fog-100">
+    <div className={`${phoneHidden ? 'hidden lg:block' : ''} relative min-h-0 flex-1 bg-fog-100`}>
       <LeafletMap
         key={regionKey}
         center={isOverview ? estonia.center : mapCenter}

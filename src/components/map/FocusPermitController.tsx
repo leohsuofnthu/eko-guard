@@ -39,12 +39,19 @@ export function FocusPermitController({
       ]);
     }
 
-    // One smooth flight from wherever the map is (the overview included) to the permit and its circle.
-    map.flyToBounds(bounds, {
-      padding: [32, 32],
-      maxZoom: 17,
-      duration: 0.9,
-    });
+    // One smooth flight from wherever the map is (the overview included) to the permit and its circle. On a phone the
+    // map can be hidden (zero size) while the list shows: fly once it is shown and has a size again.
+    const opts = { padding: [32, 32] as [number, number], maxZoom: 17 };
+    if (map.getSize().x > 0) {
+      map.flyToBounds(bounds, { ...opts, duration: 0.9 });
+      return;
+    }
+    // Hidden on a phone: when the map is shown it is already at the permit, no flight needed.
+    const jump = () => map.fitBounds(bounds, { ...opts, animate: false });
+    map.once('resize', jump);
+    return () => {
+      map.off('resize', jump);
+    };
   }, [permitId, focusToken, permits, radiusKm, map]);
 
   return null;
