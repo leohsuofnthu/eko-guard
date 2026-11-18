@@ -6,7 +6,7 @@ import { Intro, introAlreadySeen } from './components/brand/Intro';
 import { Tour, shouldShowTour } from './components/brand/Tour';
 import { useFocusAnalysis } from './hooks/useFocusAnalysis';
 import { DashboardLayout } from './components/layout/DashboardLayout';
-import { MapView, type MapMode } from './components/map/MapContainer';
+import { MapView, type MapMode, type MapTab } from './components/map/MapContainer';
 import {
   ALL_WORK_CODE_FILTERS,
   DEFAULT_SELECTED_WORK_CODES,
@@ -61,6 +61,7 @@ export default function App() {
   const [focusPermitId, setFocusPermitId] = useState<string | null>(null);
   const [focusToken, setFocusToken] = useState(0);
   const [mapMode, setMapMode] = useState<MapMode>('overview');
+  const [mapTab, setMapTab] = useState<MapTab>('first');
   const [activeCluster, setActiveCluster] = useState<HeatCluster | null>(null);
   const [introDone, setIntroDone] = useState(() => introAlreadySeen() || linkedPermitId() != null);
   const [linkedPermit, setLinkedPermit] = useState<PermitFeature | null>(null);
@@ -92,7 +93,7 @@ export default function App() {
     pollMs: watch.enabled ? Math.max(watch.pollMinutes, 1) * 60_000 : null,
     // The national load (2,000 notice shapes and the protected areas, several MB) waits until something needs it: the
     // notice shapes, a county, or alerts. The list, the pins and a permit's own analysis load separately and fast.
-    enabled: mapMode === 'detail' || query.regionId !== 'estonia' || watch.enabled,
+    enabled: mapMode === 'detail' || mapTab === 'areas' || query.regionId !== 'estonia' || watch.enabled,
   });
 
   const { feed: rankFeed } = useRankFeed();
@@ -361,6 +362,8 @@ export default function App() {
             progress={progress}
             homeToken={homeToken}
             areas={areaReport?.areas}
+            tab={mapTab}
+            onTabChange={setMapTab}
           />
         )}
 

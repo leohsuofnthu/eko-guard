@@ -85,6 +85,8 @@ colours.
 - **Follow** (permit panel, under the protected-area line): a star per area with an area report, shared with Browse by
   protected area, plus the area's feed.
 - **How to challenge it** (permit panel, closed): four general steps and the days left; marked not legal advice.
-- **Pressure overview** (zoomed out): each protected area with an area report and 5% or more under notices since 2018
-  is a circle behind the pins, sized by area and coloured in four steps (5–10, 10–20, 20–35, 35%+), with a small
-  legend. Hover: name, share and trend; click: zoom in. Data: the nightly `areas.json`, so it shows at once.
+- **Map tabs** (top of the map; hidden while a permit is open): **Look first** (numbered pins; zoom in for every notice
+  shape), **Pressure** (protected areas with 5%+ under notices since 2018 as circles in one colour, light orange to dark
+  red, with a legend; hover for name, share and trend, click to zoom in; from the nightly `areas.json`), **Protected
+  areas** (outlines by kind, with a legend on wide screens; loads the national data). On a phone the tabs have their own
+  row below the map buttons.

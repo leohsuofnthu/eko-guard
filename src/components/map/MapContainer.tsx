@@ -35,6 +35,7 @@ import { FocusImpactLayer } from './FocusImpactLayer';
 import { LayerControl } from './LayerControl';
 import { FocusPermitController } from './FocusPermitController';
 import { HeatOverviewLayer, PRESSURE_STEPS } from './HeatOverviewLayer';
+import { HABITAT_LAYERS } from '../../config/habitatLayers';
 import { PermitsLayer } from './PermitsLayer';
 import { ProtectedZoneLayer } from './ProtectedZoneLayer';
 
@@ -132,9 +133,19 @@ interface MapViewProps {
   progress?: { percent: number; label: string } | null;
   /** Bumped when the user leaves a permit: the map flies back out to the chosen area. */
   homeToken?: number;
-  /** Protected areas from the nightly area report: the pressure circles in the overview. */
+  /** Protected areas from the nightly area report: the pressure circles. */
   areas?: AreaEntry[];
+  tab: MapTab;
+  onTabChange: (tab: MapTab) => void;
 }
+
+/** The map tabs: what to check first, where the pressure is, and the protected areas themselves. */
+export type MapTab = 'first' | 'pressure' | 'areas';
+const MAP_TABS: [MapTab, string][] = [
+  ['first', 'Look first'],
+  ['pressure', 'Pressure'],
+  ['areas', 'Protected areas'],
+];
 
 export function MapView({
   mode,
@@ -163,11 +174,18 @@ export function MapView({
   progress = null,
   homeToken = 0,
   areas,
+  tab,
+  onTabChange,
 }: MapViewProps) {
   const [resetToken, setResetToken] = useState(0);
   const [basemapId, setBasemapId] = useState<BasemapId>(loadBasemap);
   const basemap = BASEMAPS.find((b) => b.id === basemapId) ?? BASEMAPS[0];
   const isOverview = mode === 'overview';
+  // What each map tab draws. A selected permit always gets its own view (shapes, ring, evidence).
+  const focused = Boolean(focusPermitId);
+  const showPins = !focused && tab === 'first' && isOverview;
+  const showPressure = !focused && tab === 'pressure';
+  const showShapes = focused || (tab === 'first' && !isOverview) || tab === 'areas';
   const estonia = REGION_PRESETS.estonia;
   const selectedRegion = REGION_PRESETS[regionKey as RegionId] ?? estonia;
   /** Overview = national heat; detail = selected monitor area */
@@ -207,7 +225,7 @@ export function MapView({
         <ZoomControl position="bottomright" />
         <MapResizeWatcher />
         <BoundsController maxBounds={maxBounds} minZoom={minZoom} />
-        <ZoomModeWatcher mode={mode} focused={Boolean(focusPermitId)} onModeChange={onModeChange} />
+        <ZoomModeWatcher mode={mode} focused={Boolean(focusPermitId) || tab !== 'first'} onModeChange={onModeChange} />
         <RegionFrameController
           center={frameCenter}
           zoom={frameZoom}
@@ -229,9 +247,10 @@ export function MapView({
           maxZoom={20}
         />
 
-        {isOverview ? (
-          <HeatOverviewLayer areas={areas} pins={pins} onSelectPin={onSelectPermit} />
-        ) : (
+        {showPins || showPressure ? (
+          <HeatOverviewLayer areas={showPressure ? areas : undefined} pins={showPins ? pins : undefined} onSelectPin={onSelectPermit} />
+        ) : null}
+        {showShapes ? (
           <>
             <ProtectedZoneLayer data={zoneData} activeLayers={activeLayers} dimmed={Boolean(focusPermitId)} />
             <PermitsLayer
@@ -251,12 +270,32 @@ export function MapView({
               radiusKm={impactSettings.radiusKm}
             />
           </>
-        )}
+        ) : null}
       </LeafletMap>
+
+      {focusPermitId ? null : (
+        // Three maps for three questions: what to check, where the pressure is, what is protected.
+        <div role="tablist" aria-label="Map" className="absolute left-1/2 top-12 z-[455] flex -translate-x-1/2 sm:top-2 rounded-lg border border-fog-200 bg-white/95 p-0.5 shadow-card backdrop-blur-sm">
+          {MAP_TABS.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => onTabChange(id)}
+              className={`whitespace-nowrap rounded-md px-2.5 py-1 text-small font-semibold transition-all ${
+                tab === id ? 'bg-brand-700 text-white shadow-sm' : 'text-fog-600 hover:text-fog-900'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {(loading || progress) && (
         // A small pill, not a modal: the lists and the panel keep working while the map data arrives.
-        <div role="status" className="pointer-events-none absolute left-1/2 top-2 z-[460] w-56 -translate-x-1/2 rounded-full border border-fog-200 bg-white/95 px-3 py-1.5 shadow-card backdrop-blur-sm">
+        <div role="status" className="pointer-events-none absolute left-1/2 top-[5.5rem] z-[460] w-56 -translate-x-1/2 rounded-full sm:top-12 border border-fog-200 bg-white/95 px-3 py-1.5 shadow-card backdrop-blur-sm">
           <div className="flex items-center gap-2 text-caption text-fog-700">
             <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brand-600" />
             <span className="truncate">{progress?.label ?? (loading ? 'Loading notices…' : 'Loading protected areas…')}</span>
@@ -285,17 +324,34 @@ export function MapView({
         >
           <LocateFixed className="h-4 w-4" />
         </button>
-        {isOverview ? (
-          <span className="pointer-events-none inline-flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-caption font-medium text-fog-600 shadow-sm">
+        {showPins ? (
+          <span className="pointer-events-none hidden items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-caption font-medium text-fog-600 shadow-sm sm:inline-flex">
             <ZoomIn className="h-3.5 w-3.5" /> Zoom in to see every notice
           </span>
         ) : null}
       </div>
 
-      {isOverview && areas?.length ? (
+      {tab === 'areas' && !focused ? (
+        // What each colour of outline is. Small, bottom left.
+        <div className="pointer-events-none absolute bottom-6 left-2 z-[450] hidden max-w-[60%] rounded-lg border border-fog-200 bg-white/95 px-2 py-1.5 shadow-card backdrop-blur-sm sm:block">
+          <p className="text-caption font-semibold text-fog-800">Protected areas</p>
+          <div className="mt-1 grid grid-cols-1 gap-y-0.5 sm:grid-cols-2 sm:gap-x-3">
+            {HABITAT_LAYERS.map((l) => (
+              <span key={l.id} className="inline-flex items-center gap-1 text-caption text-fog-600">
+                <span aria-hidden className="h-2.5 w-2.5 rounded-sm border border-black/10" style={{ background: String(l.style.fillColor ?? '#ccc') }} />
+                {l.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {showPressure && areas?.length ? (
         // What the background circles mean. Small, bottom left; the numbered pins explain themselves.
         <div className="pointer-events-none absolute bottom-6 left-2 z-[450] rounded-lg border border-fog-200 bg-white/95 px-2 py-1.5 shadow-card backdrop-blur-sm">
-          <p className="max-w-[11rem] text-caption font-semibold leading-tight text-fog-800">Protected areas under felling notices since 2018</p>
+          <p className="max-w-[13rem] text-caption font-semibold leading-tight text-fog-800">
+            How much of each protected area has felling notices since 2018
+          </p>
           <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
             {PRESSURE_STEPS.map((st) => (
               <span key={st.from} className="inline-flex items-center gap-1 text-caption text-fog-600">
