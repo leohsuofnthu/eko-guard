@@ -1,9 +1,9 @@
 import { X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useState } from 'react';
 
-/** One step: the element it points at (a `data-tour` name), a title and one or two sentences. */
+/** One step: the element it points at (a `data-tour` name; none = a centred card), a title and one or two sentences. */
 export interface TourStep {
-  target: string;
+  target?: string;
   title: string;
   text: string;
 }
@@ -11,9 +11,13 @@ export interface TourStep {
 /** First visit: what the screen is and how to start. */
 export const MAIN_TOUR: TourStep[] = [
   {
+    title: 'Welcome to Cumulus',
+    text: 'It ranks felling notices that can still be challenged, so you know which to check first. A quick look around:',
+  },
+  {
     target: 'list',
     title: 'What to check',
-    text: 'Felling notices that can still be challenged, ranked. The ones at the top are worth a look first.',
+    text: 'The ranked list. The ones at the top are worth a look first.',
   },
   {
     target: 'first-card',
@@ -101,12 +105,14 @@ export function Tour({ steps, storageKey, onDone }: { steps: TourStep[]; storage
       return;
     }
     setRect(null); // nothing shows while the next element is being found, so a skipped step never flashes
+    const target = steps[step].target;
+    if (!target) return; // a centred step needs nothing found
     let tries = 0;
     const find = () => {
-      const r = visibleRect(steps[step].target);
+      const r = visibleRect(target);
       if (r) {
-        document.querySelector(`[data-tour="${steps[step].target}"]`)?.scrollIntoView({ block: 'nearest' });
-        setRect(visibleRect(steps[step].target));
+        document.querySelector(`[data-tour="${target}"]`)?.scrollIntoView({ block: 'nearest' });
+        setRect(visibleRect(target));
         return;
       }
       if (++tries > 10) setStep((s) => s + 1);
@@ -120,7 +126,8 @@ export function Tour({ steps, storageKey, onDone }: { steps: TourStep[]; storage
   // Follow the element when the window resizes or the page scrolls.
   useLayoutEffect(() => {
     const update = () => {
-      setRect(step < steps.length ? visibleRect(steps[step].target) : null);
+      const t = step < steps.length ? steps[step].target : undefined;
+      setRect(t ? visibleRect(t) : null);
       setTick((t) => t + 1);
     };
     window.addEventListener('resize', update);
@@ -131,30 +138,38 @@ export function Tour({ steps, storageKey, onDone }: { steps: TourStep[]; storage
     };
   }, [step, steps]);
 
-  if (step >= steps.length || !rect) return null;
+  if (step >= steps.length) return null;
   const s = steps[step];
+  const centred = !s.target;
+  if (!centred && !rect) return null;
   const last = step === steps.length - 1;
   const pad = 6;
   const cardW = Math.min(300, window.innerWidth - 24);
   // Below the element when there is room, otherwise above it; kept inside the screen.
-  const below = rect.bottom + 180 < window.innerHeight;
-  const top = below ? rect.bottom + pad + 8 : Math.max(8, rect.top - pad - 8 - 170);
-  const left = Math.min(Math.max(12, rect.left + rect.width / 2 - cardW / 2), window.innerWidth - cardW - 12);
+  const below = rect ? rect.bottom + 180 < window.innerHeight : false;
+  const top = !rect ? Math.max(12, window.innerHeight / 2 - 110) : below ? rect.bottom + pad + 8 : Math.max(8, rect.top - pad - 8 - 170);
+  const left = !rect
+    ? (window.innerWidth - cardW) / 2
+    : Math.min(Math.max(12, rect.left + rect.width / 2 - cardW / 2), window.innerWidth - cardW - 12);
 
   return (
     <div className="fixed inset-0 z-[1300]" role="dialog" aria-label="Quick tour">
       {/* The highlight: a ring around the element, the rest dimmed by one big shadow. Clicks pass to nothing. */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed rounded-xl ring-2 ring-sun transition-all duration-300"
-        style={{
-          top: rect.top - pad,
-          left: rect.left - pad,
-          width: rect.width + pad * 2,
-          height: rect.height + pad * 2,
-          boxShadow: '0 0 0 9999px rgb(10 51 41 / 0.35)',
-        }}
-      />
+      {rect ? (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed rounded-xl ring-2 ring-sun transition-all duration-300"
+          style={{
+            top: rect.top - pad,
+            left: rect.left - pad,
+            width: rect.width + pad * 2,
+            height: rect.height + pad * 2,
+            boxShadow: '0 0 0 9999px rgb(10 51 41 / 0.35)',
+          }}
+        />
+      ) : (
+        <div aria-hidden className="pointer-events-none fixed inset-0" style={{ background: 'rgb(10 51 41 / 0.35)' }} />
+      )}
       <div className="fixed rounded-xl border border-fog-200 bg-white p-4 shadow-float transition-all duration-300" style={{ top, left, width: cardW }}>
         <div className="flex items-start justify-between gap-3">
           <p className="eyebrow text-brand-700">
