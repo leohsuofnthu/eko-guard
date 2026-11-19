@@ -2,9 +2,44 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0071</id>
   <title>Cumulus: new felling notices inside designated areas, Rapla maakond</title>
-  <updated>2026-11-17T00:00:00Z</updated>
+  <updated>2026-11-18T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001259961:county:0071</id>
+    <title>Thinning, 1.8 ha, approved 2026-11-18</title>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259961"/>
+    <summary>Notice 50001259961 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259962:county:0071</id>
+    <title>Thinning, 0.3 ha, approved 2026-11-18</title>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259962"/>
+    <summary>Notice 50001259962 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259963:county:0071</id>
+    <title>Thinning, 0.2 ha, approved 2026-11-18</title>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259963"/>
+    <summary>Notice 50001259963 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259964:county:0071</id>
+    <title>SR, 0.8 ha, approved 2026-11-18</title>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259964"/>
+    <summary>Notice 50001259964 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259966:county:0071</id>
+    <title>Gradual felling, 0.3 ha, approved 2026-11-18</title>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259966"/>
+    <summary>Notice 50001259966 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001258856:county:0071</id>
     <title>KR, 0.4 ha, approved 2026-11-17</title>
@@ -669,40 +704,5 @@
     <updated>2026-09-21T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001242426"/>
     <summary>Notice 50001242426 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242427:county:0071</id>
-    <title>SR, 0.8 ha, approved 2026-09-21</title>
-    <updated>2026-09-21T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242427"/>
-    <summary>Notice 50001242427 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242428:county:0071</id>
-    <title>Clear-cutting, 0.8 ha, approved 2026-09-21</title>
-    <updated>2026-09-21T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242428"/>
-    <summary>Notice 50001242428 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242430:county:0071</id>
-    <title>Thinning, 0.4 ha, approved 2026-09-21</title>
-    <updated>2026-09-21T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242430"/>
-    <summary>Notice 50001242430 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242639:county:0071</id>
-    <title>Gradual felling, 1.4 ha, approved 2026-09-21</title>
-    <updated>2026-09-21T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242639"/>
-    <summary>Notice 50001242639 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242640:county:0071</id>
-    <title>Thinning, 0.9 ha, approved 2026-09-21</title>
-    <updated>2026-09-21T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242640"/>
-    <summary>Notice 50001242640 in Varbola rannamoodustiste maastikukaitseala (protected area). The window to challenge it closes about 2026-10-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
