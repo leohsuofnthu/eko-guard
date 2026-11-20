@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0037</id>
   <title>Cumulus: new felling notices inside designated areas, Harju maakond</title>
-  <updated>2026-11-17T00:00:00Z</updated>
+  <updated>2026-11-19T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001255280:county:0037</id>
+    <title>SR, 1.4 ha, approved 2026-11-19</title>
+    <updated>2026-11-19T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001255280"/>
+    <summary>Notice 50001255280 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2026-12-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001255281:county:0037</id>
+    <title>SR, 1.9 ha, approved 2026-11-19</title>
+    <updated>2026-11-19T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001255281"/>
+    <summary>Notice 50001255281 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2026-12-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001253400:county:0037</id>
     <title>Thinning, 1.5 ha, approved 2026-11-17</title>

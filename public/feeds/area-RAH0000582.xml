@@ -2,9 +2,16 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:RAH0000582</id>
   <title>Cumulus: new felling notices in Otepää loodusala (Natura 2000)</title>
-  <updated>2026-11-13T00:00:00Z</updated>
+  <updated>2026-11-19T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001255515:area:RAH0000582</id>
+    <title>Gradual felling, 0.8 ha, approved 2026-11-19</title>
+    <updated>2026-11-19T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001255515"/>
+    <summary>Notice 50001255515 in Otepää loodusala (Natura 2000). The window to challenge it closes about 2026-12-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001254200:area:RAH0000582</id>
     <title>SR, 0.3 ha, approved 2026-11-13</title>
