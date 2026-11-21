@@ -2,9 +2,16 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0050</id>
   <title>Cumulus: new felling notices inside designated areas, Jõgeva maakond</title>
-  <updated>2026-11-06T00:00:00Z</updated>
+  <updated>2026-11-20T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001260746:county:0050</id>
+    <title>Thinning, 2.8 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260746"/>
+    <summary>Notice 50001260746 in Aidu soo loodusala (Natura 2000). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001253553:county:0050</id>
     <title>Gradual felling, 3.8 ha, approved 2026-11-06</title>

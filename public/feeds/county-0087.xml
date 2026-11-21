@@ -2,9 +2,114 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0087</id>
   <title>Cumulus: new felling notices inside designated areas, Võru maakond</title>
-  <updated>2026-11-17T00:00:00Z</updated>
+  <updated>2026-11-20T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001254575:county:0087</id>
+    <title>SR, 3.3 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254575"/>
+    <summary>Notice 50001254575 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254621:county:0087</id>
+    <title>Gradual felling, 0.8 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254621"/>
+    <summary>Notice 50001254621 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254622:county:0087</id>
+    <title>Gradual felling, 0.9 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254622"/>
+    <summary>Notice 50001254622 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001254646:county:0087</id>
+    <title>Gradual felling, 1.6 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001254646"/>
+    <summary>Notice 50001254646 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001256254:county:0087</id>
+    <title>Gradual felling, 0.3 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001256254"/>
+    <summary>Notice 50001256254 in Karula loodusala (Natura 2000). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259494:county:0087</id>
+    <title>Thinning, 0.3 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259494"/>
+    <summary>Notice 50001259494 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259497:county:0087</id>
+    <title>Thinning, 3.1 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259497"/>
+    <summary>Notice 50001259497 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259498:county:0087</id>
+    <title>Thinning, 0.3 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259498"/>
+    <summary>Notice 50001259498 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259499:county:0087</id>
+    <title>Thinning, 3.7 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259499"/>
+    <summary>Notice 50001259499 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259500:county:0087</id>
+    <title>Thinning, 2.6 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259500"/>
+    <summary>Notice 50001259500 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259501:county:0087</id>
+    <title>Thinning, 0.5 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259501"/>
+    <summary>Notice 50001259501 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259502:county:0087</id>
+    <title>Thinning, 0.9 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259502"/>
+    <summary>Notice 50001259502 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259503:county:0087</id>
+    <title>Thinning, 1 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259503"/>
+    <summary>Notice 50001259503 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259504:county:0087</id>
+    <title>Thinning, 2.1 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259504"/>
+    <summary>Notice 50001259504 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259507:county:0087</id>
+    <title>Thinning, 0.3 ha, approved 2026-11-20</title>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259507"/>
+    <summary>Notice 50001259507 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-12-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001258518:county:0087</id>
     <title>Thinning, 0.5 ha, approved 2026-11-17</title>
@@ -599,110 +704,5 @@
     <updated>2026-09-25T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001242877"/>
     <summary>Notice 50001242877 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242879:county:0087</id>
-    <title>Thinning, 0.1 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242879"/>
-    <summary>Notice 50001242879 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242880:county:0087</id>
-    <title>Thinning, 0.5 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242880"/>
-    <summary>Notice 50001242880 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242884:county:0087</id>
-    <title>Thinning, 0.5 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242884"/>
-    <summary>Notice 50001242884 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242886:county:0087</id>
-    <title>Thinning, 0.1 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242886"/>
-    <summary>Notice 50001242886 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242888:county:0087</id>
-    <title>Thinning, 0.2 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242888"/>
-    <summary>Notice 50001242888 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242889:county:0087</id>
-    <title>Thinning, 0.2 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242889"/>
-    <summary>Notice 50001242889 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242890:county:0087</id>
-    <title>Thinning, 0.1 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242890"/>
-    <summary>Notice 50001242890 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242891:county:0087</id>
-    <title>Thinning, 0.1 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242891"/>
-    <summary>Notice 50001242891 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242892:county:0087</id>
-    <title>Thinning, 0.3 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242892"/>
-    <summary>Notice 50001242892 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242893:county:0087</id>
-    <title>Thinning, 1 ha, approved 2026-09-25</title>
-    <updated>2026-09-25T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242893"/>
-    <summary>Notice 50001242893 in Haanja looduspark (protected area). The window to challenge it closes about 2026-10-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001240241:county:0087</id>
-    <title>Thinning, 1.8 ha, approved 2026-09-24</title>
-    <updated>2026-09-24T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001240241"/>
-    <summary>Notice 50001240241 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-10-24 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001240243:county:0087</id>
-    <title>Gradual felling, 0.8 ha, approved 2026-09-24</title>
-    <updated>2026-09-24T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001240243"/>
-    <summary>Notice 50001240243 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-10-24 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001240244:county:0087</id>
-    <title>Gradual felling, 2.2 ha, approved 2026-09-24</title>
-    <updated>2026-09-24T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001240244"/>
-    <summary>Notice 50001240244 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-10-24 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001240245:county:0087</id>
-    <title>Thinning, 1.7 ha, approved 2026-09-24</title>
-    <updated>2026-09-24T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001240245"/>
-    <summary>Notice 50001240245 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-10-24 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001240246:county:0087</id>
-    <title>Gradual felling, 2.7 ha, approved 2026-09-24</title>
-    <updated>2026-09-24T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001240246"/>
-    <summary>Notice 50001240246 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-10-24 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
