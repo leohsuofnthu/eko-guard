@@ -2,9 +2,30 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0064</id>
   <title>Cumulus: new felling notices inside designated areas, Põlva maakond</title>
-  <updated>2026-11-19T00:00:00Z</updated>
+  <updated>2026-11-23T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001260574:county:0064</id>
+    <title>Clear-cutting, 0.6 ha, approved 2026-11-23</title>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260574"/>
+    <summary>Notice 50001260574 in Võhandu jõe ürgorg (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260575:county:0064</id>
+    <title>Clear-cutting, 1.3 ha, approved 2026-11-23</title>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260575"/>
+    <summary>Notice 50001260575 in Võhandu jõe ürgorg (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260576:county:0064</id>
+    <title>Clear-cutting, 0.2 ha, approved 2026-11-23</title>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260576"/>
+    <summary>Notice 50001260576 in Võhandu jõe ürgorg (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001253501:county:0064</id>
     <title>SR, 0.6 ha, approved 2026-11-19</title>

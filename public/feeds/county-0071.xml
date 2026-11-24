@@ -2,9 +2,37 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0071</id>
   <title>Cumulus: new felling notices inside designated areas, Rapla maakond</title>
-  <updated>2026-11-18T00:00:00Z</updated>
+  <updated>2026-11-23T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001260812:county:0071</id>
+    <title>Thinning, 0.3 ha, approved 2026-11-23</title>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260812"/>
+    <summary>Notice 50001260812 in Mukri looduskaitseala (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260814:county:0071</id>
+    <title>Thinning, 0.9 ha, approved 2026-11-23</title>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260814"/>
+    <summary>Notice 50001260814 in Mukri looduskaitseala (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260905:county:0071</id>
+    <title>Thinning, 1.7 ha, approved 2026-11-23</title>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260905"/>
+    <summary>Notice 50001260905 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260906:county:0071</id>
+    <title>Thinning, 0.6 ha, approved 2026-11-23</title>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260906"/>
+    <summary>Notice 50001260906 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001259961:county:0071</id>
     <title>Thinning, 1.8 ha, approved 2026-11-18</title>
@@ -676,26 +704,5 @@
     <updated>2026-09-28T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001243282"/>
     <summary>Notice 50001243282 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-10-28 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001243285:county:0071</id>
-    <title>Gradual felling, 0.5 ha, approved 2026-09-28</title>
-    <updated>2026-09-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001243285"/>
-    <summary>Notice 50001243285 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-10-28 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001243608:county:0071</id>
-    <title>KR, 0.1 ha, approved 2026-09-26</title>
-    <updated>2026-09-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001243608"/>
-    <summary>Notice 50001243608 in Linnuraba looduskaitseala (protected area). The window to challenge it closes about 2026-10-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001243609:county:0071</id>
-    <title>KR, 0 ha, approved 2026-09-26</title>
-    <updated>2026-09-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001243609"/>
-    <summary>Notice 50001243609 in Linnuraba looduskaitseala (protected area). The window to challenge it closes about 2026-10-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>

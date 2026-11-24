@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000505</id>
   <title>Cumulus: new felling notices in Kõnnumaa maastikukaitseala (protected area)</title>
-  <updated>2026-11-18T00:00:00Z</updated>
+  <updated>2026-11-23T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001260905:area:KLO1000505</id>
+    <title>Thinning, 1.7 ha, approved 2026-11-23</title>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260905"/>
+    <summary>Notice 50001260905 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260906:area:KLO1000505</id>
+    <title>Thinning, 0.6 ha, approved 2026-11-23</title>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260906"/>
+    <summary>Notice 50001260906 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001259961:area:KLO1000505</id>
     <title>Thinning, 1.8 ha, approved 2026-11-18</title>
