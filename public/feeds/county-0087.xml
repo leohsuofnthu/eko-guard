@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0087</id>
   <title>Cumulus: new felling notices inside designated areas, Võru maakond</title>
-  <updated>2026-11-24T00:00:00Z</updated>
+  <updated>2026-11-25T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001258593:county:0087</id>
+    <title>Gradual felling, 0.9 ha, approved 2026-11-25</title>
+    <updated>2026-11-25T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258593"/>
+    <summary>Notice 50001258593 in Haanja looduspark (protected area). The window to challenge it closes about 2026-12-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259447:county:0087</id>
+    <title>Gradual felling, 1.5 ha, approved 2026-11-25</title>
+    <updated>2026-11-25T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259447"/>
+    <summary>Notice 50001259447 in Haanja looduspark (protected area). The window to challenge it closes about 2026-12-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001260394:county:0087</id>
     <title>Gradual felling, 1.3 ha, approved 2026-11-24</title>
@@ -690,19 +704,5 @@
     <updated>2026-09-29T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001241984"/>
     <summary>Notice 50001241984 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-10-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001241985:county:0087</id>
-    <title>Thinning, 2.1 ha, approved 2026-09-29</title>
-    <updated>2026-09-29T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001241985"/>
-    <summary>Notice 50001241985 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-10-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001241986:county:0087</id>
-    <title>Thinning, 0.5 ha, approved 2026-09-29</title>
-    <updated>2026-09-29T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001241986"/>
-    <summary>Notice 50001241986 in Karula rahvuspark (protected area). The window to challenge it closes about 2026-10-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
