@@ -2,9 +2,37 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0074</id>
   <title>Cumulus: new felling notices inside designated areas, Saare maakond</title>
-  <updated>2026-11-13T00:00:00Z</updated>
+  <updated>2026-11-26T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001257496:county:0074</id>
+    <title>Thinning, 0.7 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001257496"/>
+    <summary>Notice 50001257496 in Vilsandi rahvuspark (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001257497:county:0074</id>
+    <title>Thinning, 0.3 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001257497"/>
+    <summary>Notice 50001257497 in Vilsandi rahvuspark (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001257498:county:0074</id>
+    <title>Thinning, 0.3 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001257498"/>
+    <summary>Notice 50001257498 in Vilsandi rahvuspark (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001257503:county:0074</id>
+    <title>Gradual felling, 2 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001257503"/>
+    <summary>Notice 50001257503 in Vilsandi rahvuspark (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001258259:county:0074</id>
     <title>RD, 0.3 ha, approved 2026-11-13</title>

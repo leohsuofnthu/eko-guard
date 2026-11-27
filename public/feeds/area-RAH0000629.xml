@@ -2,9 +2,30 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:RAH0000629</id>
   <title>Cumulus: new felling notices in Karula loodusala (Natura 2000)</title>
-  <updated>2026-11-20T00:00:00Z</updated>
+  <updated>2026-11-26T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001246847:area:RAH0000629</id>
+    <title>Thinning, 1.2 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001246847"/>
+    <summary>Notice 50001246847 in Karula loodusala (Natura 2000). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001247129:area:RAH0000629</id>
+    <title>Thinning, 0.3 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001247129"/>
+    <summary>Notice 50001247129 in Karula loodusala (Natura 2000). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001257024:area:RAH0000629</id>
+    <title>Thinning, 0.5 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001257024"/>
+    <summary>Notice 50001257024 in Karula loodusala (Natura 2000). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001256254:area:RAH0000629</id>
     <title>Gradual felling, 0.3 ha, approved 2026-11-20</title>
@@ -333,19 +354,5 @@
     <updated>2026-09-29T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001241986"/>
     <summary>Notice 50001241986 in Karula loodusala (Natura 2000). The window to challenge it closes about 2026-10-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001241988:area:RAH0000629</id>
-    <title>Thinning, 0.4 ha, approved 2026-09-29</title>
-    <updated>2026-09-29T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001241988"/>
-    <summary>Notice 50001241988 in Karula loodusala (Natura 2000). The window to challenge it closes about 2026-10-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001241990:area:RAH0000629</id>
-    <title>Thinning, 0.3 ha, approved 2026-09-29</title>
-    <updated>2026-09-29T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001241990"/>
-    <summary>Notice 50001241990 in Karula loodusala (Natura 2000). The window to challenge it closes about 2026-10-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>

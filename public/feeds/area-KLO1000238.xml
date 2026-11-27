@@ -2,8 +2,63 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000238</id>
   <title>Cumulus: new felling notices in Vahtrepa maastikukaitseala (protected area)</title>
-  <updated>2018-01-01T00:00:00Z</updated>
+  <updated>2026-11-26T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
-
+  <entry>
+    <id>urn:cumulus:notice:50001262305:area:KLO1000238</id>
+    <title>SR, 0.7 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262305"/>
+    <summary>Notice 50001262305 in Vahtrepa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262306:area:KLO1000238</id>
+    <title>SR, 0.7 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262306"/>
+    <summary>Notice 50001262306 in Vahtrepa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262307:area:KLO1000238</id>
+    <title>SR, 0.7 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262307"/>
+    <summary>Notice 50001262307 in Vahtrepa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262571:area:KLO1000238</id>
+    <title>SR, 0.7 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262571"/>
+    <summary>Notice 50001262571 in Vahtrepa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262572:area:KLO1000238</id>
+    <title>SR, 0.3 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262572"/>
+    <summary>Notice 50001262572 in Vahtrepa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262573:area:KLO1000238</id>
+    <title>SR, 0.2 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262573"/>
+    <summary>Notice 50001262573 in Vahtrepa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262574:area:KLO1000238</id>
+    <title>SR, 0.5 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262574"/>
+    <summary>Notice 50001262574 in Vahtrepa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262575:area:KLO1000238</id>
+    <title>SR, 2.2 ha, approved 2026-11-26</title>
+    <updated>2026-11-26T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262575"/>
+    <summary>Notice 50001262575 in Vahtrepa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
 </feed>
