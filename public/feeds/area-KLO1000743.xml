@@ -2,14 +2,8 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000743</id>
   <title>Cumulus: new felling notices in Vanaõue maastikukaitseala (protected area)</title>
-  <updated>2026-09-30T00:00:00Z</updated>
+  <updated>2018-01-01T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
-  <entry>
-    <id>urn:cumulus:notice:50001240035:area:KLO1000743</id>
-    <title>SR, 2.4 ha, approved 2026-09-30</title>
-    <updated>2026-09-30T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001240035"/>
-    <summary>Notice 50001240035 in Vanaõue maastikukaitseala (protected area). The window to challenge it closes about 2026-10-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
+
 </feed>
