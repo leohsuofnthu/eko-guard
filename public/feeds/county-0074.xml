@@ -2,9 +2,16 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0074</id>
   <title>Cumulus: new felling notices inside designated areas, Saare maakond</title>
-  <updated>2026-11-27T00:00:00Z</updated>
+  <updated>2026-12-01T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001262882:county:0074</id>
+    <title>Thinning, 2.7 ha, approved 2026-12-01</title>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262882"/>
+    <summary>Notice 50001262882 in Rannaniidi hoiuala (conservation zone). The window to challenge it closes about 2026-12-31 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001257499:county:0074</id>
     <title>SR, 1.9 ha, approved 2026-11-27</title>
