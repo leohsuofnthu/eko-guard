@@ -2,9 +2,93 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0045</id>
   <title>Cumulus: new felling notices inside designated areas, Ida-Viru maakond</title>
-  <updated>2026-12-01T00:00:00Z</updated>
+  <updated>2026-12-02T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001263772:county:0045</id>
+    <title>Thinning, 4.6 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263772"/>
+    <summary>Notice 50001263772 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263776:county:0045</id>
+    <title>Thinning, 0.4 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263776"/>
+    <summary>Notice 50001263776 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263777:county:0045</id>
+    <title>Thinning, 3.7 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263777"/>
+    <summary>Notice 50001263777 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263778:county:0045</id>
+    <title>Thinning, 0.4 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263778"/>
+    <summary>Notice 50001263778 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263779:county:0045</id>
+    <title>Thinning, 2.1 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263779"/>
+    <summary>Notice 50001263779 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263781:county:0045</id>
+    <title>Thinning, 0.3 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263781"/>
+    <summary>Notice 50001263781 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263782:county:0045</id>
+    <title>Thinning, 5.3 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263782"/>
+    <summary>Notice 50001263782 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263967:county:0045</id>
+    <title>SR, 0.7 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263967"/>
+    <summary>Notice 50001263967 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263968:county:0045</id>
+    <title>SR, 0.8 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263968"/>
+    <summary>Notice 50001263968 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263969:county:0045</id>
+    <title>SR, 0.6 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263969"/>
+    <summary>Notice 50001263969 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263970:county:0045</id>
+    <title>SR, 0.3 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263970"/>
+    <summary>Notice 50001263970 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263971:county:0045</id>
+    <title>SR, 0.7 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263971"/>
+    <summary>Notice 50001263971 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001263774:county:0045</id>
     <title>Thinning, 2.7 ha, approved 2026-12-01</title>

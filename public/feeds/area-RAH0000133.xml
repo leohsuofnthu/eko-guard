@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:RAH0000133</id>
   <title>Cumulus: new felling notices in Väinamere linnuala (bird area)</title>
-  <updated>2026-12-01T00:00:00Z</updated>
+  <updated>2026-12-02T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001263827:area:RAH0000133</id>
+    <title>KR, 1.5 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263827"/>
+    <summary>Notice 50001263827 in Väinamere linnuala (bird area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263831:area:RAH0000133</id>
+    <title>KR, 3.1 ha, approved 2026-12-02</title>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263831"/>
+    <summary>Notice 50001263831 in Väinamere linnuala (bird area). The window to challenge it closes about 2027-01-01 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001262882:area:RAH0000133</id>
     <title>Thinning, 2.7 ha, approved 2026-12-01</title>
