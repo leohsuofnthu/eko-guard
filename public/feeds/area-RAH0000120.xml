@@ -2,9 +2,37 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:RAH0000120</id>
   <title>Cumulus: new felling notices in Kõrvemaa linnuala (bird area)</title>
-  <updated>2026-12-01T00:00:00Z</updated>
+  <updated>2026-12-04T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001258367:area:RAH0000120</id>
+    <title>Thinning, 1.7 ha, approved 2026-12-04</title>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258367"/>
+    <summary>Notice 50001258367 in Kõrvemaa linnuala (bird area). The window to challenge it closes about 2027-01-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258368:area:RAH0000120</id>
+    <title>Gradual felling, 0.3 ha, approved 2026-12-04</title>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258368"/>
+    <summary>Notice 50001258368 in Kõrvemaa linnuala (bird area). The window to challenge it closes about 2027-01-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001258369:area:RAH0000120</id>
+    <title>Thinning, 1.8 ha, approved 2026-12-04</title>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001258369"/>
+    <summary>Notice 50001258369 in Kõrvemaa linnuala (bird area). The window to challenge it closes about 2027-01-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260765:area:RAH0000120</id>
+    <title>Gradual felling, 1 ha, approved 2026-12-04</title>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260765"/>
+    <summary>Notice 50001260765 in Kõrvemaa linnuala (bird area). The window to challenge it closes about 2027-01-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001250859:area:RAH0000120</id>
     <title>Thinning, 1.6 ha, approved 2026-12-01</title>

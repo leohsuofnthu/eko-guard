@@ -2,9 +2,16 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0087</id>
   <title>Cumulus: new felling notices inside designated areas, Võru maakond</title>
-  <updated>2026-12-03T00:00:00Z</updated>
+  <updated>2026-12-04T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001264318:county:0087</id>
+    <title>Thinning, 0.6 ha, approved 2026-12-04</title>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264318"/>
+    <summary>Notice 50001264318 in Haanja looduspark (protected area). The window to challenge it closes about 2027-01-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001263659:county:0087</id>
     <title>SR, 1 ha, approved 2026-12-03</title>
@@ -683,19 +690,5 @@
     <updated>2026-10-07T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001244325"/>
     <summary>Notice 50001244325 in Haanja looduspark (protected area). The window to challenge it closes about 2026-11-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242444:county:0087</id>
-    <title>Gradual felling, 0.5 ha, approved 2026-10-06</title>
-    <updated>2026-10-06T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242444"/>
-    <summary>Notice 50001242444 in Haanja looduspark (protected area). The window to challenge it closes about 2026-11-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001242996:county:0087</id>
-    <title>SR, 0.3 ha, approved 2026-10-06</title>
-    <updated>2026-10-06T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001242996"/>
-    <summary>Notice 50001242996 in Haanja looduspark (protected area). The window to challenge it closes about 2026-11-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>

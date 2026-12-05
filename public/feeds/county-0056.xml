@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0056</id>
   <title>Cumulus: new felling notices inside designated areas, Lääne maakond</title>
-  <updated>2026-12-03T00:00:00Z</updated>
+  <updated>2026-12-04T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001259634:county:0056</id>
+    <title>Gradual felling, 0.5 ha, approved 2026-12-04</title>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259634"/>
+    <summary>Notice 50001259634 in Ehmja-Turvalepa hoiuala (conservation zone). The window to challenge it closes about 2027-01-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262578:county:0056</id>
+    <title>Gradual felling, 1 ha, approved 2026-12-04</title>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262578"/>
+    <summary>Notice 50001262578 in Ehmja-Turvalepa hoiuala (conservation zone). The window to challenge it closes about 2027-01-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001259637:county:0056</id>
     <title>Gradual felling, 0.6 ha, approved 2026-12-03</title>
@@ -144,19 +158,5 @@
     <updated>2026-10-19T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001250231"/>
     <summary>Notice 50001250231 in Marimetsa looduskaitseala (protected area). The window to challenge it closes about 2026-11-18 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001245677:county:0056</id>
-    <title>Thinning, 0.6 ha, approved 2026-10-06</title>
-    <updated>2026-10-06T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001245677"/>
-    <summary>Notice 50001245677 in Marimetsa-Õmma hoiuala (Läänemaa) (conservation zone). The window to challenge it closes about 2026-11-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001245678:county:0056</id>
-    <title>SR, 0.7 ha, approved 2026-10-06</title>
-    <updated>2026-10-06T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001245678"/>
-    <summary>Notice 50001245678 in Marimetsa-Õmma hoiuala (Läänemaa) (conservation zone). The window to challenge it closes about 2026-11-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
