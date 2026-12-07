@@ -2,8 +2,28 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO2000289</id>
   <title>Cumulus: new felling notices in Urissaare hoiuala (conservation zone)</title>
-  <updated>2018-01-01T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
-
+  <entry>
+    <id>urn:cumulus:notice:50001259331:area:KLO2000289</id>
+    <title>Gradual felling, 0.5 ha, approved 2026-12-07</title>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259331"/>
+    <summary>Notice 50001259331 in Urissaare hoiuala (conservation zone). The window to challenge it closes about 2027-01-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259332:area:KLO2000289</id>
+    <title>Gradual felling, 0.3 ha, approved 2026-12-07</title>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259332"/>
+    <summary>Notice 50001259332 in Urissaare hoiuala (conservation zone). The window to challenge it closes about 2027-01-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259333:area:KLO2000289</id>
+    <title>Gradual felling, 0.6 ha, approved 2026-12-07</title>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259333"/>
+    <summary>Notice 50001259333 in Urissaare hoiuala (conservation zone). The window to challenge it closes about 2027-01-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
 </feed>
