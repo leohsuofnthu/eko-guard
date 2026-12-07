@@ -80,7 +80,7 @@ export async function scoreNotice(db: Db, id: string, opts: ScoreOptions = {}) {
     missing_condition: missingCondition, clear_felling: clearFelling, nearby_notices_from_db: near.length,
     failed: [...pressure.failed, ...context.failed, ...zonesRead.failed.map((l) => `zones:${l}`)], truncated: [...pressure.truncated, ...context.truncated],
   };
-  if (opts.dry) return { id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling, conc: concentration, old: ctx.oldStands?.conifer100 ?? null, shore: ctx.seashore?.zones.length ?? null, concDetail: conc.zones.map((z) => `${z.name}: ${Math.round(z.share2018 * 100)}% since 2018, ${Math.round(z.share6m * 100)}% last 6 mo, ${z.n90} notices/90d`) };
+  if (opts.dry) return { parts: triage.parts.map((p) => ({ key: p.key, points: p.points })), id, rank, tier: a.pressure, sensitivity: a.sensitivity, score: impact.score, percentile: a.pressurePercentile, nearby: items.filter((i) => i.source === 'permit').length, inside: inside.length, missing: missingCondition, clear: clearFelling, conc: concentration, old: ctx.oldStands?.conifer100 ?? null, shore: ctx.seashore?.zones.length ?? null, concDetail: conc.zones.map((z) => `${z.name}: ${Math.round(z.share2018 * 100)}% since 2018, ${Math.round(z.share6m * 100)}% last 6 mo, ${z.n90} notices/90d`) };
   await db.query(
     `INSERT INTO score (notice_id, version, status, error, scored_at, radius_km, window_years, pressure_tier, pressure_percentile, pressure_score,
                         sensitivity, sensitivity_reasons, facts, gaps, action, days_left, rank_score, detail)

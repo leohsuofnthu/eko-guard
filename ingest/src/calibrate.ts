@@ -5,7 +5,7 @@
 // Scores through the live path (the same numbers the map shows), nothing is written, no database needed.
 import './shim';
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 import { readStands } from './notices';
 import { scoreNotice } from './score';
@@ -24,7 +24,7 @@ async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Prom
   return out;
 }
 
-type Row = { id: string; label: string; kind: 'case' | 'control'; expect?: string; rank?: number; sens?: string; tier?: string; missing?: boolean; inside?: number; conc?: number; old?: number | null; shore?: number | null; why?: string; error?: string };
+type Row = { id: string; label: string; kind: 'case' | 'control'; expect?: string; rank?: number; sens?: string; tier?: string; missing?: boolean; inside?: number; conc?: number; old?: number | null; shore?: number | null; why?: string; parts?: { key: string; points: number }[]; error?: string };
 
 (async () => {
   const cases: { id: string; name: string; expect: string }[] = JSON.parse(readFileSync(arg('cases', 'cases/contested.json'), 'utf8')).cases;
@@ -39,9 +39,11 @@ type Row = { id: string; label: string; kind: 'case' | 'control'; expect?: strin
   const todo: Row[] = [...cases.map((c): Row => ({ id: c.id, label: c.name, kind: 'case', expect: c.expect })), ...controls.map((c): Row => ({ ...c, kind: 'control' }))];
   console.log(`scoring ${cases.length} known cases and ${controls.length} random controls, 3 at a time...`);
   const rows = await pool(todo, 3, async (r) => {
-    try { const x = await scoreNotice(null as never, r.id, { dry: true, live: true }); return { ...r, rank: x.rank, sens: x.sensitivity, tier: x.tier, missing: x.missing, inside: x.inside, conc: x.conc, old: x.old, shore: x.shore, why: x.concDetail.join(' | ') }; }
+    try { const x = await scoreNotice(null as never, r.id, { dry: true, live: true }); return { ...r, rank: x.rank, sens: x.sensitivity, tier: x.tier, missing: x.missing, inside: x.inside, conc: x.conc, old: x.old, shore: x.shore, why: x.concDetail.join(' | '), parts: x.parts }; }
     catch (e) { return { ...r, error: String((e as Error).message ?? e).slice(0, 80) }; }
   });
+  const out = arg('out', '');
+  if (out) writeFileSync(out, JSON.stringify(rows)); // per-reason points, so versions can be rescored offline
   const ok = rows.filter((r) => r.rank !== undefined), c = ok.filter((r) => r.kind === 'case'), k = ok.filter((r) => r.kind === 'control');
   console.table(rows.map((r) => ({ id: r.id, kind: r.kind, rank: r.rank, sens: r.sens, tier: r.tier, missing: r.missing, inside: r.inside, conc: r.conc, old: r.old == null ? r.old : +r.old.toFixed(2), shore: r.shore, what: r.label.slice(0, 44), error: r.error })));
   for (const r of c) console.log(`case ${r.id}: ${r.why || 'no designated area measured'}`);
