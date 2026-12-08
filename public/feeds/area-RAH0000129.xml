@@ -2,9 +2,16 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:RAH0000129</id>
   <title>Cumulus: new felling notices in Koiva-Mustjõe linnuala (bird area)</title>
-  <updated>2026-11-06T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001264626:area:RAH0000129</id>
+    <title>Clear-cutting, 1.4 ha, approved 2026-12-07</title>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264626"/>
+    <summary>Notice 50001264626 in Koiva-Mustjõe linnuala (bird area). The window to challenge it closes about 2027-01-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001254419:area:RAH0000129</id>
     <title>Thinning, 1.3 ha, approved 2026-11-06</title>

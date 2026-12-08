@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000511</id>
   <title>Cumulus: new felling notices in Lahemaa rahvuspark (protected area)</title>
-  <updated>2026-12-04T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001260387:area:KLO1000511</id>
+    <title>Thinning, 0.6 ha, approved 2026-12-07</title>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260387"/>
+    <summary>Notice 50001260387 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2027-01-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260389:area:KLO1000511</id>
+    <title>Thinning, 0.3 ha, approved 2026-12-07</title>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260389"/>
+    <summary>Notice 50001260389 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2027-01-06 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001259657:area:KLO1000511</id>
     <title>Thinning, 0.6 ha, approved 2026-12-04</title>
@@ -340,19 +354,5 @@
     <updated>2026-11-17T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001257258"/>
     <summary>Notice 50001257258 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001252559:area:KLO1000511</id>
-    <title>Clear-cutting, 0.5 ha, approved 2026-11-13</title>
-    <updated>2026-11-13T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001252559"/>
-    <summary>Notice 50001252559 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2026-12-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249860:area:KLO1000511</id>
-    <title>Thinning, 2.7 ha, approved 2026-11-05</title>
-    <updated>2026-11-05T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249860"/>
-    <summary>Notice 50001249860 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
