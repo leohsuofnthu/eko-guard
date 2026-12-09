@@ -2,9 +2,58 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0060</id>
   <title>Cumulus: new felling notices inside designated areas, Lääne-Viru maakond</title>
-  <updated>2026-12-07T00:00:00Z</updated>
+  <updated>2026-12-08T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001263726:county:0060</id>
+    <title>Gradual felling, 0.8 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263726"/>
+    <summary>Notice 50001263726 in Ohepalu looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263727:county:0060</id>
+    <title>Clear-cutting, 0.3 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263727"/>
+    <summary>Notice 50001263727 in Ohepalu looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263728:county:0060</id>
+    <title>Gradual felling, 0.5 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263728"/>
+    <summary>Notice 50001263728 in Ohepalu looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263729:county:0060</id>
+    <title>Thinning, 0.2 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263729"/>
+    <summary>Notice 50001263729 in Ohepalu looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263730:county:0060</id>
+    <title>Thinning, 0.2 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263730"/>
+    <summary>Notice 50001263730 in Ohepalu looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263731:county:0060</id>
+    <title>Thinning, 0.9 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263731"/>
+    <summary>Notice 50001263731 in Ohepalu looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263732:county:0060</id>
+    <title>Gradual felling, 0.2 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263732"/>
+    <summary>Notice 50001263732 in Ohepalu looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001260387:county:0060</id>
     <title>Thinning, 0.6 ha, approved 2026-12-07</title>

@@ -2,9 +2,37 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000656</id>
   <title>Cumulus: new felling notices in Kikepera looduskaitseala (protected area)</title>
-  <updated>2026-11-05T00:00:00Z</updated>
+  <updated>2026-12-08T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001262938:area:KLO1000656</id>
+    <title>KR, 0.1 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262938"/>
+    <summary>Notice 50001262938 in Kikepera looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262939:area:KLO1000656</id>
+    <title>KR, 0.2 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262939"/>
+    <summary>Notice 50001262939 in Kikepera looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262940:area:KLO1000656</id>
+    <title>KR, 0.1 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262940"/>
+    <summary>Notice 50001262940 in Kikepera looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001262941:area:KLO1000656</id>
+    <title>KR, 0.3 ha, approved 2026-12-08</title>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001262941"/>
+    <summary>Notice 50001262941 in Kikepera looduskaitseala (protected area). The window to challenge it closes about 2027-01-07 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001247959:area:KLO1000656</id>
     <title>KR, 0.1 ha, approved 2026-11-05</title>
