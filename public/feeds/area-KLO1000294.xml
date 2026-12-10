@@ -2,9 +2,86 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000294</id>
   <title>Cumulus: new felling notices in Vooremaa maastikukaitseala (protected area)</title>
-  <updated>2026-12-08T00:00:00Z</updated>
+  <updated>2026-12-09T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001263804:area:KLO1000294</id>
+    <title>Gradual felling, 1.1 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263804"/>
+    <summary>Notice 50001263804 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263805:area:KLO1000294</id>
+    <title>Gradual felling, 0.7 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263805"/>
+    <summary>Notice 50001263805 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263806:area:KLO1000294</id>
+    <title>SR, 0.3 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263806"/>
+    <summary>Notice 50001263806 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263808:area:KLO1000294</id>
+    <title>Thinning, 1 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263808"/>
+    <summary>Notice 50001263808 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263809:area:KLO1000294</id>
+    <title>Thinning, 0.4 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263809"/>
+    <summary>Notice 50001263809 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263810:area:KLO1000294</id>
+    <title>Thinning, 0.3 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263810"/>
+    <summary>Notice 50001263810 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263811:area:KLO1000294</id>
+    <title>Thinning, 0.9 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263811"/>
+    <summary>Notice 50001263811 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263812:area:KLO1000294</id>
+    <title>Clear-cutting, 0.2 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263812"/>
+    <summary>Notice 50001263812 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263813:area:KLO1000294</id>
+    <title>Clear-cutting, 0.2 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263813"/>
+    <summary>Notice 50001263813 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263814:area:KLO1000294</id>
+    <title>SR, 0.5 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263814"/>
+    <summary>Notice 50001263814 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266607:area:KLO1000294</id>
+    <title>Gradual felling, 0.2 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266607"/>
+    <summary>Notice 50001266607 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001265526:area:KLO1000294</id>
     <title>Thinning, 0.4 ha, approved 2026-12-08</title>
@@ -277,82 +354,5 @@
     <updated>2026-10-28T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001247790"/>
     <summary>Notice 50001247790 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247791:area:KLO1000294</id>
-    <title>Thinning, 0.9 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247791"/>
-    <summary>Notice 50001247791 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247792:area:KLO1000294</id>
-    <title>Thinning, 2 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247792"/>
-    <summary>Notice 50001247792 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247793:area:KLO1000294</id>
-    <title>Thinning, 2.1 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247793"/>
-    <summary>Notice 50001247793 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247795:area:KLO1000294</id>
-    <title>Thinning, 1.4 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247795"/>
-    <summary>Notice 50001247795 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247796:area:KLO1000294</id>
-    <title>Thinning, 0.8 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247796"/>
-    <summary>Notice 50001247796 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247797:area:KLO1000294</id>
-    <title>Thinning, 5.3 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247797"/>
-    <summary>Notice 50001247797 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247798:area:KLO1000294</id>
-    <title>Thinning, 1.3 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247798"/>
-    <summary>Notice 50001247798 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247799:area:KLO1000294</id>
-    <title>Thinning, 5.3 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247799"/>
-    <summary>Notice 50001247799 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247800:area:KLO1000294</id>
-    <title>Thinning, 0.3 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247800"/>
-    <summary>Notice 50001247800 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001247801:area:KLO1000294</id>
-    <title>Thinning, 0.8 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001247801"/>
-    <summary>Notice 50001247801 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250515:area:KLO1000294</id>
-    <title>Gradual felling, 1.4 ha, approved 2026-10-27</title>
-    <updated>2026-10-27T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250515"/>
-    <summary>Notice 50001250515 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>

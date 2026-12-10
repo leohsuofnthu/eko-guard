@@ -2,9 +2,100 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0081</id>
   <title>Cumulus: new felling notices inside designated areas, Valga maakond</title>
-  <updated>2026-12-01T00:00:00Z</updated>
+  <updated>2026-12-09T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001259042:county:0081</id>
+    <title>SR, 0.6 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259042"/>
+    <summary>Notice 50001259042 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259043:county:0081</id>
+    <title>Gradual felling, 0.3 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259043"/>
+    <summary>Notice 50001259043 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259046:county:0081</id>
+    <title>SR, 0.5 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259046"/>
+    <summary>Notice 50001259046 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259047:county:0081</id>
+    <title>SR, 0.2 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259047"/>
+    <summary>Notice 50001259047 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259049:county:0081</id>
+    <title>Gradual felling, 0.2 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259049"/>
+    <summary>Notice 50001259049 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259050:county:0081</id>
+    <title>Clear-cutting, 0.4 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259050"/>
+    <summary>Notice 50001259050 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259051:county:0081</id>
+    <title>Clear-cutting, 0.1 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259051"/>
+    <summary>Notice 50001259051 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001259179:county:0081</id>
+    <title>Gradual felling, 3.1 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001259179"/>
+    <summary>Notice 50001259179 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260372:county:0081</id>
+    <title>SR, 0.5 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260372"/>
+    <summary>Notice 50001260372 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001260374:county:0081</id>
+    <title>SR, 0.5 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001260374"/>
+    <summary>Notice 50001260374 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266483:county:0081</id>
+    <title>Thinning, 0.2 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266483"/>
+    <summary>Notice 50001266483 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266487:county:0081</id>
+    <title>Gradual felling, 2.2 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266487"/>
+    <summary>Notice 50001266487 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266547:county:0081</id>
+    <title>Gradual felling, 1.3 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266547"/>
+    <summary>Notice 50001266547 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001260763:county:0081</id>
     <title>Thinning, 0.6 ha, approved 2026-12-01</title>

@@ -2,9 +2,58 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0079</id>
   <title>Cumulus: new felling notices inside designated areas, Tartu maakond</title>
-  <updated>2026-12-08T00:00:00Z</updated>
+  <updated>2026-12-09T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001265559:county:0079</id>
+    <title>Gradual felling, 0.3 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001265559"/>
+    <summary>Notice 50001265559 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266204:county:0079</id>
+    <title>Thinning, 0.2 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266204"/>
+    <summary>Notice 50001266204 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266287:county:0079</id>
+    <title>Thinning, 0.4 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266287"/>
+    <summary>Notice 50001266287 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266291:county:0079</id>
+    <title>Thinning, 0.7 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266291"/>
+    <summary>Notice 50001266291 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266292:county:0079</id>
+    <title>Thinning, 0.6 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266292"/>
+    <summary>Notice 50001266292 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266298:county:0079</id>
+    <title>Thinning, 1.2 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266298"/>
+    <summary>Notice 50001266298 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266300:county:0079</id>
+    <title>Thinning, 0.6 ha, approved 2026-12-09</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266300"/>
+    <summary>Notice 50001266300 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-08 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001265561:county:0079</id>
     <title>Thinning, 0.4 ha, approved 2026-12-08</title>
