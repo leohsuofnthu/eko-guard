@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0050</id>
   <title>Cumulus: new felling notices inside designated areas, Jõgeva maakond</title>
-  <updated>2026-12-09T00:00:00Z</updated>
+  <updated>2026-12-11T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001266404:county:0050</id>
+    <title>Thinning, 3 ha, approved 2026-12-11</title>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266404"/>
+    <summary>Notice 50001266404 in Võtikvere looduskaitseala (protected area). The window to challenge it closes about 2027-01-10 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266405:county:0050</id>
+    <title>Thinning, 1.4 ha, approved 2026-12-11</title>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266405"/>
+    <summary>Notice 50001266405 in Võtikvere looduskaitseala (protected area). The window to challenge it closes about 2027-01-10 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001263804:county:0050</id>
     <title>Gradual felling, 1.1 ha, approved 2026-12-09</title>
