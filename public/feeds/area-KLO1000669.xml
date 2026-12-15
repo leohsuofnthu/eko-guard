@@ -2,9 +2,44 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000669</id>
   <title>Cumulus: new felling notices in Alutaguse rahvuspark (protected area)</title>
-  <updated>2026-12-11T00:00:00Z</updated>
+  <updated>2026-12-14T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001266565:area:KLO1000669</id>
+    <title>SR, 0.4 ha, approved 2026-12-14</title>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266565"/>
+    <summary>Notice 50001266565 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266566:area:KLO1000669</id>
+    <title>SR, 0.4 ha, approved 2026-12-14</title>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266566"/>
+    <summary>Notice 50001266566 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267402:area:KLO1000669</id>
+    <title>SR, 1.3 ha, approved 2026-12-14</title>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267402"/>
+    <summary>Notice 50001267402 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267403:area:KLO1000669</id>
+    <title>SR, 7.5 ha, approved 2026-12-14</title>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267403"/>
+    <summary>Notice 50001267403 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267404:area:KLO1000669</id>
+    <title>SR, 1.5 ha, approved 2026-12-14</title>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267404"/>
+    <summary>Notice 50001267404 in Alutaguse rahvuspark (protected area). The window to challenge it closes about 2027-01-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001262339:area:KLO1000669</id>
     <title>Gradual felling, 0.8 ha, approved 2026-12-11</title>
