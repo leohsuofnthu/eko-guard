@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0087</id>
   <title>Cumulus: new felling notices inside designated areas, Võru maakond</title>
-  <updated>2026-12-14T00:00:00Z</updated>
+  <updated>2026-12-15T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001265870:county:0087</id>
+    <title>Gradual felling, 0.9 ha, approved 2026-12-15</title>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001265870"/>
+    <summary>Notice 50001265870 in Haanja looduspark (protected area). The window to challenge it closes about 2027-01-14 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001265872:county:0087</id>
+    <title>Gradual felling, 0.2 ha, approved 2026-12-15</title>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001265872"/>
+    <summary>Notice 50001265872 in Haanja looduspark (protected area). The window to challenge it closes about 2027-01-14 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001261519:county:0087</id>
     <title>Gradual felling, 1.8 ha, approved 2026-12-14</title>

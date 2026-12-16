@@ -2,9 +2,44 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0079</id>
   <title>Cumulus: new felling notices inside designated areas, Tartu maakond</title>
-  <updated>2026-12-11T00:00:00Z</updated>
+  <updated>2026-12-15T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001264185:county:0079</id>
+    <title>Gradual felling, 0.6 ha, approved 2026-12-15</title>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264185"/>
+    <summary>Notice 50001264185 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-14 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267798:county:0079</id>
+    <title>Thinning, 0.4 ha, approved 2026-12-15</title>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267798"/>
+    <summary>Notice 50001267798 in Võrtsjärve hoiuala (Tartu) (conservation zone). The window to challenge it closes about 2027-01-14 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267800:county:0079</id>
+    <title>Gradual felling, 1.5 ha, approved 2026-12-15</title>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267800"/>
+    <summary>Notice 50001267800 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-14 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267801:county:0079</id>
+    <title>Gradual felling, 0.9 ha, approved 2026-12-15</title>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267801"/>
+    <summary>Notice 50001267801 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-14 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267802:county:0079</id>
+    <title>Gradual felling, 0.4 ha, approved 2026-12-15</title>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267802"/>
+    <summary>Notice 50001267802 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-14 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001266205:county:0079</id>
     <title>Gradual felling, 0.1 ha, approved 2026-12-11</title>
@@ -669,33 +704,5 @@
     <updated>2026-10-21T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001250997"/>
     <summary>Notice 50001250997 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250998:county:0079</id>
-    <title>Thinning, 1.7 ha, approved 2026-10-21</title>
-    <updated>2026-10-21T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250998"/>
-    <summary>Notice 50001250998 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250999:county:0079</id>
-    <title>Thinning, 0.6 ha, approved 2026-10-21</title>
-    <updated>2026-10-21T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250999"/>
-    <summary>Notice 50001250999 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001251000:county:0079</id>
-    <title>Thinning, 0.3 ha, approved 2026-10-21</title>
-    <updated>2026-10-21T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001251000"/>
-    <summary>Notice 50001251000 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001251001:county:0079</id>
-    <title>Thinning, 0.8 ha, approved 2026-10-21</title>
-    <updated>2026-10-21T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001251001"/>
-    <summary>Notice 50001251001 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2026-11-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
