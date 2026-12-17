@@ -2,9 +2,44 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000315</id>
   <title>Cumulus: new felling notices in Võhandu jõe ürgorg (protected area)</title>
-  <updated>2026-12-03T00:00:00Z</updated>
+  <updated>2026-12-16T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001263983:area:KLO1000315</id>
+    <title>HL, 0.6 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263983"/>
+    <summary>Notice 50001263983 in Võhandu jõe ürgorg (protected area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001264382:area:KLO1000315</id>
+    <title>SR, 0.3 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264382"/>
+    <summary>Notice 50001264382 in Võhandu jõe ürgorg (protected area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001264383:area:KLO1000315</id>
+    <title>SR, 0.4 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264383"/>
+    <summary>Notice 50001264383 in Võhandu jõe ürgorg (protected area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001264385:area:KLO1000315</id>
+    <title>SR, 0.7 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264385"/>
+    <summary>Notice 50001264385 in Võhandu jõe ürgorg (protected area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001264386:area:KLO1000315</id>
+    <title>SR, 0.5 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264386"/>
+    <summary>Notice 50001264386 in Võhandu jõe ürgorg (protected area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001264379:area:KLO1000315</id>
     <title>Thinning, 0.2 ha, approved 2026-12-03</title>

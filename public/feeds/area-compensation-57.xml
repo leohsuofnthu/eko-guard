@@ -2,8 +2,14 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:compensation-57</id>
   <title>Cumulus: new felling notices in Roosna-Alliku rabade hüvitusala (compensation area)</title>
-  <updated>2018-01-01T00:00:00Z</updated>
+  <updated>2026-12-16T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
-
+  <entry>
+    <id>urn:cumulus:notice:50001266392:area:compensation-57</id>
+    <title>RD, 0.1 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266392"/>
+    <summary>Notice 50001266392 in Roosna-Alliku rabade hüvitusala (compensation area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
 </feed>

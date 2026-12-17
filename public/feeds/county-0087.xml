@@ -2,9 +2,86 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0087</id>
   <title>Cumulus: new felling notices inside designated areas, Võru maakond</title>
-  <updated>2026-12-15T00:00:00Z</updated>
+  <updated>2026-12-16T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001261977:county:0087</id>
+    <title>SR, 1.3 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261977"/>
+    <summary>Notice 50001261977 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261978:county:0087</id>
+    <title>SR, 1.3 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261978"/>
+    <summary>Notice 50001261978 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261979:county:0087</id>
+    <title>SR, 0.9 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261979"/>
+    <summary>Notice 50001261979 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261981:county:0087</id>
+    <title>Thinning, 0.1 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261981"/>
+    <summary>Notice 50001261981 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261982:county:0087</id>
+    <title>Thinning, 0.4 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261982"/>
+    <summary>Notice 50001261982 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261983:county:0087</id>
+    <title>Thinning, 0.5 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261983"/>
+    <summary>Notice 50001261983 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261984:county:0087</id>
+    <title>Thinning, 2.4 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261984"/>
+    <summary>Notice 50001261984 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261985:county:0087</id>
+    <title>Thinning, 0.5 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261985"/>
+    <summary>Notice 50001261985 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261986:county:0087</id>
+    <title>Thinning, 2.4 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261986"/>
+    <summary>Notice 50001261986 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261987:county:0087</id>
+    <title>Thinning, 0.5 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261987"/>
+    <summary>Notice 50001261987 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001261990:county:0087</id>
+    <title>Gradual felling, 2.7 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001261990"/>
+    <summary>Notice 50001261990 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001265870:county:0087</id>
     <title>Gradual felling, 0.9 ha, approved 2026-12-15</title>

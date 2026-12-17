@@ -2,9 +2,16 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:RAH0000605</id>
   <title>Cumulus: new felling notices in Väinamere loodusala (Natura 2000)</title>
-  <updated>2026-12-15T00:00:00Z</updated>
+  <updated>2026-12-16T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001268215:area:RAH0000605</id>
+    <title>KR, 0.5 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268215"/>
+    <summary>Notice 50001268215 in Väinamere loodusala (Natura 2000). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001267939:area:RAH0000605</id>
     <title>Thinning, 0.5 ha, approved 2026-12-15</title>

@@ -2,9 +2,72 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0071</id>
   <title>Cumulus: new felling notices inside designated areas, Rapla maakond</title>
-  <updated>2026-12-15T00:00:00Z</updated>
+  <updated>2026-12-16T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001267666:county:0071</id>
+    <title>Thinning, 4.5 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267666"/>
+    <summary>Notice 50001267666 in Kõnnumaa-Väätsa linnuala (bird area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267667:county:0071</id>
+    <title>SR, 2.2 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267667"/>
+    <summary>Notice 50001267667 in Kõnnumaa-Väätsa linnuala (bird area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267668:county:0071</id>
+    <title>SR, 2.9 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267668"/>
+    <summary>Notice 50001267668 in Kõnnumaa-Väätsa linnuala (bird area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267669:county:0071</id>
+    <title>SR, 0.9 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267669"/>
+    <summary>Notice 50001267669 in Kõnnumaa-Väätsa linnuala (bird area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267670:county:0071</id>
+    <title>SR, 1.1 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267670"/>
+    <summary>Notice 50001267670 in Kõnnumaa-Väätsa linnuala (bird area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267671:county:0071</id>
+    <title>SR, 1 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267671"/>
+    <summary>Notice 50001267671 in Kõnnumaa-Väätsa linnuala (bird area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267672:county:0071</id>
+    <title>Gradual felling, 0.3 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267672"/>
+    <summary>Notice 50001267672 in Kõnnumaa-Väätsa linnuala (bird area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267675:county:0071</id>
+    <title>Gradual felling, 0.5 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267675"/>
+    <summary>Notice 50001267675 in Kõnnumaa-Väätsa linnuala (bird area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267676:county:0071</id>
+    <title>Gradual felling, 0.3 ha, approved 2026-12-16</title>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267676"/>
+    <summary>Notice 50001267676 in Kõnnumaa-Väätsa linnuala (bird area). The window to challenge it closes about 2027-01-15 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001267700:county:0071</id>
     <title>SR, 1.3 ha, approved 2026-12-15</title>
@@ -641,68 +704,5 @@
     <updated>2026-10-20T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001249029"/>
     <summary>Notice 50001249029 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249030:county:0071</id>
-    <title>Thinning, 1.3 ha, approved 2026-10-20</title>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249030"/>
-    <summary>Notice 50001249030 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249031:county:0071</id>
-    <title>Thinning, 0.7 ha, approved 2026-10-20</title>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249031"/>
-    <summary>Notice 50001249031 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249032:county:0071</id>
-    <title>Thinning, 0.3 ha, approved 2026-10-20</title>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249032"/>
-    <summary>Notice 50001249032 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249033:county:0071</id>
-    <title>Thinning, 0.3 ha, approved 2026-10-20</title>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249033"/>
-    <summary>Notice 50001249033 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249034:county:0071</id>
-    <title>Thinning, 0.4 ha, approved 2026-10-20</title>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249034"/>
-    <summary>Notice 50001249034 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249035:county:0071</id>
-    <title>Thinning, 0.5 ha, approved 2026-10-20</title>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249035"/>
-    <summary>Notice 50001249035 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249036:county:0071</id>
-    <title>Thinning, 1.1 ha, approved 2026-10-20</title>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249036"/>
-    <summary>Notice 50001249036 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249037:county:0071</id>
-    <title>Thinning, 0.7 ha, approved 2026-10-20</title>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249037"/>
-    <summary>Notice 50001249037 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249038:county:0071</id>
-    <title>Thinning, 0.3 ha, approved 2026-10-20</title>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249038"/>
-    <summary>Notice 50001249038 in Kõnnumaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-19 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
