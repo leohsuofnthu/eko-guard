@@ -2,9 +2,30 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0037</id>
   <title>Cumulus: new felling notices inside designated areas, Harju maakond</title>
-  <updated>2026-12-17T00:00:00Z</updated>
+  <updated>2026-12-18T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001263225:county:0037</id>
+    <title>Gradual felling, 1.3 ha, approved 2026-12-18</title>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263225"/>
+    <summary>Notice 50001263225 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2027-01-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263227:county:0037</id>
+    <title>Gradual felling, 0.8 ha, approved 2026-12-18</title>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263227"/>
+    <summary>Notice 50001263227 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2027-01-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001264280:county:0037</id>
+    <title>Thinning, 0.2 ha, approved 2026-12-18</title>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264280"/>
+    <summary>Notice 50001264280 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2027-01-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001262738:county:0037</id>
     <title>Gradual felling, 1.5 ha, approved 2026-12-17</title>
@@ -683,26 +704,5 @@
     <updated>2026-11-02T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001250935"/>
     <summary>Notice 50001250935 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001248176:county:0037</id>
-    <title>Gradual felling, 0.5 ha, approved 2026-10-30</title>
-    <updated>2026-10-30T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001248176"/>
-    <summary>Notice 50001248176 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2026-11-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001248178:county:0037</id>
-    <title>Gradual felling, 1.5 ha, approved 2026-10-30</title>
-    <updated>2026-10-30T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001248178"/>
-    <summary>Notice 50001248178 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2026-11-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001253727:county:0037</id>
-    <title>SR, 0.7 ha, approved 2026-10-30</title>
-    <updated>2026-10-30T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001253727"/>
-    <summary>Notice 50001253727 in Lahemaa rahvuspark (protected area). The window to challenge it closes about 2026-11-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
