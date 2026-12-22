@@ -2,9 +2,114 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0087</id>
   <title>Cumulus: new felling notices inside designated areas, Võru maakond</title>
-  <updated>2026-12-18T00:00:00Z</updated>
+  <updated>2026-12-21T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001263409:county:0087</id>
+    <title>Gradual felling, 0.4 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263409"/>
+    <summary>Notice 50001263409 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263410:county:0087</id>
+    <title>SR, 0.8 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263410"/>
+    <summary>Notice 50001263410 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263411:county:0087</id>
+    <title>Gradual felling, 0.4 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263411"/>
+    <summary>Notice 50001263411 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263412:county:0087</id>
+    <title>Gradual felling, 0.8 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263412"/>
+    <summary>Notice 50001263412 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263413:county:0087</id>
+    <title>Gradual felling, 0.5 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263413"/>
+    <summary>Notice 50001263413 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263414:county:0087</id>
+    <title>Gradual felling, 0.6 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263414"/>
+    <summary>Notice 50001263414 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263415:county:0087</id>
+    <title>Gradual felling, 1.1 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263415"/>
+    <summary>Notice 50001263415 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263416:county:0087</id>
+    <title>Gradual felling, 0.8 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263416"/>
+    <summary>Notice 50001263416 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263417:county:0087</id>
+    <title>Gradual felling, 0.8 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263417"/>
+    <summary>Notice 50001263417 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263418:county:0087</id>
+    <title>Gradual felling, 0.3 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263418"/>
+    <summary>Notice 50001263418 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263419:county:0087</id>
+    <title>Gradual felling, 1.4 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263419"/>
+    <summary>Notice 50001263419 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263420:county:0087</id>
+    <title>SR, 2 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263420"/>
+    <summary>Notice 50001263420 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263421:county:0087</id>
+    <title>Gradual felling, 1.8 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263421"/>
+    <summary>Notice 50001263421 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263422:county:0087</id>
+    <title>Gradual felling, 1.4 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263422"/>
+    <summary>Notice 50001263422 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263593:county:0087</id>
+    <title>SR, 2.2 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263593"/>
+    <summary>Notice 50001263593 in Sadramõtsa loodusala (Natura 2000). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001263654:county:0087</id>
     <title>Edge felling, 0.8 ha, approved 2026-12-18</title>
@@ -599,110 +704,5 @@
     <updated>2026-11-03T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001253680"/>
     <summary>Notice 50001253680 in Haanja looduspark (protected area). The window to challenge it closes about 2026-12-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250966:county:0087</id>
-    <title>Clear-cutting, 0.2 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250966"/>
-    <summary>Notice 50001250966 in Haanja looduspark (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001251035:county:0087</id>
-    <title>Gradual felling, 0.7 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001251035"/>
-    <summary>Notice 50001251035 in Haanja looduspark (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001251037:county:0087</id>
-    <title>Gradual felling, 0.6 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001251037"/>
-    <summary>Notice 50001251037 in Haanja looduspark (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001248647:county:0087</id>
-    <title>Thinning, 0.8 ha, approved 2026-10-30</title>
-    <updated>2026-10-30T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001248647"/>
-    <summary>Notice 50001248647 in Kirikumäe maastikukaitseala (protected area). The window to challenge it closes about 2026-11-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001253146:county:0087</id>
-    <title>Gradual felling, 1.1 ha, approved 2026-10-30</title>
-    <updated>2026-10-30T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001253146"/>
-    <summary>Notice 50001253146 in Kirikumäe maastikukaitseala (protected area). The window to challenge it closes about 2026-11-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001248122:county:0087</id>
-    <title>Thinning, 0.2 ha, approved 2026-10-29</title>
-    <updated>2026-10-29T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001248122"/>
-    <summary>Notice 50001248122 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-28 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001248123:county:0087</id>
-    <title>Thinning, 0.2 ha, approved 2026-10-29</title>
-    <updated>2026-10-29T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001248123"/>
-    <summary>Notice 50001248123 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-28 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001248124:county:0087</id>
-    <title>Thinning, 0.3 ha, approved 2026-10-29</title>
-    <updated>2026-10-29T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001248124"/>
-    <summary>Notice 50001248124 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-28 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001248125:county:0087</id>
-    <title>Thinning, 0.4 ha, approved 2026-10-29</title>
-    <updated>2026-10-29T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001248125"/>
-    <summary>Notice 50001248125 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2026-11-28 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001252849:county:0087</id>
-    <title>Thinning, 2.5 ha, approved 2026-10-29</title>
-    <updated>2026-10-29T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001252849"/>
-    <summary>Notice 50001252849 in Haanja looduspark (protected area). The window to challenge it closes about 2026-11-28 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249542:county:0087</id>
-    <title>Gradual felling, 2.3 ha, approved 2026-10-28</title>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249542"/>
-    <summary>Notice 50001249542 in Haanja looduspark (protected area). The window to challenge it closes about 2026-11-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001251888:county:0087</id>
-    <title>Thinning, 0.8 ha, approved 2026-10-27</title>
-    <updated>2026-10-27T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001251888"/>
-    <summary>Notice 50001251888 in Haanja looduspark (protected area). The window to challenge it closes about 2026-11-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001252272:county:0087</id>
-    <title>Thinning, 4.2 ha, approved 2026-10-26</title>
-    <updated>2026-10-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001252272"/>
-    <summary>Notice 50001252272 in Haanja looduspark (protected area). The window to challenge it closes about 2026-11-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001252273:county:0087</id>
-    <title>Thinning, 1 ha, approved 2026-10-26</title>
-    <updated>2026-10-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001252273"/>
-    <summary>Notice 50001252273 in Haanja looduspark (protected area). The window to challenge it closes about 2026-11-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001252274:county:0087</id>
-    <title>Thinning, 0.9 ha, approved 2026-10-26</title>
-    <updated>2026-10-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001252274"/>
-    <summary>Notice 50001252274 in Haanja looduspark (protected area). The window to challenge it closes about 2026-11-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>

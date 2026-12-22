@@ -2,9 +2,30 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0071</id>
   <title>Cumulus: new felling notices inside designated areas, Rapla maakond</title>
-  <updated>2026-12-18T00:00:00Z</updated>
+  <updated>2026-12-21T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001268952:county:0071</id>
+    <title>Thinning, 0.7 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268952"/>
+    <summary>Notice 50001268952 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268957:county:0071</id>
+    <title>Clear-cutting, 0.2 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268957"/>
+    <summary>Notice 50001268957 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268958:county:0071</id>
+    <title>Clear-cutting, 0.9 ha, approved 2026-12-21</title>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268958"/>
+    <summary>Notice 50001268958 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-20 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001268060:county:0071</id>
     <title>SR, 1.7 ha, approved 2026-12-18</title>
@@ -683,26 +704,5 @@
     <updated>2026-11-17T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001259007"/>
     <summary>Notice 50001259007 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001259018:county:0071</id>
-    <title>KR, 0 ha, approved 2026-11-17</title>
-    <updated>2026-11-17T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001259018"/>
-    <summary>Notice 50001259018 in Piiumetsa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-17 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001256151:county:0071</id>
-    <title>Thinning, 0.6 ha, approved 2026-11-05</title>
-    <updated>2026-11-05T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001256151"/>
-    <summary>Notice 50001256151 in Luiste loodusala (Natura 2000). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001253470:county:0071</id>
-    <title>Gradual felling, 1.5 ha, approved 2026-11-04</title>
-    <updated>2026-11-04T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001253470"/>
-    <summary>Notice 50001253470 in Angasilla hoiuala (conservation zone). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
