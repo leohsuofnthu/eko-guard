@@ -2,8 +2,21 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO2000242</id>
   <title>Cumulus: new felling notices in Kiusumetsa hoiuala (conservation zone)</title>
-  <updated>2018-01-01T00:00:00Z</updated>
+  <updated>2026-12-22T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
-
+  <entry>
+    <id>urn:cumulus:notice:50001263912:area:KLO2000242</id>
+    <title>Thinning, 1.7 ha, approved 2026-12-22</title>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263912"/>
+    <summary>Notice 50001263912 in Kiusumetsa hoiuala (conservation zone). The window to challenge it closes about 2027-01-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001263924:area:KLO2000242</id>
+    <title>Thinning, 0.4 ha, approved 2026-12-22</title>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001263924"/>
+    <summary>Notice 50001263924 in Kiusumetsa hoiuala (conservation zone). The window to challenge it closes about 2027-01-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
 </feed>

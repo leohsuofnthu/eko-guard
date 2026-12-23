@@ -2,9 +2,30 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000300</id>
   <title>Cumulus: new felling notices in Matsalu rahvuspark (protected area)</title>
-  <updated>2026-11-30T00:00:00Z</updated>
+  <updated>2026-12-22T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001269151:area:KLO1000300</id>
+    <title>KR, 3.5 ha, approved 2026-12-22</title>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001269151"/>
+    <summary>Notice 50001269151 in Matsalu rahvuspark (protected area). The window to challenge it closes about 2027-01-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001269152:area:KLO1000300</id>
+    <title>KR, 0.1 ha, approved 2026-12-22</title>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001269152"/>
+    <summary>Notice 50001269152 in Matsalu rahvuspark (protected area). The window to challenge it closes about 2027-01-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001269153:area:KLO1000300</id>
+    <title>KR, 0.4 ha, approved 2026-12-22</title>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001269153"/>
+    <summary>Notice 50001269153 in Matsalu rahvuspark (protected area). The window to challenge it closes about 2027-01-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001260025:area:KLO1000300</id>
     <title>Gradual felling, 2 ha, approved 2026-11-30</title>

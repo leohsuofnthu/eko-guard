@@ -2,8 +2,28 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000600</id>
   <title>Cumulus: new felling notices in Kärevere looduskaitseala (protected area)</title>
-  <updated>2018-01-01T00:00:00Z</updated>
+  <updated>2026-12-22T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
-
+  <entry>
+    <id>urn:cumulus:notice:50001264324:area:KLO1000600</id>
+    <title>HL, 1 ha, approved 2026-12-22</title>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264324"/>
+    <summary>Notice 50001264324 in Kärevere looduskaitseala (protected area). The window to challenge it closes about 2027-01-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001264326:area:KLO1000600</id>
+    <title>HL, 0.4 ha, approved 2026-12-22</title>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001264326"/>
+    <summary>Notice 50001264326 in Kärevere looduskaitseala (protected area). The window to challenge it closes about 2027-01-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001265420:area:KLO1000600</id>
+    <title>SR, 0.7 ha, approved 2026-12-22</title>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001265420"/>
+    <summary>Notice 50001265420 in Kärevere looduskaitseala (protected area). The window to challenge it closes about 2027-01-21 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
 </feed>
