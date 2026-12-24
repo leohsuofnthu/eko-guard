@@ -2,9 +2,30 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000624</id>
   <title>Cumulus: new felling notices in Peipsiveere looduskaitseala (protected area)</title>
-  <updated>2026-12-11T00:00:00Z</updated>
+  <updated>2026-12-23T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001266998:area:KLO1000624</id>
+    <title>Gradual felling, 2 ha, approved 2026-12-23</title>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266998"/>
+    <summary>Notice 50001266998 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-22 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266999:area:KLO1000624</id>
+    <title>Gradual felling, 0.2 ha, approved 2026-12-23</title>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266999"/>
+    <summary>Notice 50001266999 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-22 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267000:area:KLO1000624</id>
+    <title>Gradual felling, 2.6 ha, approved 2026-12-23</title>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267000"/>
+    <summary>Notice 50001267000 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2027-01-22 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001266205:area:KLO1000624</id>
     <title>Gradual felling, 0.1 ha, approved 2026-12-11</title>
@@ -333,26 +354,5 @@
     <updated>2026-11-13T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001251744"/>
     <summary>Notice 50001251744 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2026-12-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001251757:area:KLO1000624</id>
-    <title>HL, 1.3 ha, approved 2026-11-13</title>
-    <updated>2026-11-13T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001251757"/>
-    <summary>Notice 50001251757 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2026-12-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001251758:area:KLO1000624</id>
-    <title>HL, 1.9 ha, approved 2026-11-13</title>
-    <updated>2026-11-13T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001251758"/>
-    <summary>Notice 50001251758 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2026-12-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001251759:area:KLO1000624</id>
-    <title>HL, 0.7 ha, approved 2026-11-13</title>
-    <updated>2026-11-13T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001251759"/>
-    <summary>Notice 50001251759 in Peipsiveere looduskaitseala (protected area). The window to challenge it closes about 2026-12-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
