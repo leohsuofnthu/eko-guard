@@ -2,14 +2,8 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO2000297</id>
   <title>Cumulus: new felling notices in Massiaru hoiuala (conservation zone)</title>
-  <updated>2026-10-26T00:00:00Z</updated>
+  <updated>2018-01-01T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
-  <entry>
-    <id>urn:cumulus:notice:50001252783:area:KLO2000297</id>
-    <title>Corridor clearing, 0.1 ha, approved 2026-10-26</title>
-    <updated>2026-10-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001252783"/>
-    <summary>Notice 50001252783 in Massiaru hoiuala (conservation zone). The window to challenge it closes about 2026-11-25 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
+
 </feed>
