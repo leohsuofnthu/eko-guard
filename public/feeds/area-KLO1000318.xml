@@ -2,14 +2,8 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000318</id>
   <title>Cumulus: new felling notices in Laulaste looduskaitseala (protected area)</title>
-  <updated>2026-10-27T00:00:00Z</updated>
+  <updated>2018-01-01T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
-  <entry>
-    <id>urn:cumulus:notice:50001246821:area:KLO1000318</id>
-    <title>Thinning, 4.7 ha, approved 2026-10-27</title>
-    <updated>2026-10-27T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001246821"/>
-    <summary>Notice 50001246821 in Laulaste looduskaitseala (protected area). The window to challenge it closes about 2026-11-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
+
 </feed>
