@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0056</id>
   <title>Cumulus: new felling notices inside designated areas, Lääne maakond</title>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001270499:county:0056</id>
+    <title>Thinning, 1.6 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001270499"/>
+    <summary>Notice 50001270499 in Laiküla hoiuala (conservation zone). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001270501:county:0056</id>
+    <title>Thinning, 6.7 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001270501"/>
+    <summary>Notice 50001270501 in Laiküla hoiuala (conservation zone). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001269151:county:0056</id>
     <title>KR, 3.5 ha, approved 2026-12-22</title>

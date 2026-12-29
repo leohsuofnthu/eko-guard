@@ -2,9 +2,30 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0087</id>
   <title>Cumulus: new felling notices inside designated areas, Võru maakond</title>
-  <updated>2026-12-21T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001265424:county:0087</id>
+    <title>SR, 1.3 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001265424"/>
+    <summary>Notice 50001265424 in Peetri jõe maastikukaitseala  (protected area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001265425:county:0087</id>
+    <title>SR, 0.2 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001265425"/>
+    <summary>Notice 50001265425 in Peetri jõe maastikukaitseala  (protected area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268142:county:0087</id>
+    <title>SR, 1.2 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268142"/>
+    <summary>Notice 50001268142 in Peetri jõe maastikukaitseala  (protected area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001263409:county:0087</id>
     <title>Gradual felling, 0.4 ha, approved 2026-12-21</title>
@@ -683,26 +704,5 @@
     <updated>2026-11-05T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001256167"/>
     <summary>Notice 50001256167 in Haanja looduspark (protected area). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249309:county:0087</id>
-    <title>Gradual felling, 0.5 ha, approved 2026-11-03</title>
-    <updated>2026-11-03T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249309"/>
-    <summary>Notice 50001249309 in Peetri jõe maastikukaitseala  (protected area). The window to challenge it closes about 2026-12-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001249310:county:0087</id>
-    <title>Gradual felling, 1 ha, approved 2026-11-03</title>
-    <updated>2026-11-03T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001249310"/>
-    <summary>Notice 50001249310 in Peetri jõe maastikukaitseala  (protected area). The window to challenge it closes about 2026-12-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001253680:county:0087</id>
-    <title>SR, 1.3 ha, approved 2026-11-03</title>
-    <updated>2026-11-03T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001253680"/>
-    <summary>Notice 50001253680 in Haanja looduspark (protected area). The window to challenge it closes about 2026-12-03 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>

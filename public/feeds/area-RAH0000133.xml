@@ -2,9 +2,44 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:RAH0000133</id>
   <title>Cumulus: new felling notices in Väinamere linnuala (bird area)</title>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001271031:area:RAH0000133</id>
+    <title>KR, 1.7 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001271031"/>
+    <summary>Notice 50001271031 in Väinamere linnuala (bird area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001271088:area:RAH0000133</id>
+    <title>KR, 1.4 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001271088"/>
+    <summary>Notice 50001271088 in Väinamere linnuala (bird area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001271094:area:RAH0000133</id>
+    <title>KR, 3.7 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001271094"/>
+    <summary>Notice 50001271094 in Väinamere linnuala (bird area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001271108:area:RAH0000133</id>
+    <title>KR, 2.8 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001271108"/>
+    <summary>Notice 50001271108 in Väinamere linnuala (bird area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001271110:area:RAH0000133</id>
+    <title>KR, 1.6 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001271110"/>
+    <summary>Notice 50001271110 in Väinamere linnuala (bird area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001269151:area:RAH0000133</id>
     <title>KR, 3.5 ha, approved 2026-12-22</title>
@@ -319,40 +354,5 @@
     <updated>2026-11-26T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001262305"/>
     <summary>Notice 50001262305 in Väinamere linnuala (bird area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001262306:area:RAH0000133</id>
-    <title>SR, 0.7 ha, approved 2026-11-26</title>
-    <updated>2026-11-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001262306"/>
-    <summary>Notice 50001262306 in Väinamere linnuala (bird area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001262307:area:RAH0000133</id>
-    <title>SR, 0.7 ha, approved 2026-11-26</title>
-    <updated>2026-11-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001262307"/>
-    <summary>Notice 50001262307 in Väinamere linnuala (bird area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001262571:area:RAH0000133</id>
-    <title>SR, 0.7 ha, approved 2026-11-26</title>
-    <updated>2026-11-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001262571"/>
-    <summary>Notice 50001262571 in Väinamere linnuala (bird area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001262572:area:RAH0000133</id>
-    <title>SR, 0.3 ha, approved 2026-11-26</title>
-    <updated>2026-11-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001262572"/>
-    <summary>Notice 50001262572 in Väinamere linnuala (bird area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001262573:area:RAH0000133</id>
-    <title>SR, 0.2 ha, approved 2026-11-26</title>
-    <updated>2026-11-26T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001262573"/>
-    <summary>Notice 50001262573 in Väinamere linnuala (bird area). The window to challenge it closes about 2026-12-26 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>

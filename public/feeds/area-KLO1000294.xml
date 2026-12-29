@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000294</id>
   <title>Cumulus: new felling notices in Vooremaa maastikukaitseala (protected area)</title>
-  <updated>2026-12-16T00:00:00Z</updated>
+  <updated>2026-12-28T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001270679:area:KLO1000294</id>
+    <title>Thinning, 2 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001270679"/>
+    <summary>Notice 50001270679 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001270680:area:KLO1000294</id>
+    <title>Thinning, 1.5 ha, approved 2026-12-28</title>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001270680"/>
+    <summary>Notice 50001270680 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-27 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001262659:area:KLO1000294</id>
     <title>Gradual felling, 0.7 ha, approved 2026-12-16</title>
@@ -340,19 +354,5 @@
     <updated>2026-11-02T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001250521"/>
     <summary>Notice 50001250521 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001253548:area:KLO1000294</id>
-    <title>Clear-cutting, 0.2 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001253548"/>
-    <summary>Notice 50001253548 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001253550:area:KLO1000294</id>
-    <title>SR, 0.9 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001253550"/>
-    <summary>Notice 50001253550 in Vooremaa maastikukaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
