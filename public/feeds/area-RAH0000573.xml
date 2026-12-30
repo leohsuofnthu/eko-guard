@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:RAH0000573</id>
   <title>Cumulus: new felling notices in Sookuninga loodusala (Natura 2000)</title>
-  <updated>2026-12-09T00:00:00Z</updated>
+  <updated>2026-12-29T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001265212:area:RAH0000573</id>
+    <title>Thinning, 1.1 ha, approved 2026-12-29</title>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001265212"/>
+    <summary>Notice 50001265212 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2027-01-28 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001265213:area:RAH0000573</id>
+    <title>Thinning, 2.1 ha, approved 2026-12-29</title>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001265213"/>
+    <summary>Notice 50001265213 in Sookuninga loodusala (Natura 2000). The window to challenge it closes about 2027-01-28 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001260660:area:RAH0000573</id>
     <title>Thinning, 0.8 ha, approved 2026-12-09</title>
