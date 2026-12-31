@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0081</id>
   <title>Cumulus: new felling notices inside designated areas, Valga maakond</title>
-  <updated>2026-12-29T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001270037:county:0081</id>
+    <title>Gradual felling, 0.7 ha, approved 2026-12-30</title>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001270037"/>
+    <summary>Notice 50001270037 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001270038:county:0081</id>
+    <title>SR, 1.4 ha, approved 2026-12-30</title>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001270038"/>
+    <summary>Notice 50001270038 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001266364:county:0081</id>
     <title>Thinning, 0.7 ha, approved 2026-12-29</title>

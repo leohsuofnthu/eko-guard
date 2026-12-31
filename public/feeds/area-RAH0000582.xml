@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:RAH0000582</id>
   <title>Cumulus: new felling notices in Otepää loodusala (Natura 2000)</title>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001270037:area:RAH0000582</id>
+    <title>Gradual felling, 0.7 ha, approved 2026-12-30</title>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001270037"/>
+    <summary>Notice 50001270037 in Otepää loodusala (Natura 2000). The window to challenge it closes about 2027-01-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001270038:area:RAH0000582</id>
+    <title>SR, 1.4 ha, approved 2026-12-30</title>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001270038"/>
+    <summary>Notice 50001270038 in Otepää loodusala (Natura 2000). The window to challenge it closes about 2027-01-29 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001264682:area:RAH0000582</id>
     <title>Gradual felling, 0.5 ha, approved 2026-12-28</title>
@@ -340,19 +354,5 @@
     <updated>2026-11-13T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001257821"/>
     <summary>Notice 50001257821 in Otepää loodusala (Natura 2000). The window to challenge it closes about 2026-12-13 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001254246:area:RAH0000582</id>
-    <title>Thinning, 0.4 ha, approved 2026-11-05</title>
-    <updated>2026-11-05T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001254246"/>
-    <summary>Notice 50001254246 in Otepää loodusala (Natura 2000). The window to challenge it closes about 2026-12-05 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250630:area:RAH0000582</id>
-    <title>Thinning, 0.2 ha, approved 2026-11-04</title>
-    <updated>2026-11-04T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250630"/>
-    <summary>Notice 50001250630 in Otepää loodusala (Natura 2000). The window to challenge it closes about 2026-12-04 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
