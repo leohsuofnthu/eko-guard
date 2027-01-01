@@ -2,9 +2,23 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0074</id>
   <title>Cumulus: new felling notices inside designated areas, Saare maakond</title>
-  <updated>2026-12-28T00:00:00Z</updated>
+  <updated>2026-12-31T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001269482:county:0074</id>
+    <title>KR, 3.9 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001269482"/>
+    <summary>Notice 50001269482 in Mullutu-Loode looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001272263:county:0074</id>
+    <title>KR, 1.4 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001272263"/>
+    <summary>Notice 50001272263 in Mullutu-Loode looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001270407:county:0074</id>
     <title>KR, 0.7 ha, approved 2026-12-28</title>

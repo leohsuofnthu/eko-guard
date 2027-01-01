@@ -2,9 +2,51 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:county:0081</id>
   <title>Cumulus: new felling notices inside designated areas, Valga maakond</title>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2026-12-31T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001266362:county:0081</id>
+    <title>Clear-cutting, 0.3 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266362"/>
+    <summary>Notice 50001266362 in Karula Pikkjärve maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266363:county:0081</id>
+    <title>Clear-cutting, 0.2 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266363"/>
+    <summary>Notice 50001266363 in Karula Pikkjärve maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266367:county:0081</id>
+    <title>Clear-cutting, 0.1 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266367"/>
+    <summary>Notice 50001266367 in Karula Pikkjärve maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001266369:county:0081</id>
+    <title>Gradual felling, 0.9 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001266369"/>
+    <summary>Notice 50001266369 in Karula Pikkjärve maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001270568:county:0081</id>
+    <title>SR, 3.7 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001270568"/>
+    <summary>Notice 50001270568 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001271023:county:0081</id>
+    <title>Gradual felling, 1.1 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001271023"/>
+    <summary>Notice 50001271023 in Otepää looduspark (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001270037:county:0081</id>
     <title>Gradual felling, 0.7 ha, approved 2026-12-30</title>

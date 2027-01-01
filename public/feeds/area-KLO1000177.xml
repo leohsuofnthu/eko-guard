@@ -2,9 +2,86 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000177</id>
   <title>Cumulus: new felling notices in Paganamaa maastikukaitseala (protected area)</title>
-  <updated>2026-12-21T00:00:00Z</updated>
+  <updated>2026-12-31T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001267684:area:KLO1000177</id>
+    <title>SR, 1.3 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267684"/>
+    <summary>Notice 50001267684 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267685:area:KLO1000177</id>
+    <title>SR, 1.7 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267685"/>
+    <summary>Notice 50001267685 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267697:area:KLO1000177</id>
+    <title>SR, 0.3 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267697"/>
+    <summary>Notice 50001267697 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267698:area:KLO1000177</id>
+    <title>SR, 1.8 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267698"/>
+    <summary>Notice 50001267698 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267699:area:KLO1000177</id>
+    <title>Thinning, 0.6 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267699"/>
+    <summary>Notice 50001267699 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267701:area:KLO1000177</id>
+    <title>SR, 2.5 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267701"/>
+    <summary>Notice 50001267701 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001267702:area:KLO1000177</id>
+    <title>SR, 1.3 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001267702"/>
+    <summary>Notice 50001267702 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001269334:area:KLO1000177</id>
+    <title>SR, 1.9 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001269334"/>
+    <summary>Notice 50001269334 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001269335:area:KLO1000177</id>
+    <title>SR, 0.3 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001269335"/>
+    <summary>Notice 50001269335 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001269336:area:KLO1000177</id>
+    <title>SR, 0.2 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001269336"/>
+    <summary>Notice 50001269336 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001269337:area:KLO1000177</id>
+    <title>SR, 2.2 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001269337"/>
+    <summary>Notice 50001269337 in Paganamaa maastikukaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001263409:area:KLO1000177</id>
     <title>Gradual felling, 0.4 ha, approved 2026-12-21</title>

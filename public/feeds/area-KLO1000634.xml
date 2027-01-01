@@ -2,9 +2,114 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>urn:cumulus:feed:area:KLO1000634</id>
   <title>Cumulus: new felling notices in Nabala-Tuhala looduskaitseala (protected area)</title>
-  <updated>2026-12-21T00:00:00Z</updated>
+  <updated>2026-12-31T00:00:00Z</updated>
   <author><name>Cumulus</name></author>
   <link href="https://eko-guard-live.vercel.app/"/>
+  <entry>
+    <id>urn:cumulus:notice:50001268948:area:KLO1000634</id>
+    <title>Thinning, 1.1 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268948"/>
+    <summary>Notice 50001268948 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268949:area:KLO1000634</id>
+    <title>Thinning, 0.1 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268949"/>
+    <summary>Notice 50001268949 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268950:area:KLO1000634</id>
+    <title>Thinning, 0.8 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268950"/>
+    <summary>Notice 50001268950 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268951:area:KLO1000634</id>
+    <title>Thinning, 0.2 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268951"/>
+    <summary>Notice 50001268951 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268953:area:KLO1000634</id>
+    <title>SR, 0.3 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268953"/>
+    <summary>Notice 50001268953 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268954:area:KLO1000634</id>
+    <title>Clear-cutting, 0.6 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268954"/>
+    <summary>Notice 50001268954 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268956:area:KLO1000634</id>
+    <title>Clear-cutting, 0.7 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268956"/>
+    <summary>Notice 50001268956 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268959:area:KLO1000634</id>
+    <title>Clear-cutting, 1.6 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268959"/>
+    <summary>Notice 50001268959 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268960:area:KLO1000634</id>
+    <title>Clear-cutting, 1 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268960"/>
+    <summary>Notice 50001268960 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268982:area:KLO1000634</id>
+    <title>Clear-cutting, 1.6 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268982"/>
+    <summary>Notice 50001268982 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268983:area:KLO1000634</id>
+    <title>Clear-cutting, 1.1 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268983"/>
+    <summary>Notice 50001268983 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268984:area:KLO1000634</id>
+    <title>Clear-cutting, 1.6 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268984"/>
+    <summary>Notice 50001268984 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268985:area:KLO1000634</id>
+    <title>Clear-cutting, 2 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268985"/>
+    <summary>Notice 50001268985 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268986:area:KLO1000634</id>
+    <title>Thinning, 0.6 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268986"/>
+    <summary>Notice 50001268986 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
+  <entry>
+    <id>urn:cumulus:notice:50001268987:area:KLO1000634</id>
+    <title>Gradual felling, 1.2 ha, approved 2026-12-31</title>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link href="https://eko-guard-live.vercel.app/?permit=50001268987"/>
+    <summary>Notice 50001268987 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2027-01-30 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
+  </entry>
   <entry>
     <id>urn:cumulus:notice:50001268952:area:KLO1000634</id>
     <title>Thinning, 0.7 ha, approved 2026-12-21</title>
@@ -95,61 +200,5 @@
     <updated>2026-11-23T00:00:00Z</updated>
     <link href="https://eko-guard-live.vercel.app/?permit=50001258181"/>
     <summary>Notice 50001258181 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-23 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250717:area:KLO1000634</id>
-    <title>Thinning, 0.2 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250717"/>
-    <summary>Notice 50001250717 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250718:area:KLO1000634</id>
-    <title>Thinning, 0.1 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250718"/>
-    <summary>Notice 50001250718 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250930:area:KLO1000634</id>
-    <title>Thinning, 2.1 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250930"/>
-    <summary>Notice 50001250930 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250931:area:KLO1000634</id>
-    <title>Clear-cutting, 0.3 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250931"/>
-    <summary>Notice 50001250931 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250932:area:KLO1000634</id>
-    <title>Clear-cutting, 0.6 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250932"/>
-    <summary>Notice 50001250932 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250933:area:KLO1000634</id>
-    <title>Clear-cutting, 0.6 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250933"/>
-    <summary>Notice 50001250933 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250934:area:KLO1000634</id>
-    <title>Clear-cutting, 0.6 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250934"/>
-    <summary>Notice 50001250934 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
-  </entry>
-  <entry>
-    <id>urn:cumulus:notice:50001250935:area:KLO1000634</id>
-    <title>Clear-cutting, 0.2 ha, approved 2026-11-02</title>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <link href="https://eko-guard-live.vercel.app/?permit=50001250935"/>
-    <summary>Notice 50001250935 in Nabala-Tuhala looduskaitseala (protected area). The window to challenge it closes about 2026-12-02 (an estimate: 30 days from approval; check the decision). A screening aid, not a finding that the notice is unlawful.</summary>
   </entry>
 </feed>
